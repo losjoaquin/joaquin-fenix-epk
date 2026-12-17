@@ -8,7 +8,7 @@ Todo se edita en el bloque `EPK = {...}` al final de `index.html`. Un valor vac�
 1. **Fotos**: los originales están en `fotos/` (1.JPG a 5.JPG) y las versiones ligeras para la web en `fotos/web/`. Si añadís fotos nuevas, subid el original y pedid que se genere su versión web.
 2. **Cifras**: actualizadas en diciembre de 2026. Renovadlas cada pocos meses en `facts`, `growth` y `factsNote`.
 3. **Ficha del directo**: set de 45 minutos y rider 2026 enlazado desde Drive ("Booking/RIDER JOAQUIN FÉNIX 2026.pdf"). El archivo de Drive tiene que estar compartido como "cualquiera con el enlace". Sin caché orientativo, a propósito.
-4. **Descargas**: enlaces de Drive (con permiso "cualquiera con el enlace") a fotos en alta, dossier PDF y rider.
+4. **Descargas**: fotos en alta (carpeta del repo), dossier y rider (Drive, compartidos con "cualquiera con el enlace"). Si cambiáis un PDF en Drive, usad "Gestionar versiones → Subir nueva versión" para que el enlace no cambie.
 5. **Vídeo**: el de YouTube es de la formación anterior. Cambiad `youtubeId` cuando tengáis la sesión en directo nueva.
 6. **Teléfono** del contacto, solo si Aharón quiere que salga.
 
