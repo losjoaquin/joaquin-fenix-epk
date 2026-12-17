@@ -355,9 +355,8 @@ const EPK = {
   tour: ["Ocean Rock Bar, Vigo","Las Sessions Levante, Murcia","Love is Indie Fest, Reus"],
   spec: [
     ["Formato","4 músicos, eléctrico"],
-    ["Duración del set",""],
-    ["Rider técnico",""],
-    ["Caché orientativo",""]
+    ["Duración del set","45 minutos, flexible según el cartel"],
+    ["Rider técnico y stage plot","Ver rider 2026 (PDF)","https://drive.google.com/file/d/186wNUr2LaNMldG5nrgOqPBDry9Dl4IZ_/view"]
   ],
   media: [
     ["Mondo Sonoro","Entrevista, estreno y página central en la edición física","https://www.mondosonoro.com/entrevistas/joaquin-fenix-entrevista/"],
@@ -375,7 +374,7 @@ const EPK = {
   downloads: [
     ["Todas las fotos en alta","https://github.com/losjoaquin/joaquin-fenix-epk/tree/main/fotos"],
     ["Dossier en PDF",""],
-    ["Rider técnico",""]
+    ["Rider técnico","https://drive.google.com/file/d/186wNUr2LaNMldG5nrgOqPBDry9Dl4IZ_/view"]
   ]
 };
 
@@ -405,7 +404,7 @@ $("quotes").innerHTML = EPK.quotes.map(([q,c]) => `<blockquote class="quote"><p>
 $("venues").innerHTML = li(EPK.venues);
 $("festivals").innerHTML = li(EPK.festivals);
 $("tour").innerHTML = li(EPK.tour);
-$("spec").innerHTML = EPK.spec.filter(s => s[1]).map(([k,v]) => `<div><b>${esc(k)}</b>${esc(v)}</div>`).join("");
+$("spec").innerHTML = EPK.spec.filter(s => s[1]).map(([k,v,u]) => `<div><b>${esc(k)}</b>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(v)}</a>` : esc(v)}</div>`).join("");
 $("media").innerHTML = EPK.media.map(([n,t,u]) => `<a href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(n)}</b><span>${esc(t)}</span></a>`).join("");
 $("playlists").innerHTML = li(EPK.playlists);
 $("radio").innerHTML = li(EPK.radio);
