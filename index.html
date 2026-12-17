@@ -4,147 +4,169 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Joaquín Fénix EPK</title>
-<meta name="claude:search" content="Kit de prensa electrónico (EPK) de una banda de indie punk melódico de Madrid: bio, música, cifras, directo, prensa, fotos y contacto de booking en una sola página. Diseño tipo fanzine con campos de rojo intenso, papel claro y tipografía gruesa. También llamado press kit, dossier web o one-sheet para promotores y salas.">
+<meta name="claude:search" content="Kit de prensa electrónico (EPK) de una banda de indie punk melódico de Madrid: bio, música, cifras, directo, prensa, fotos y contacto de booking en una sola página. Estética de cuaderno y fanzine: papel crema, tinta negra, letras a rotulador, bloques rojos de risografía, garabatos de boli azul, fotos en blanco y negro recortadas y pegadas con cinta. También llamado press kit, dossier web o one-sheet para promotores y salas.">
 <meta name="description" content="Joaquín Fénix: indie punk melódico desde Madrid. Nuevo LP «los amigos son para siempre» el 16 de abril de 2027. EPK para salas, festivales y promotores.">
 <meta property="og:title" content="Joaquín Fénix · EPK">
 <meta property="og:description" content="Indie punk melódico desde Madrid. Nuevo LP «los amigos son para siempre», 16/04/2027.">
 <meta property="og:image" content="https://losjoaquin.github.io/joaquin-fenix-epk/fotos/web/4.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Work+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Special+Elite&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#f4efe6,#16120f);--ink:light-dark(#17130f,#f1ebe1);--soft:light-dark(#5a5048,#b9ad9f);
---red:#e3392b;--redInk:#fff8f0;--deep:light-dark(#17130f,#0d0a08);--line:light-dark(#d9cfc0,#352c25);--card:light-dark(#fffaf2,#211b17)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;
+--paper:#f2ebdd;--paper2:#e9e0cd;--ink:#171411;--soft:#5b5248;--red:#e2312a;--blue:#2747c4;--orange:#f07a2a;--line:#cfc3ad}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px;scroll-behavior:smooth}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;color:var(--ink);font:17px/1.6 "Courier Prime","Courier New",monospace;overflow-x:clip;
+background:var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .18 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 img{max-width:100%;display:block}
-a{color:inherit}
-h1,h2,h3{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
-h2{font-size:clamp(32px,5vw,52px);margin-bottom:.5em}
-h3{font-size:20px;margin-bottom:.4em}
-p{margin:0 0 1em;max-width:68ch}
-.band{padding-block:clamp(40px,6vw,88px);padding-inline:max(5vw,16px)}
+a{color:inherit;text-decoration-color:var(--blue);text-decoration-thickness:2px;text-underline-offset:3px}
+h1,h2,h3{font-family:"Permanent Marker","Comic Sans MS",cursive;font-weight:400;line-height:1.05;margin:0;text-transform:uppercase}
+h2{font-size:clamp(34px,5.4vw,54px);margin-bottom:.55em;display:inline-block;position:relative}
+h2::after{content:"";position:absolute;left:-4px;right:-10px;bottom:-12px;height:14px;
+background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 14' preserveAspectRatio='none'%3E%3Cpath d='M2 9 C60 3 120 12 180 6 S270 4 298 8 M10 12 C80 7 160 10 290 5' fill='none' stroke='%232747c4' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center/100% 100%}
+h3{font-size:22px;margin-bottom:.5em}
+p{margin:0 0 1em;max-width:66ch}
+.band{padding-block:clamp(44px,6vw,88px);padding-inline:max(5vw,16px)}
 .wrap{max-width:1240px;margin-inline:auto}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;font-weight:700;text-decoration:none;border:2px solid currentColor;cursor:pointer;font-size:16px;background:none;color:inherit;font-family:inherit}
-.btn.solid{background:var(--deep);color:#fff8f0;border-color:var(--deep)}
-.btn:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.label{font-family:"Special Elite",monospace;font-size:15px;color:var(--soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;font:400 17px "Permanent Marker",cursive;text-transform:uppercase;text-decoration:none;color:var(--ink);background:none;cursor:pointer;
+border:2.5px solid var(--ink);border-radius:255px 15px 225px 15px/15px 225px 15px 255px}
+.btn.fill{background:var(--ink);color:var(--paper)}
+.btn:hover{background:var(--red);border-color:var(--red);color:var(--paper)}
+:focus-visible{outline:3px dashed var(--blue);outline-offset:4px}
+.ticks{height:46px;background:repeating-linear-gradient(90deg,var(--blue) 0 3px,transparent 3px 11px);
+mask:repeating-linear-gradient(180deg,#000 0 9px,transparent 9px 15px);-webkit-mask:repeating-linear-gradient(180deg,#000 0 9px,transparent 9px 15px);opacity:.85}
 
 /* nav */
-nav{position:sticky;top:0;z-index:5;background:var(--deep);color:#fff8f0}
-nav .wrap{display:flex;align-items:center;gap:20px;padding:10px max(5vw,16px);max-width:none}
-nav b{font-family:"Archivo Black",sans-serif;font-weight:400;font-size:18px;white-space:nowrap}
-nav .scroll{display:flex;gap:18px;overflow-x:auto;flex:1;scrollbar-width:none}
-nav .scroll a{flex:none;text-decoration:none;opacity:.85;padding:10px 0}
-nav .scroll a:hover{opacity:1;text-decoration:underline}
-nav .btn{min-height:40px;background:var(--red);border-color:var(--red);color:var(--redInk);flex:none}
+nav{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:2px solid var(--ink)}
+nav .wrap{display:flex;align-items:center;gap:18px;padding:8px max(5vw,16px);max-width:none}
+nav b{font:400 20px "Permanent Marker",cursive;white-space:nowrap;text-transform:uppercase}
+nav .scroll{display:flex;gap:18px;overflow-x:auto;flex:1;scrollbar-width:none;font-family:"Special Elite",monospace}
+nav .scroll a{flex:none;text-decoration:none;padding:10px 0}
+nav .scroll a:hover{text-decoration:underline wavy var(--red)}
+nav .btn{min-height:40px;padding:0 16px;font-size:15px;background:var(--red);border-color:var(--red);color:var(--paper);flex:none}
 @media(max-width:640px){nav .btn{display:none}}
 
-/* hero */
-.hero{background:var(--red);color:var(--redInk)}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
-.hero h1{font-size:clamp(56px,11vw,148px);line-height:.9;letter-spacing:-.02em}
-.lede{font-size:clamp(19px,2.2vw,24px);font-weight:500;margin:22px 0 10px;max-width:30ch}
-.lp{display:flex;gap:14px;align-items:center;margin:24px 0 28px;padding:14px 16px;background:rgba(0,0,0,.16);border-radius:10px;max-width:460px}
-.lp strong{display:block;font-size:18px}
-.lp span{opacity:.9;font-size:15px}
-.disc{width:56px;height:56px;border-radius:50%;flex:none;background:radial-gradient(circle,var(--red) 0 7px,#111 8px 14px,#2a2a2a 15px 16px,#111 17px 22px,#2a2a2a 23px 24px,#111 25px)}
+/* spread (hero) */
+.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;background:#fbf7ee;border:1.5px solid var(--line);
+box-shadow:0 1px 0 var(--line),0 24px 50px -24px rgba(40,30,20,.45);position:relative;border-radius:4px}
+.spread::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:60px;transform:translateX(-50%);pointer-events:none;
+background:linear-gradient(90deg,transparent,rgba(60,45,30,.13) 48%,rgba(60,45,30,.2) 50%,rgba(60,45,30,.13) 52%,transparent)}
+.page{padding:clamp(24px,4vw,52px);container-type:inline-size}
+.hero h1{font-size:min(17cqi,128px);line-height:.88;letter-spacing:-.01em}
+.hero h1 span{display:block;color:var(--red)}
+.lede{font-size:clamp(18px,2vw,21px);margin:22px 0 18px}
+.lede mark{background:linear-gradient(transparent 55%,rgba(240,122,42,.55) 55% 88%,transparent 88%);color:inherit;padding:0 2px}
+.note-lp{font-family:"Special Elite",monospace;border:2px solid var(--ink);padding:14px 16px;margin:0 0 24px;max-width:430px;transform:rotate(-1deg);background:#fff;position:relative}
+.note-lp b{font:400 20px/1.15 "Permanent Marker",cursive;display:block;margin:4px 0;text-transform:uppercase}
 .cta{display:flex;flex-wrap:wrap;gap:12px}
-.hero .btn{border-color:var(--redInk)}
-.polaroid{background:#fffaf2;padding:14px 14px 56px;transform:rotate(2.5deg);box-shadow:0 18px 40px rgba(0,0,0,.28);position:relative;color:#17130f}
-.polaroid::before{content:"";position:absolute;top:-14px;left:50%;width:110px;height:28px;transform:translateX(-50%) rotate(-4deg);background:rgba(255,245,200,.75)}
-.polaroid figcaption{position:absolute;bottom:14px;left:18px;right:18px;font:500 15px "Work Sans",sans-serif}
-.slot{display:block;position:relative;aspect-ratio:4/3;background:#2a221c;overflow:hidden}
-.slot img{width:100%;height:100%;object-fit:cover}
+.redpage{background:var(--red);display:grid;place-items:center;gap:18px;position:relative;padding:clamp(28px,5vw,64px) clamp(20px,4vw,48px);overflow:hidden}
+.redpage .ticks{position:absolute;top:18px;left:18px;width:42%;opacity:.55;background:repeating-linear-gradient(90deg,var(--ink) 0 3px,transparent 3px 11px)}
+.redpage .scrawl{justify-self:end;font:400 clamp(18px,2.4vw,26px) "Permanent Marker",cursive;color:var(--paper);transform:rotate(-4deg);text-transform:uppercase}
+@media(max-width:820px){.spread{grid-template-columns:minmax(0,1fr)}.spread::after{display:none}}
+
+/* collage photos */
+.cut{position:relative;background:#fff;padding:8px;box-shadow:2px 3px 0 rgba(0,0,0,.18);display:block}
+.cut img{width:100%;height:100%;object-fit:cover;filter:grayscale(1) contrast(1.18) brightness(1.04)}
+.cut:hover img{filter:none}
+.cut::before{content:"";position:absolute;z-index:2;top:-12px;left:50%;width:96px;height:26px;transform:translateX(-50%) rotate(-5deg);background:rgba(250,236,170,.78);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.redpage .cut{transform:rotate(2deg);width:min(100%,520px);aspect-ratio:4/3}
 .slot.empty img{display:none}
-.slot.empty::after{content:attr(data-label);position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px;color:#c9bba8;font-size:14px;background:repeating-linear-gradient(135deg,#2a221c 0 14px,#30271f 14px 28px)}
-@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.polaroid{max-width:340px;margin-inline:auto}}
+.slot.empty::after{content:attr(data-label);position:absolute;inset:8px;display:grid;place-items:center;font-family:"Special Elite",monospace;color:var(--soft);background:repeating-linear-gradient(135deg,#eee6d6 0 10px,#e6dccb 10px 20px)}
 
 /* cifras */
-.facts{background:var(--deep);color:#fff8f0}
-.facts{padding-block:28px}
-.facts .wrap{display:flex;flex-wrap:wrap;gap:12px 48px;align-items:baseline}
-.fact b{font:400 clamp(24px,3vw,32px)/1 "Archivo Black",sans-serif;color:var(--red);margin-right:8px}
-.fact span{font-size:16px;opacity:.9}
-.facts .note{color:#cbbfb0;margin:12px auto 0;font-size:13px}
+.facts{padding-block:26px;border-block:2px solid var(--ink);background:var(--paper2)}
+.facts .wrap{display:flex;flex-wrap:wrap;gap:10px 44px;align-items:baseline;justify-content:center}
+.fact b{font:400 clamp(24px,3vw,32px)/1 "Permanent Marker",cursive;color:var(--red);margin-right:8px}
+.fact span{font-family:"Special Elite",monospace;font-size:16px}
+.facts .note{text-align:center;margin:10px auto 0;font-size:13px;color:var(--soft);font-family:"Special Elite",monospace}
 
 /* bio */
 .two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(28px,5vw,72px)}
 @media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
-.big{font-size:clamp(20px,2.3vw,26px);line-height:1.35;font-weight:500}
-.members{list-style:none;padding:0;margin:0 0 28px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.members li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
-.members b{display:block;font-size:18px}
-.members span{color:var(--soft);font-size:15px}
-.tags{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0;list-style:none}
-.tags li{border:1.5px solid var(--ink);border-radius:999px;padding:5px 13px;font-size:15px}
+.big{font-size:clamp(19px,2.1vw,23px);line-height:1.45}
+.members{list-style:none;padding:0;margin:0 0 30px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.members li{border:2px solid var(--ink);padding:12px 14px;background:#fbf7ee;border-radius:255px 12px 225px 12px/12px 225px 12px 255px}
+.members li:nth-child(odd){transform:rotate(-1deg)}.members li:nth-child(even){transform:rotate(1deg)}
+.members b{display:block;font:400 22px "Permanent Marker",cursive;text-transform:uppercase}
+.members span{font-family:"Special Elite",monospace;font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:6px 14px;padding:0;margin:0;list-style:none}
+.tags li{font-family:"Special Elite",monospace;font-size:16px}
+.tags li::before{content:"✶ ";color:var(--red)}
 
 /* música */
-.music{background:var(--card);border-block:1px solid var(--line)}
-.steps{list-style:none;padding:0;margin:8px 0 0;position:relative}
-.steps li{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
-.steps time{font-weight:700;font-variant-numeric:tabular-nums}
-.steps em{font-style:normal;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;border:1.5px solid var(--line);color:var(--soft);white-space:nowrap}
-.steps li.out em{background:var(--red);border-color:var(--red);color:var(--redInk)}
-.steps li.next em{border-color:var(--red);color:var(--red)}
-.steps li.lpdate{font-weight:700}
-.steps li.lpdate span{font-family:"Archivo Black",sans-serif;font-weight:400}
-.tracks{columns:2;column-gap:28px;padding-left:1.4em;margin:0 0 20px}
-.tracks li{padding:3px 0;break-inside:avoid}
-.embed{border-radius:12px;overflow:hidden;background:var(--deep);color:#fff8f0;aspect-ratio:16/9;display:grid;place-items:center;position:relative;text-align:center}
-.embed.audio{aspect-ratio:auto;min-height:152px}
-.embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.embed.audio iframe{position:static;height:352px}
-.embed .play{display:grid;gap:10px;justify-items:center;padding:24px}
-.embed .play button{width:72px;height:72px;border-radius:50%;border:0;background:var(--red);cursor:pointer;display:grid;place-items:center}
-.embed .play button::before{content:"";border-left:22px solid var(--redInk);border-top:14px solid transparent;border-bottom:14px solid transparent;margin-left:6px}
-.embed small{opacity:.8;font-size:14px}
-.embed a{color:#fff8f0}
-.note{font-size:14px;color:var(--soft);margin-top:10px}
+.music{background:#fbf7ee;border-block:1.5px solid var(--line);
+background-image:repeating-linear-gradient(transparent 0 31px,rgba(39,71,196,.16) 31px 32px)}
+.steps{list-style:none;padding:0;margin:8px 0 0}
+.steps li{display:grid;grid-template-columns:30px 100px minmax(0,1fr);gap:12px;align-items:start;padding:10px 0}
+.box{width:24px;height:24px;border:2px solid var(--ink);border-radius:3px 6px 4px 5px;position:relative;margin-top:2px}
+li.out .box::after{content:"✓";position:absolute;left:2px;top:-14px;font:400 30px "Permanent Marker",cursive;color:var(--red)}
+li.next .box{border-color:var(--blue);border-width:3px}
+.steps time{font-family:"Special Elite",monospace}
+.steps span{overflow-wrap:anywhere}
+.steps small{display:block;color:var(--soft);font-family:"Special Elite",monospace;font-size:14px}
+li.out span{text-decoration:line-through;text-decoration-color:rgba(226,49,42,.7);text-decoration-thickness:2px}
+li.lpdate span{font:400 21px/1.2 "Permanent Marker",cursive;text-transform:uppercase}
+li.lpdate{border-top:2px dashed var(--ink);margin-top:6px;padding-top:16px}
+.tracks{padding-left:2em;margin:0 0 24px;font:400 17px/1.6 "Permanent Marker",cursive;text-transform:uppercase}
+.tracks li{overflow-wrap:anywhere}
+.tracks li::marker{color:var(--red);font-family:"Special Elite",monospace}
+.embed{border:2px solid var(--ink);background:#fff;min-height:152px;display:grid;place-items:center;text-align:center;position:relative}
+.embed iframe{width:100%;height:352px;border:0;display:block}
+.embed .play{display:grid;gap:8px;justify-items:center;padding:22px}
+.embed .play button{width:68px;height:68px;border-radius:50%;border:2.5px solid var(--ink);background:var(--red);cursor:pointer;display:grid;place-items:center}
+.embed .play button::before{content:"";border-left:20px solid var(--paper);border-top:13px solid transparent;border-bottom:13px solid transparent;margin-left:5px}
+.embed .play span{font:400 20px "Permanent Marker",cursive;text-transform:uppercase}
+.embed small{font-family:"Special Elite",monospace;font-size:14px;color:var(--soft)}
+.note{font-size:14px;color:var(--soft);margin-top:10px;font-family:"Special Elite",monospace}
 
 /* directo */
-.quote{margin:0 0 22px;padding:22px 24px;background:var(--red);color:var(--redInk);border-radius:12px}
-.quote p{font-size:clamp(18px,2vw,21px);font-weight:500;line-height:1.45;margin-bottom:10px}
-.quote cite{font-style:normal;font-size:15px;opacity:.92}
-.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:36px}
+.clip{margin:0 0 26px;padding:20px 22px 18px;background:#fff;font-family:"Special Elite",monospace;position:relative;box-shadow:2px 3px 0 rgba(0,0,0,.14);
+clip-path:polygon(0 3%,4% 0,12% 2%,22% 0,35% 2%,48% 0,60% 3%,73% 0,86% 2%,100% 0,99% 22%,100% 48%,98% 75%,100% 100%,85% 98%,70% 100%,55% 97%,40% 100%,25% 98%,10% 100%,0 97%,2% 70%,0 45%,1% 20%)}
+.clip:nth-child(1){transform:rotate(-1.2deg)}.clip:nth-child(2){transform:rotate(1deg);background:#fff6d8}
+.clip p{font-size:18px;line-height:1.5;margin-bottom:10px}
+.clip cite{font-style:normal;font-size:15px;color:var(--red)}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;margin-top:36px}
 @media(max-width:820px){.cols3{grid-template-columns:minmax(0,1fr)}}
-.cols3 ul{padding-left:1.1em;margin:0}
-.cols3 li{padding:3px 0}
-.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:28px}
-.spec div{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--card)}
-.spec b{display:block;font-size:13px;color:var(--soft);font-weight:500}
+.cols3 ul{padding:0;margin:0;list-style:none}
+.cols3 li{padding:4px 0;border-bottom:1px dashed var(--line)}
+.cols3 li::before{content:"— ";color:var(--red)}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:34px}
+.spec div{border:2px solid var(--ink);padding:14px 16px;background:#fbf7ee;border-radius:12px 225px 15px 255px/255px 15px 225px 12px}
+.spec b{display:block;font:400 16px "Permanent Marker",cursive;text-transform:uppercase;color:var(--red)}
 
 /* prensa */
-.press{background:var(--deep);color:#fff8f0}
-.media{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:8px 0 36px}
-.media a{display:block;padding:20px;border:1.5px solid #4a3f36;border-radius:12px;text-decoration:none}
-.media a:hover{border-color:var(--red)}
-.media b{display:block;font:400 24px "Archivo Black",sans-serif;margin-bottom:6px}
-.media span{opacity:.85;font-size:15px}
-.press .tags li{border-color:#fff8f0}
-.press h3{margin-top:8px}
+.press{background:var(--ink);color:var(--paper)}
+.press h2::after{filter:brightness(1.8)}
+.media{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;margin:10px 0 38px}
+.media a{display:block;padding:20px;background:var(--paper);color:var(--ink);text-decoration:none;font-family:"Special Elite",monospace;box-shadow:3px 4px 0 var(--red)}
+.media a:nth-child(odd){transform:rotate(-1deg)}.media a:nth-child(even){transform:rotate(1.2deg)}
+.media a:hover{box-shadow:3px 4px 0 var(--blue)}
+.media b{display:block;font:400 26px "Permanent Marker",cursive;text-transform:uppercase;margin-bottom:6px}
+.press .tags li::before{color:var(--orange)}
+.press .note{color:#bfb4a3}
 
 /* fotos */
-.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
-.gallery .slot{border-radius:10px}
-.gallery .slot.wide{aspect-ratio:auto}
-.dl{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:30px 22px;padding-top:12px}
+.gallery .cut{aspect-ratio:4/3}
+.gallery .cut:nth-child(4n+1){transform:rotate(-2deg)}.gallery .cut:nth-child(4n+2){transform:rotate(1.5deg)}
+.gallery .cut:nth-child(4n+3){transform:rotate(-.8deg)}.gallery .cut:nth-child(4n){transform:rotate(2.2deg)}
+.dl{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px}
 
 /* contacto */
-.contact{background:var(--red);color:var(--redInk)}
-.contact h2{font-size:clamp(40px,7vw,84px)}
+.contact{background:var(--red);color:var(--paper)}
+.contact h2{font-size:clamp(42px,7.5vw,92px);color:var(--ink)}
+.contact h2::after{display:none}
 .contact .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:end}
 @media(max-width:820px){.contact .wrap{grid-template-columns:minmax(0,1fr)}}
-.who{background:rgba(0,0,0,.16);border-radius:12px;padding:22px 24px}
-.who b{font-size:20px;display:block}
-.mail{font:400 clamp(18px,2.4vw,24px) "Archivo Black",sans-serif;overflow-wrap:anywhere;display:block;margin:10px 0 14px}
-.copy{min-height:44px}
-.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-.contact .btn{border-color:var(--redInk)}
-.contact .btn.solid{background:var(--deep);border-color:var(--deep)}
-footer{background:var(--deep);color:#cbbfb0;font-size:14px}
+.contact .big{color:var(--ink)}
+.who{background:var(--paper);color:var(--ink);padding:24px;transform:rotate(1deg);box-shadow:4px 5px 0 var(--ink);font-family:"Special Elite",monospace}
+.who b{font:400 26px "Permanent Marker",cursive;display:block;text-transform:uppercase}
+.mail{font:700 clamp(16px,2vw,20px) "Courier Prime",monospace;overflow-wrap:anywhere;display:block;margin:10px 0 16px}
+.links{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.contact .links .btn{border-color:var(--ink)}
+footer{background:var(--ink);color:#bfb4a3;font-family:"Special Elite",monospace;font-size:14px}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 [hidden]{display:none!important}
 </style>
@@ -162,29 +184,32 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 </nav>
 
 <header class="hero band">
-  <div class="wrap">
-    <div>
-      <h1>Joaquín<br>Fénix</h1>
-      <p class="lede">Indie punk melódico desde Madrid. Canciones tristes para gente normal que no termina de encajar.</p>
-      <div class="lp">
-        <div class="disc" aria-hidden="true"></div>
-        <div><strong>Nuevo LP: los amigos son para siempre</strong><span>10 canciones · producido por Martin Spangle · 16 de abril de 2027</span></div>
+  <div class="wrap spread">
+    <div class="page">
+      <p class="label">Madrid · desde 2024 · indie punk melódico</p>
+      <h1>Joaquín<span>Fénix</span></h1>
+      <p class="lede">Canciones tristes para <mark>gente normal que no termina de encajar</mark>.</p>
+      <div class="note-lp">
+        <span>Nuevo LP · 16.04.2027</span>
+        <b>los amigos son para siempre</b>
+        <span>10 canciones · producido por Martin Spangle</span>
       </div>
       <div class="cta">
-        <a class="btn solid" href="#contacto">Booking y contacto</a>
+        <a class="btn fill" href="#contacto">Booking</a>
         <a class="btn" href="#musica">Escuchar</a>
       </div>
     </div>
-    <figure class="polaroid">
-      <a class="slot" href="fotos/4.JPG" target="_blank" data-label="Foto principal"><img src="fotos/web/4.jpg" alt="Joaquín Fénix sentados en unas escaleras de un patio de Madrid"></a>
-      <figcaption>Joaquín Fénix · Madrid, 2026</figcaption>
-    </figure>
+    <div class="redpage">
+      <div class="ticks" aria-hidden="true"></div>
+      <a class="cut slot" href="fotos/4.JPG" target="_blank" data-label="Foto principal"><img src="fotos/web/4.jpg" alt="Joaquín Fénix sentados en unas escaleras de un patio de Madrid"></a>
+      <span class="scrawl" aria-hidden="true">Madrid, 2026</span>
+    </div>
   </div>
 </header>
 
-<section class="facts band" aria-label="Cifras">
+<section class="facts" aria-label="Cifras">
   <div class="wrap" id="facts"></div>
-  <p class="wrap note" id="factsNote"></p>
+  <p class="note" id="factsNote"></p>
 </section>
 
 <section class="band" id="bio">
@@ -216,7 +241,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
     <div>
       <h3>Tracklist del LP</h3>
       <ol class="tracks" id="tracks"></ol>
-      <div class="embed audio" data-embed="spotify">
+      <div class="embed" data-embed="spotify">
         <div class="play">
           <button type="button" aria-label="Cargar reproductor de Spotify"></button>
           <span>Escuchar en Spotify</span>
@@ -230,11 +255,12 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 <section class="band" id="directo">
   <div class="wrap">
     <h2>Directo</h2>
-    <div class="two" style="gap:24px">
+    <div class="two" style="gap:28px">
       <div id="quotes"></div>
       <div>
-        <p class="big" style="margin-bottom:.6em">Un set compacto, guitarras al frente y melancolía con energía.</p>
+        <p class="big">Un set compacto, guitarras al frente y melancolía con energía.</p>
         <p>Han pasado por algunas de las salas más destacadas del circuito madrileño, han compartido cartel con Menta, Cariño, Garbí o La Niña Paracaídas, y en 2026 empiezan a girar fuera de Madrid.</p>
+        <div class="ticks" aria-hidden="true" style="width:60%;margin-top:18px"></div>
       </div>
     </div>
     <div class="cols3">
@@ -251,7 +277,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
     <h2>Prensa y playlists</h2>
     <div class="media" id="media"></div>
     <div class="two">
-      <div><h3>Playlists editoriales de Spotify</h3><ul class="tags" id="playlists"></ul><p class="note" style="color:#cbbfb0">Portada de Novedades Rock en febrero de 2025.</p></div>
+      <div><h3>Playlists editoriales de Spotify</h3><ul class="tags" id="playlists"></ul><p class="note">Portada de Novedades Rock en febrero de 2025.</p></div>
       <div><h3>Radio</h3><ul class="tags" id="radio"></ul></div>
     </div>
   </div>
@@ -260,6 +286,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
 <section class="band" id="fotos">
   <div class="wrap">
     <h2>Fotos de prensa</h2>
+    <p class="label">Pulsa una foto para abrirla en color y en alta resolución.</p>
     <div class="gallery" id="gallery"></div>
     <div class="dl" id="downloads"></div>
   </div>
@@ -277,7 +304,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
       <b id="mgr"></b>
       <a class="mail" id="mail" href="#"></a>
       <p id="phone" hidden></p>
-      <button class="btn solid copy" type="button" id="copyMail">Copiar email</button>
+      <button class="btn fill" type="button" id="copyMail">Copiar email</button>
     </div>
   </div>
 </section>
@@ -344,7 +371,6 @@ const EPK = {
     ["Rider técnico","https://drive.google.com/file/d/186wNUr2LaNMldG5nrgOqPBDry9Dl4IZ_/view"]
   ]
 };
-
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const li = a => a.map(x => `<li>${esc(x)}</li>`).join("");
@@ -359,13 +385,13 @@ const d = new Date(), today = `${d.getFullYear()}-${String(d.getMonth()+1).padSt
 let nextDone = false;
 $("release").innerHTML = EPK.release.map(([date,title,kind]) => {
   const [y,m,dd] = date.split("-"), out = date <= today;
-  let cls = out ? "out" : "", tag = out ? "Ya disponible" : "Próximamente";
-  if (!out && !nextDone) { cls = "next"; tag = "Siguiente"; nextDone = true; }
+  let cls = out ? "out" : "", tag = out ? "ya disponible" : "próximamente";
+  if (!out && !nextDone) { cls = "next"; tag = "el siguiente"; nextDone = true; }
   if (kind === "Álbum") cls += " lpdate";
-  return `<li class="${cls}"><time datetime="${date}">${dd}/${m}/${y}</time><span>${esc(title)}<br><small style="color:var(--soft);font-weight:400">${esc(kind)}</small></span><em>${tag}</em></li>`;
+  return `<li class="${cls}"><i class="box" aria-hidden="true"></i><time datetime="${date}">${dd}/${m}/${y}</time><span>${esc(title)}<small>${esc(kind)} · ${tag}</small></span></li>`;
 }).join("");
 
-$("quotes").innerHTML = EPK.quotes.map(([q,c]) => `<blockquote class="quote"><p>«${esc(q)}»</p><cite>${esc(c)}</cite></blockquote>`).join("");
+$("quotes").innerHTML = EPK.quotes.map(([q,c]) => `<blockquote class="clip"><p>«${esc(q)}»</p><cite>${esc(c)}</cite></blockquote>`).join("");
 $("venues").innerHTML = li(EPK.venues);
 $("festivals").innerHTML = li(EPK.festivals);
 $("tour").innerHTML = li(EPK.tour);
@@ -373,7 +399,7 @@ $("spec").innerHTML = EPK.spec.filter(s => s[1]).map(([k,v,u]) => `<div><b>${esc
 $("media").innerHTML = EPK.media.map(([n,t,u]) => `<a href="${esc(u)}" target="_blank" rel="noopener"><b>${esc(n)}</b><span>${esc(t)}</span></a>`).join("");
 $("playlists").innerHTML = li(EPK.playlists);
 $("radio").innerHTML = li(EPK.radio);
-$("gallery").innerHTML = EPK.photos.map(([n,alt]) => `<a class="slot" href="fotos/${esc(n)}.JPG" target="_blank" title="Abrir en alta resolución" data-label="Foto ${esc(n)}"><img src="fotos/web/${esc(n)}.jpg" alt="Joaquín Fénix: ${esc(alt)}" loading="lazy"></a>`).join("");
+$("gallery").innerHTML = EPK.photos.map(([n,alt]) => `<a class="cut slot" href="fotos/${esc(n)}.JPG" target="_blank" title="Abrir en alta resolución" data-label="Foto ${esc(n)}"><img src="fotos/web/${esc(n)}.jpg" alt="Joaquín Fénix: ${esc(alt)}" loading="lazy"></a>`).join("");
 $("downloads").innerHTML = EPK.downloads.filter(x => x[1]).map(([t,u]) => `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join("");
 
 $("spLink").href = EPK.spotifyArtist;
@@ -389,14 +415,12 @@ $("copyMail").addEventListener("click", async e => {
   catch { e.target.textContent = EPK.email; }
 });
 
-/* Huecos de foto: si la imagen no existe, se muestra un marcador */
 const mark = img => img.closest(".slot").classList.add("empty");
 document.querySelectorAll(".slot img").forEach(img => {
   if (img.complete && !img.naturalWidth) mark(img);
   img.addEventListener("error", () => mark(img));
 });
 
-/* Reproductores: se cargan al pulsar (más rápido y sin cookies hasta entonces) */
 document.querySelectorAll("[data-embed]").forEach(box => {
   box.querySelector("button").addEventListener("click", () => {
     const f = document.createElement("iframe");
