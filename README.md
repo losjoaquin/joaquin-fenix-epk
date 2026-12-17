@@ -14,9 +14,12 @@ Todo se edita en el bloque `EPK = {...}` al final de `index.html`. Un valor vac�
 5. **Vídeo**: el de YouTube es de la formación anterior. Cambiad `youtubeId` cuando tengáis la sesión en directo nueva.
 6. **Teléfono** del contacto, solo si Aharón quiere que salga.
 
-## Cómo publicarla gratis
-- **Netlify Drop**: arrastra la carpeta `epk` a app.netlify.com/drop. Te da una URL que puedes cambiar a algo como `joaquinfenix.netlify.app`.
-- **GitHub Pages** o **Cloudflare Pages**: sube la carpeta a un repositorio y activa Pages.
-- Si tenéis dominio, apuntad `epk.tudominio.com` o `joaquinfenix.com/epk` a esa web.
+## Dónde está publicada
+GitHub Pages sirve la rama `main` de este repositorio en https://losjoaquin.github.io/joaquin-fenix-epk/
+Cada cambio que se sube a `main` se publica solo en uno o dos minutos.
+
+Para editar sin instalar nada: abre `index.html` en github.com, pulsa el lápiz, cambia el bloque `EPK = {...}` y haz commit. Las fotos se suben a la carpeta `fotos/` con "Add file → Upload files".
+
+Si algún día tenéis dominio propio, se configura en Settings → Pages → Custom domain.
 
 Usad esa URL en la firma y en cada mail de booking: el mail corto, y el EPK con todo lo demás.
