@@ -5,9 +5,7 @@ Una sola página (`index.html`) con bio, cifras, música, vídeo, directo, prens
 ## Qué falta por rellenar
 Todo se edita en el bloque `EPK = {...}` al final de `index.html`. Un valor vacío oculta su bloque.
 
-1. **Fotos**: mete en la carpeta `fotos/` las imágenes con estos nombres:
-   - `hero.jpg` (foto principal, vertical 4:5, de la formación actual con los 4)
-   - `01.jpg` a `04.jpg` (fotos de prensa). Exporta a unos 1600 px de lado y menos de 500 KB cada una.
+1. **Fotos**: los originales están en `fotos/` (1.JPG a 5.JPG) y las versiones ligeras para la web en `fotos/web/`. Si añadís fotos nuevas, subid el original y pedid que se genere su versión web.
 2. **Cifras**: actualizadas en diciembre de 2026. Renovadlas cada pocos meses en `facts`, `growth` y `factsNote`.
 3. **Ficha del directo**: duración del set, enlace al rider técnico y, si queréis, caché orientativo.
 4. **Descargas**: enlaces de Drive (con permiso "cualquiera con el enlace") a fotos en alta, dossier PDF y rider.
