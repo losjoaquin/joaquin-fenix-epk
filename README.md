@@ -8,7 +8,7 @@ Todo se edita en el bloque `EPK = {...}` al final de `index.html`. Un valor vac�
 1. **Fotos**: mete en la carpeta `fotos/` las imágenes con estos nombres:
    - `hero.jpg` (foto principal, vertical 4:5, de la formación actual con los 4)
    - `01.jpg` a `04.jpg` (fotos de prensa). Exporta a unos 1600 px de lado y menos de 500 KB cada una.
-2. **Cifras**: oyentes mensuales en Spotify y seguidores en Instagram (ahora vacías y ocultas).
+2. **Cifras**: actualizadas en diciembre de 2026. Renovadlas cada pocos meses en `facts`, `growth` y `factsNote`.
 3. **Ficha del directo**: duración del set, enlace al rider técnico y, si queréis, caché orientativo.
 4. **Descargas**: enlaces de Drive (con permiso "cualquiera con el enlace") a fotos en alta, dossier PDF y rider.
 5. **Vídeo**: el de YouTube es de la formación anterior. Cambiad `youtubeId` cuando tengáis la sesión en directo nueva.
