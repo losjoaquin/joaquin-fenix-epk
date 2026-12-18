@@ -195,6 +195,9 @@ footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:12px;f
    (generados en JS): el de fuera es la fibra clara del desgarro,
    el de dentro el papel negro con su textura en negativo.
    ============================================================ */
+.probar{position:fixed;right:12px;bottom:12px;z-index:9;display:flex;gap:4px;align-items:center;font:14px var(--tw);background:rgba(243,237,224,.92);padding:6px 10px;border-radius:4px;box-shadow:0 1px 5px rgba(0,0,0,.25)}
+.probar button{font:inherit;background:none;border:0;cursor:pointer;color:var(--soft);padding:2px 6px}
+.probar button[aria-pressed="true"]{color:var(--red);text-decoration:underline wavy}
 .tear{filter:drop-shadow(0 1px 1px rgba(40,25,5,.35)) drop-shadow(0 3px 6px rgba(40,25,5,.18))}
 .dark{position:relative;isolation:isolate;margin:60px calc(50% - 50vw) 0;padding:150px calc(50vw - 50%) 150px;
   background:#f3ede0;color:var(--ink);
@@ -221,6 +224,9 @@ footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:12px;f
 </style>
 </head>
 <body>
+<nav class="probar" aria-label="Prueba de rasgado">rasgado:
+  <button type="button" data-rasgado="suave">suave</button><button type="button" data-rasgado="extremo">extremo</button>
+</nav>
 <div class="paper">
   <i class="mottle"></i><i class="fiber"></i><i class="grain"></i><i class="specks"></i><i class="light"></i><i class="edge"></i>
 <div class="page">
@@ -420,11 +426,85 @@ footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:12px;f
     sec.style.clipPath = poly(false);                     /* hasta aquí llega la fibra clara */
     sec.querySelector(".night").style.clipPath = poly(true);  /* el papel negro empieza un poco más adentro */
   });
+
+  /* ---------- versión extrema ----------
+     El borde se dibuja en SVG al tamaño real de la sección:
+     - el contorno pasa por un filtro de ruido fractal, así que se deshilacha a escala de píxel;
+     - la fibra clara es una capa aparte, translúcida y con vetas, que a ratos se despega en lenguas anchas;
+     - pelillos de papel que salen hacia fuera (claros) y hacia dentro (negros). */
+  const svgURL = s => `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
+  function edgeX(r, W, K) {
+    const tilt = (r() - .5) * 90, big = smooth(r, 2 + Math.floor(r() * 3)), mid = smooth(r, 10 + Math.floor(r() * 10)), fine = smooth(r, 80);
+    const wide = smooth(r, 5 + Math.floor(r() * 6)), peel = smooth(r, 3 + Math.floor(r() * 4));
+    const pts = []; let x = 0, bite = null;
+    while (x <= W) {
+      const u = x / W;
+      let y = 70 + K * (tilt * (u - .5) + (big(u) - .5) * 100 + (mid(u) - .5) * 32) + (fine(u) - .5) * 12 + (r() - .5) * 5;
+      if (!bite && r() < .02) bite = { x0: x, w: 14 + r() * 60, d: (r() < .55 ? 1 : -1) * (10 + r() * 30) * (.4 + .6 * K) };
+      if (bite) { const t = (x - bite.x0) / bite.w; if (t > 1) bite = null; else y += bite.d * Math.pow(Math.sin(Math.PI * t), .6) * (.75 + r() * .5); }
+      /* fibra: estrecha casi siempre, y de vez en cuando una lengua ancha donde el papel se ha despegado en capas */
+      const p = Math.max(0, peel(u) - .62) / .38;
+      const w = 1 + Math.pow(wide(u), 2) * 12 + p * p * 46 * (.5 + .5 * K) + r() * 3;
+      pts.push([x, y, w]);
+      x += 1.5 + Math.pow(r(), 2.2) * 16;
+    }
+    pts.push([W, pts[pts.length - 1][1], pts[pts.length - 1][2]]);
+    return pts;
+  }
+  const P = n => n.toFixed(1);
+  function hairs(r, pts, flip, H, out, color, count) {
+    let d = "";
+    for (let i = 0; i < count; i++) {
+      const [x, y, w] = pts[Math.floor(r() * pts.length)];
+      const yy = out ? y : y + w, dir = (out ? -1 : 1) * (flip ? -1 : 1);
+      const len = 3 + Math.pow(r(), 1.6) * (out ? 16 : 10), ang = (r() - .5) * 1.6;
+      const x0 = x + (r() - .5) * 4, y0 = flip ? H - yy : yy;
+      const x1 = x0 + Math.sin(ang) * len, y1 = y0 + dir * Math.cos(ang) * len;
+      d += `M${P(x0)} ${P(y0)}Q${P((x0 + x1) / 2 + (r() - .5) * 6)} ${P((y0 + y1) / 2)} ${P(x1)} ${P(y1)}`;
+    }
+    return `<path d="${d}" fill="none" stroke="${color}" stroke-width=".6" stroke-linecap="round" opacity=".85"/>`;
+  }
+  function tearX() {
+    document.querySelectorAll(".dark").forEach((sec, k) => {
+      const W = Math.round(sec.offsetWidth), H = Math.round(sec.offsetHeight), K = Math.min(1, Math.max(.35, W / 1200));
+      const r = rng(9001 + k * 337), top = edgeX(r, W, K), bot = edgeX(r, W, K);
+      const path = inner => {
+        const a = top.map(([x, y, w]) => `${P(x)} ${P(y + (inner ? w : 0))}`), b = bot.slice().reverse().map(([x, y, w]) => `${P(x)} ${P(H - y - (inner ? w : 0))}`);
+        return "M" + a.join("L") + "L" + b.join("L") + "Z";
+      };
+      const seed = 3 + k * 7;
+      const rough = (id, f, sc) => `<filter id="${id}" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency="${f}" numOctaves="4" seed="${seed}" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="${sc}" xChannelSelector="R" yChannelSelector="G"/></filter>`;
+      /* capa de la fibra: blanca, deshilachada y con vetas translúcidas */
+      const fiber = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${rough("a", ".55", 7)}
+        <filter id="v" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".5 .03" numOctaves="3" seed="${seed + 1}"/><feColorMatrix values="0 0 0 0 .95 0 0 0 0 .93 0 0 0 0 .88 0 0 0 -1.4 1.25"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>
+        <g filter="url(#a)"><path d="${path(false)}" fill="#f5f0e4"/><path d="${path(false)}" fill="#fff" filter="url(#v)"/></g>
+        ${hairs(r, top, false, H, true, "#f5f0e4", Math.round(W / 9))}${hairs(r, bot, true, H, true, "#f5f0e4", Math.round(W / 9))}</svg>`;
+      /* máscara del papel negro: mismo contorno hacia dentro, más deshilachado, con pelos negros hacia la fibra */
+      const mask = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${rough("b", ".7", 9)}</defs>
+        <g filter="url(#b)"><path d="${path(true)}" fill="#000"/></g>
+        ${hairs(r, top, false, H, false, "#000", Math.round(W / 6)).replace('opacity=".85"', '')}${hairs(r, bot, true, H, false, "#000", Math.round(W / 6)).replace('opacity=".85"', '')}</svg>`;
+      sec.style.clipPath = "none";
+      sec.style.background = `${svgURL(fiber)} 0 0/100% 100% no-repeat`;
+      const night = sec.querySelector(".night");
+      night.style.clipPath = "none";
+      night.style.webkitMaskImage = night.style.maskImage = svgURL(mask);
+      night.style.webkitMaskSize = night.style.maskSize = "100% 100%";
+      night.style.webkitMaskRepeat = night.style.maskRepeat = "no-repeat";
+    });
+  }
+  const reset = () => document.querySelectorAll(".dark").forEach(sec => { sec.style.background = ""; const n = sec.querySelector(".night"); n.style.maskImage = n.style.webkitMaskImage = "none"; });
+
   /* sombra del papel sobre la hoja de abajo */
   document.querySelectorAll(".dark").forEach(sec => { const wrap = document.createElement("div"); wrap.className = "tear"; sec.before(wrap); wrap.append(sec); });
-  tear();
+
+  /* selector de prueba: ?rasgado=suave|extremo */
+  const btns = document.querySelectorAll("[data-rasgado]");
+  let mode = new URLSearchParams(location.search).get("rasgado") === "suave" ? "suave" : "extremo";
+  const apply = () => { if (mode === "suave") { reset(); tear(); } else tearX(); btns.forEach(b => b.setAttribute("aria-pressed", b.dataset.rasgado === mode)); };
+  btns.forEach(b => b.addEventListener("click", () => { mode = b.dataset.rasgado; history.replaceState(null, "", "?rasgado=" + mode); apply(); }));
+  document.fonts.ready.then(apply); apply();
   let lastW = innerWidth, t = 0;
-  addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => { if (innerWidth !== lastW) { lastW = innerWidth; tear(); } }, 150); });
+  addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => { if (innerWidth !== lastW) { lastW = innerWidth; apply(); } }, 150); });
 }
 </script>
 <script>
