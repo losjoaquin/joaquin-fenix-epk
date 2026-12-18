@@ -112,7 +112,14 @@ ul.plain li::before{content:"– ";color:var(--soft)}
 
 /* nav */
 .top{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 0;flex-wrap:wrap}
-.top .logo{font:400 26px var(--f);text-decoration:none}
+.top .logo{display:block;width:92px;text-decoration:none;color:var(--ink)}
+/* imágenes de tinta (PNG con transparencia) pintadas como máscara: toman el color del texto */
+.img-ink{display:block;background:currentColor;-webkit-mask:var(--src) center/contain no-repeat;mask:var(--src) center/contain no-repeat}
+.portada-lp{position:relative;width:min(250px,70%);margin:34px 0 10px 10px;padding:18px 18px 14px;background:#f3eee2;color:#141110;
+  box-shadow:0 1px 2px rgba(0,0,0,.35),0 10px 24px rgba(0,0,0,.35);transform:rotate(-3deg)}
+.portada-lp::before{content:"";position:absolute;top:-12px;left:50%;width:90px;height:26px;margin-left:-45px;background:rgba(236,226,190,.75);transform:rotate(4deg)}
+.portada-lp .img-ink{width:100%}
+.portada-lp figcaption{font-size:13px;color:#6b5d4c;margin-top:8px;text-align:center}
 .top .links{display:flex;gap:6px 20px;flex-wrap:wrap}
 .top .links a{font:400 21px var(--f);text-decoration:none;padding:2px 2px}
 .top .links a .sc{opacity:0;transition:opacity .1s steps(1)}
@@ -283,7 +290,7 @@ section:hover .dib:not(.d-flecha),header:hover .dib{animation:boil .5s steps(1) 
 <header class="dark cabecera">
   <div class="night" aria-hidden="true"><i class="mottle"></i><i class="fiber"></i><i class="grain"></i><i class="specks"></i><i class="light"></i></div>
 <nav class="top" aria-label="Secciones">
-  <a class="logo" href="#">Joaquín Fénix</a>
+  <a class="logo" href="#" aria-label="Joaquín Fénix, inicio"><i class="img-ink" style="--src:url(img/logo.png);aspect-ratio:1000/636"></i></a>
   <div class="links">
     <a href="#bio" data-scribble="underline" data-ink="red">Bio</a><a href="#musica" data-scribble="underline" data-ink="blue">Música</a><a href="#directo" data-scribble="underline" data-ink="red">Directo</a><a href="#prensa" data-scribble="underline" data-ink="blue">Prensa</a><a href="#fotos" data-scribble="underline" data-ink="red">Fotos</a><a href="#contacto" data-scribble="underline" data-ink="blue">Contacto</a>
   </div>
@@ -346,17 +353,21 @@ section:hover .dib:not(.d-flecha),header:hover .dib{animation:boil .5s steps(1) 
       <h3>Plan de lanzamiento</h3>
       <ol class="steps" id="release"></ol>
       <p class="small soft tw">Antes del LP: 6 singles y 1 EP publicados entre finales de 2024 y finales de 2025.</p>
-    </div>
-    <div>
-      <h3 class="rel">Tracklist del LP<i class="dib d-vinilo" aria-hidden="true" style="--src:url(dibujos/vinilo-single.svg);aspect-ratio:1/1"></i></h3>
-      <ol class="tracks tw" id="tracks"></ol>
-      <div class="rel">
+      <div class="rel" style="margin-top:34px">
       <div class="embed" data-scribble="box" data-ink="blue" id="embed">
         <button class="btn" type="button" data-scribble="hatch" data-ink="blue" data-dense="1" id="playSp">Escuchar en Spotify</button>
         <p class="small soft tw" style="margin:14px 0 0">El reproductor se carga al pulsar · <a id="spLink" href="#" target="_blank" rel="noopener">abrir en Spotify</a></p>
       </div>
       <i class="dib d-notas" aria-hidden="true" style="--src:url(dibujos/notas-musicales.svg);aspect-ratio:381/299"></i>
       </div>
+    </div>
+    <div>
+      <h3 class="rel">Tracklist del LP<i class="dib d-vinilo" aria-hidden="true" style="--src:url(dibujos/vinilo-single.svg);aspect-ratio:1/1"></i></h3>
+      <ol class="tracks tw" id="tracks"></ol>
+      <figure class="portada-lp" style="margin:30px 30px 10px auto;transform:rotate(3deg)">
+        <i class="img-ink" role="img" aria-label="Dibujo del disco «los amigos son para siempre»: dos niños, uno sostiene la cabeza del otro" style="--src:url(img/los-amigos-son-para-siempre.png);aspect-ratio:800/1659"></i>
+        <figcaption class="tw">LP · 16/04/2027</figcaption>
+      </figure>
     </div>
   </div>
 </section>
