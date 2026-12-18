@@ -1,0 +1,4 @@
+Fuentes de la web
+
+- beer-money.woff2: Beer Money, de Roland Huse Design. Freeware, libre para uso personal y comercial (ver beer-money-licencia.rtf). https://www.fontspace.com/beer-money-font-f16141
+- tequila.woff2: Tequila, de Uzim. Freeware, libre para uso personal y comercial. https://www.fontspace.com/tequila-font-f6395
