@@ -458,7 +458,7 @@ footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:12px;f
       const [x, y, w] = pts[Math.floor(r() * pts.length)];
       if (rough(x) < .5) continue;                        /* en los tramos de corte limpio no hay pelillos */
       const yy = out ? y : y + w, dir = (out ? -1 : 1) * (flip ? -1 : 1);
-      const len = 3 + Math.pow(r(), 1.6) * (out ? 16 : 10), ang = (r() - .5) * 1.6;
+      const len = 3 + Math.pow(r(), 1.6) * (out ? 16 : 4), ang = (r() - .5) * 1.6;
       const x0 = x + (r() - .5) * 4, y0 = flip ? H - yy : yy;
       const x1 = x0 + Math.sin(ang) * len, y1 = y0 + dir * Math.cos(ang) * len;
       d += `M${P(x0)} ${P(y0)}Q${P((x0 + x1) / 2 + (r() - .5) * 6)} ${P((y0 + y1) / 2)} ${P(x1)} ${P(y1)}`;
@@ -506,8 +506,10 @@ footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:12px;f
         <filter id="v" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".5 .03" numOctaves="3" seed="${seed + 1}"/><feColorMatrix values="0 0 0 0 .95 0 0 0 0 .93 0 0 0 0 .88 0 0 0 -1.4 1.25"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>
         <g filter="url(#t)"><g filter="url(#a)">${fib}</g>
         ${hairs(r, top, false, H, true, "#f3eee2", Math.round(W / 9), rt)}${hairs(r, bot, true, H, true, "#f3eee2", Math.round(W / 9), rb)}</g></svg>`;
-      /* máscara del papel negro: corte interior limpio y definido */
-      const mask = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><path d="${path(true)}" fill="#000"/></svg>`;
+      /* máscara del papel negro: corte interior definido, solo con un temblor leve y algún pelillo corto */
+      const mask = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${rough("b", "1.1", 2.6)}</defs>
+        <g filter="url(#b)"><path d="${path(true)}" fill="#000"/></g>
+        ${hairs(r, top, false, H, false, "#000", Math.round(W / 40), rt).replace(/stroke-width="\.6"/, 'stroke-width=".5"')}${hairs(r, bot, true, H, false, "#000", Math.round(W / 40), rb).replace(/stroke-width="\.6"/, 'stroke-width=".5"')}</svg>`;
       sec.style.clipPath = "none";
       sec.style.background = `${svgURL(fiber)} 0 0/100% 100% no-repeat`;
       const night = sec.querySelector(".night");
