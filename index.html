@@ -142,6 +142,8 @@ ul.plain li::before{content:"– ";color:var(--soft)}
 /* fotos con cinta */
 .snap{position:relative;display:block;background:#f3eee2;padding:10px 10px 12px;box-shadow:0 1px 2px rgba(0,0,0,.25),0 8px 22px rgba(60,40,10,.18);transform:rotate(var(--rot,1.5deg))}
 .snap img{display:block;width:100%;height:auto;filter:contrast(1.08)}
+.snap .col{position:absolute;left:10px;top:10px;width:calc(100% - 20px);height:auto;filter:none;opacity:0;transition:opacity .25s}
+.snap:hover .col,.snap:focus-visible .col{opacity:1}
 .snap::before,.snap::after{content:"";position:absolute;width:92px;height:28px;background:var(--tape);box-shadow:0 1px 2px rgba(0,0,0,.08);
   clip-path:polygon(0 8%,6% 0,12% 10%,20% 2%,30% 8%,40% 0,52% 6%,64% 0,76% 8%,88% 0,100% 6%,97% 50%,100% 94%,90% 100%,78% 92%,66% 100%,54% 94%,42% 100%,30% 92%,18% 100%,8% 94%,0 100%,3% 50%)}
 .snap::before{top:-12px;left:18px;transform:rotate(-7deg)}
@@ -317,6 +319,7 @@ a.clip:hover,a.clip:focus-visible{transform:rotate(0deg) translateY(-3px)}
   </div>
   <a class="snap" href="fotos/4.JPG" target="_blank" rel="noopener" style="--rot:2.2deg" title="Abrir en color y alta resolución">
     <img src="fotos/web/bn/4.jpg" alt="Joaquín Fénix sentados en unas escaleras de un patio de Madrid" width="1600" height="1201">
+    <img class="col" src="fotos/web/4.jpg" alt="" aria-hidden="true" width="1600" height="1201" loading="lazy">
     <span class="pie acento" aria-hidden="true">Madrid, 2026</span>
     <i class="dib d-pua" aria-hidden="true" style="--src:url(dibujos/pua-jf-rayo.svg);aspect-ratio:202/276"></i>
   </a>
@@ -744,7 +747,7 @@ $("spec").innerHTML = EPK.spec.filter(s => s[1]).map(([k,v,u],i) => u
 $("media").innerHTML = EPK.media.map(([n,t,u],i) => `<a class="card" href="${esc(u)}" ${ext} data-scribble="box" data-ink="${inks[i%3]}"><b>${esc(n)}</b><span class="tw">${esc(t)} ↗</span></a>`).join("");
 $("playlists").innerHTML = li(EPK.playlists);
 $("radio").innerHTML = li(EPK.radio);
-$("gallery").innerHTML = EPK.photos.map(([n,alt]) => `<a class="snap" href="fotos/${esc(n)}.JPG" ${ext} title="Abrir en color y alta resolución"><img src="fotos/web/bn/${esc(n)}.jpg" alt="Joaquín Fénix: ${esc(alt)}" loading="lazy" width="${n === "5" ? 1201 : 1600}" height="${n === "5" ? 1600 : 1201}"></a>`).join("");
+$("gallery").innerHTML = EPK.photos.map(([n,alt]) => `<a class="snap" href="fotos/${esc(n)}.JPG" ${ext} title="Abrir en color y alta resolución"><img src="fotos/web/bn/${esc(n)}.jpg" alt="Joaquín Fénix: ${esc(alt)}" loading="lazy" width="${n === "5" ? 1201 : 1600}" height="${n === "5" ? 1600 : 1201}"><img class="col" src="fotos/web/${esc(n)}.jpg" alt="" aria-hidden="true" loading="lazy" width="${n === "5" ? 1201 : 1600}" height="${n === "5" ? 1600 : 1201}"></a>`).join("");
 $("downloads").innerHTML = EPK.downloads.filter(x => x[1]).map(([t,u],i) => `<a class="btn" href="${esc(u)}" ${ext} data-scribble="${i ? "box" : "hatch"}" data-ink="${i ? "black" : "red"}">${esc(t)}</a>`).join("");
 
 $("mgr").textContent = EPK.manager;
