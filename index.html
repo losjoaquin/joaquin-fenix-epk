@@ -208,7 +208,7 @@ ul.plain li::before{content:"– ";color:var(--soft)}
 .who .k{display:block;font-size:14px;color:var(--soft)}
 .who .name{display:block;font:400 34px/1.1 var(--f);margin:6px 0 4px}
 .mail{display:inline-block;font-size:clamp(16px,1.9vw,21px);word-break:break-all;margin:0 0 22px}
-footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--soft)}
+footer.pie{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--soft)}
 
 
 /* ============================================================
@@ -223,6 +223,7 @@ footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:12px;f
   --ink:#ece3cf;--soft:#a89b85;--blue:#8aa0ff;--red:#ff5d4f;--tape:rgba(236,226,190,.55)}
 .tear+section{padding-top:90px}
 .dark.cabecera{margin-top:0;padding-top:0;padding-bottom:56px}
+.dark.pie{margin-top:40px;padding-top:70px;padding-bottom:34px}
 .cabecera .top{padding:20px 0 8px}
 .tear:has(.cabecera)+.hero{padding-top:50px}
 .dark .night{position:absolute;inset:0;z-index:-1;background:#191614;overflow:hidden}
@@ -231,7 +232,7 @@ footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:12px;f
 .dark .night .light{filter:none;mix-blend-mode:normal;background:radial-gradient(100% 80% at 20% 0%,rgba(255,240,210,.07),transparent 60%),linear-gradient(170deg,transparent 40%,rgba(0,0,0,.35))}
 .dark .embed iframe{border-radius:10px}
 .dark .tw{filter:url(#bleed-dark)}
-@media (max-width:820px){.dark{padding-block:130px}.dark.cabecera{padding-top:0;padding-bottom:52px}}
+@media (max-width:820px){.dark{padding-block:130px}.dark.cabecera{padding-top:0;padding-bottom:52px}.dark.pie{padding-top:64px;padding-bottom:30px}}
 
 /* ============================================================
    DIBUJOS SCRIBBLE (biblioteca SVG)
@@ -257,6 +258,14 @@ footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:12px;f
 .ancla{position:relative;height:0}
 .d-megafono{width:160px;right:10px;top:-90px;color:var(--ink);--r:-10deg}
 .d-publico{width:min(260px,80%);margin-top:34px;color:var(--ink);--r:-3deg}
+.redes{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:30px}
+.redes a{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:64px;color:var(--ink);text-decoration:none;font:400 19px var(--f);padding:4px}
+.redes .dib{position:relative;height:52px;width:auto;color:currentColor}
+.redes a:nth-child(odd) .dib{--r:-4deg}.redes a:nth-child(even) .dib{--r:3deg}
+.redes a:hover,.redes a:focus-visible{color:var(--red)}
+.redes a:hover .dib,.redes a:focus-visible .dib{animation:boil .5s steps(1) infinite}
+.redes a:focus-visible{outline:2px dashed var(--blue);outline-offset:6px}
+@media (max-width:520px){.redes{gap:10px 6px;justify-content:space-between}.redes .dib{height:44px}.redes a{font-size:17px}}
 .descargas{display:flex;align-items:center;gap:30px;flex-wrap:wrap}
 .todo{display:inline-flex;align-items:center;gap:8px;color:var(--red)}
 .todo .acento{font-size:32px;transform:rotate(-6deg)}
@@ -296,9 +305,9 @@ a.clip:hover,a.clip:focus-visible{transform:rotate(0deg) translateY(-3px)}
 <nav class="top" aria-label="Secciones">
   <a class="logo" href="#" aria-label="Joaquín Fénix, inicio"><i class="img-ink" style="--src:url(img/logo.png);aspect-ratio:1000/636"></i></a>
   <div class="links">
-    <a href="#bio" data-scribble="underline" data-ink="red">Bio</a><a href="#musica" data-scribble="underline" data-ink="blue">Música</a><a href="#directo" data-scribble="underline" data-ink="red">Directo</a><a href="#prensa" data-scribble="underline" data-ink="blue">Prensa</a><a href="#fotos" data-scribble="underline" data-ink="red">Fotos</a><a href="#contacto" data-scribble="underline" data-ink="blue">Contacto</a>
+    <a href="#bio" data-scribble="underline" data-ink="red">Bio</a><a href="#musica" data-scribble="underline" data-ink="blue">Música</a><a href="#directo" data-scribble="underline" data-ink="red">Directo</a><a href="#prensa" data-scribble="underline" data-ink="blue">Prensa</a><a href="#fotos" data-scribble="underline" data-ink="red">Fotos</a>
   </div>
-  <a class="btn" href="#contacto" data-scribble="box">Contratar</a>
+  <a class="btn" id="contratar" href="#" data-scribble="box">Contratar</a>
 </nav>
 </header>
 
@@ -312,10 +321,7 @@ a.clip:hover,a.clip:focus-visible{transform:rotate(0deg) translateY(-3px)}
       <span class="t">los amigos son para siempre</span>
       <span class="small soft tw">10 canciones · producido por Martin Spangle</span>
     </div>
-    <div class="row">
-      <a class="btn" href="#contacto" data-scribble="hatch" data-ink="red">Booking</a>
-      <a class="btn" href="#musica" data-scribble="box">Escuchar</a>
-    </div>
+    <nav class="redes" id="redes" aria-label="Redes y contacto"></nav>
   </div>
   <a class="snap" href="fotos/4.JPG" target="_blank" rel="noopener" style="--rot:2.2deg" title="Abrir en color y alta resolución">
     <img src="fotos/web/bn/4.jpg" alt="Joaquín Fénix sentados en unas escaleras de un patio de Madrid" width="1600" height="1201">
@@ -416,26 +422,10 @@ a.clip:hover,a.clip:focus-visible{transform:rotate(0deg) translateY(-3px)}
   <div class="descargas"><div class="row" id="downloads"></div><span class="todo ancho" aria-hidden="true"><i class="dib d-flecha" aria-hidden="true" style="--src:url(dibujos/flecha-curva.svg);aspect-ratio:377/261"></i><span class="acento">todo aquí</span></span></div>
 </section>
 
-<section class="contact dark" id="contacto">
+<footer class="dark pie">
   <div class="night" aria-hidden="true"><i class="mottle"></i><i class="fiber"></i><i class="grain"></i><i class="specks"></i><i class="light"></i></div>
-  <h2 data-scribble="underline" data-ink="blue">¿Nos traes a tu sala?</h2>
-  <div class="two">
-    <div>
-      <p class="lead">Booking, prensa y management en un solo contacto. Respondemos rápido.</p>
-      <div class="row" id="social"></div>
-      <i class="dib d-publico flow" aria-hidden="true" style="--src:url(dibujos/publico-manos.svg);aspect-ratio:566/380"></i>
-    </div>
-    <div class="who" data-scribble="box" data-ink="red">
-      <span class="k tw">Management y booking</span>
-      <span class="name" id="mgr"></span>
-      <a class="mail tw" id="mail" href="#"></a>
-      <p class="tw" id="phone" hidden></p>
-      <div><button class="btn" type="button" data-scribble="hatch" data-ink="red" id="copyMail">Copiar email</button></div>
-    </div>
-  </div>
-</section>
-
-<footer class="tw"><span>Joaquín Fénix · Madrid</span><span>EPK actualizado en diciembre de 2026</span></footer>
+  <span class="tw">Joaquín Fénix · Madrid</span><span class="tw">EPK actualizado en diciembre de 2026</span>
+</footer>
 
 </div>
 </div>
@@ -494,8 +484,9 @@ a.clip:hover,a.clip:focus-visible{transform:rotate(0deg) translateY(-3px)}
     return pts;
   }
   /* en pantallas estrechas el desgarro sube y baja menos, para que no parezcan picos */
-  const idx = sec => sec.classList.contains("cabecera") ? 99 : [...document.querySelectorAll(".dark:not(.cabecera)")].indexOf(sec);
+  const idx = sec => sec.classList.contains("cabecera") ? 99 : sec.classList.contains("pie") ? 98 : [...document.querySelectorAll(".dark:not(.cabecera)")].indexOf(sec);
   const flat = (sec, pts) => sec.classList.contains("cabecera") ? pts.map(([x]) => [x, -120, 0]) : pts;
+  const flatB = (sec, pts) => sec.classList.contains("pie") ? pts.map(([x]) => [x, -120, 0]) : pts;   /* el pie llega recto al final de la página */
   const tear = () => document.querySelectorAll(".dark").forEach((sec, k) => {
     k = idx(sec);
     const K = Math.min(1, Math.max(.35, sec.offsetWidth / 1200));
@@ -589,9 +580,9 @@ a.clip:hover,a.clip:focus-visible{transform:rotate(0deg) translateY(-3px)}
   const gradInv = (id, f, W) => grad(id, x => 1 - f(x), W);
   function tearX() {
     document.querySelectorAll(".dark").forEach((sec, k) => {
-      k = idx(sec); const head = sec.classList.contains("cabecera");
-      const W = Math.round(sec.offsetWidth), H = Math.round(sec.offsetHeight), K = Math.min(1, Math.max(.35, W / 1200)) * (head ? .3 : 1);
-      const r = rng(9001 + k * 337), top = flat(sec, edgeX(r, W, K)), bot = edgeX(r, W, K, head ? 24 : 70);
+      k = idx(sec); const head = sec.classList.contains("cabecera"), foot = sec.classList.contains("pie");
+      const W = Math.round(sec.offsetWidth), H = Math.round(sec.offsetHeight), K = Math.min(1, Math.max(.35, W / 1200)) * (head || foot ? .3 : 1);
+      const r = rng(9001 + k * 337), top = flat(sec, edgeX(r, W, K, foot ? 24 : 70)), bot = flatB(sec, edgeX(r, W, K, head ? 24 : 70));
       const rt = () => 1, rb = () => 1;                   /* el filo exterior de la fibra siempre deshilachado */
       const path = inner => {
         const a = top.map(([x, y, w]) => `${P(x)} ${P(y + (inner ? w : 0))}`), b = bot.slice().reverse().map(([x, y, w]) => `${P(x)} ${P(H - y - (inner ? w : 0))}`);
@@ -618,12 +609,12 @@ a.clip:hover,a.clip:focus-visible{transform:rotate(0deg) translateY(-3px)}
       const fiber = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${rough("a", ".55", 7)}${tex}
         <filter id="v" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".5 .03" numOctaves="3" seed="${seed + 1}"/><feColorMatrix values="0 0 0 0 .95 0 0 0 0 .93 0 0 0 0 .88 0 0 0 -1.4 1.25"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>
         <g filter="url(#t)"><g filter="url(#a)">${fib}</g>
-        ${head ? "" : hairs(r, top, false, H, true, "#f3eee2", Math.round(W / 9), rt)}${hairs(r, bot, true, H, true, "#f3eee2", Math.round(W / 9), rb)}</g></svg>`;
+        ${head ? "" : hairs(r, top, false, H, true, "#f3eee2", Math.round(W / 9), rt)}${foot ? "" : hairs(r, bot, true, H, true, "#f3eee2", Math.round(W / 9), rb)}</g></svg>`;
       /* máscara del papel negro: corte interior definido, solo con un temblor leve y algún pelillo corto */
       const mask = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${rough("b", "1.1", 2.6)}</defs>
-        <mask id="c" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#fff"/>${head ? "" : cracks(r, top, false, H, W)}${cracks(r, bot, true, H, W)}</mask>
-        <g filter="url(#b)"><path d="${path(true)}" fill="#000" mask="url(#c)"/></g>${head ? `<rect width="${W}" height="40" fill="#000"/>` : ""}
-        ${head ? "" : hairs(r, top, false, H, false, "#000", Math.round(W / 40), rt).replace(/stroke-width="\.6"/, 'stroke-width=".5"')}${hairs(r, bot, true, H, false, "#000", Math.round(W / 40), rb).replace(/stroke-width="\.6"/, 'stroke-width=".5"')}</svg>`;
+        <mask id="c" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#fff"/>${head ? "" : cracks(r, top, false, H, W)}${foot ? "" : cracks(r, bot, true, H, W)}</mask>
+        <g filter="url(#b)"><path d="${path(true)}" fill="#000" mask="url(#c)"/></g>${head ? `<rect width="${W}" height="40" fill="#000"/>` : ""}${foot ? `<rect y="${H - 40}" width="${W}" height="40" fill="#000"/>` : ""}
+        ${head ? "" : hairs(r, top, false, H, false, "#000", Math.round(W / 40), rt).replace(/stroke-width="\.6"/, 'stroke-width=".5"')}${foot ? "" : hairs(r, bot, true, H, false, "#000", Math.round(W / 40), rb).replace(/stroke-width="\.6"/, 'stroke-width=".5"')}</svg>`;
       sec.style.clipPath = "none";
       sec.style.background = `${svgURL(fiber)} 0 0/100% 100% no-repeat`;
       const night = sec.querySelector(".night");
@@ -651,9 +642,8 @@ const EPK = {
   spotifyArtist: "https://open.spotify.com/artist/4nElXUxyGrDvNpZrbyU6Tg",
   spotifyEmbed: "https://open.spotify.com/embed/artist/4nElXUxyGrDvNpZrbyU6Tg",
   instagram: "https://www.instagram.com/losjoaquinfenix/",
-  manager: "Aharón Segador",
-  email: "aharonsegador@bigotedeexito.com",
-  phone: "",
+  youtube: "https://www.youtube.com/results?search_query=Joaqu%C3%ADn+F%C3%A9nix",
+  email: "losjoaquinfenix@gmail.com",
   facts: [
     ["135k", "reproducciones en Spotify"],
     ["1,7k", "oyentes mensuales"],
@@ -750,18 +740,11 @@ $("radio").innerHTML = li(EPK.radio);
 $("gallery").innerHTML = EPK.photos.map(([n,alt]) => `<a class="snap" href="fotos/${esc(n)}.JPG" ${ext} title="Abrir en color y alta resolución"><img src="fotos/web/bn/${esc(n)}.jpg" alt="Joaquín Fénix: ${esc(alt)}" loading="lazy" width="${n === "5" ? 1201 : 1600}" height="${n === "5" ? 1600 : 1201}"><img class="col" src="fotos/web/${esc(n)}.jpg" alt="" aria-hidden="true" loading="lazy" width="${n === "5" ? 1201 : 1600}" height="${n === "5" ? 1600 : 1201}"></a>`).join("");
 $("downloads").innerHTML = EPK.downloads.filter(x => x[1]).map(([t,u],i) => `<a class="btn" href="${esc(u)}" ${ext} data-scribble="${i ? "box" : "hatch"}" data-ink="${i ? "black" : "red"}">${esc(t)}</a>`).join("");
 
-$("mgr").textContent = EPK.manager;
-$("mail").textContent = EPK.email;
-$("mail").href = "mailto:" + EPK.email + "?subject=" + encodeURIComponent("Booking Joaquín Fénix");
-if (EPK.phone) { $("phone").hidden = false; $("phone").textContent = EPK.phone; }
-$("social").innerHTML = [["Spotify",EPK.spotifyArtist],["Instagram",EPK.instagram]]
-  .filter(x => x[1]).map(([t,u],i) => `<a class="btn" href="${esc(u)}" ${ext} data-scribble="box" data-ink="${i ? "red" : "blue"}">${t}</a>`).join("");
-
-$("copyMail").addEventListener("click", async e => {
-  const b = e.currentTarget, sc = b.querySelector(".sc");
-  try { await navigator.clipboard.writeText(EPK.email); b.firstChild.textContent = "Email copiado"; }
-  catch { b.firstChild.textContent = EPK.email; }
-});
+const mailto = "mailto:" + EPK.email + "?subject=" + encodeURIComponent("Booking Joaquín Fénix");
+$("contratar").href = mailto;
+/* [texto, enlace, icono, proporción] */
+$("redes").innerHTML = [["Spotify",EPK.spotifyArtist,"spotify","291/294"],["Instagram",EPK.instagram,"instagram","296/294"],["YouTube",EPK.youtube,"youtube","335/244"],["Booking",mailto,"email","349/274"]]
+  .filter(x => x[1]).map(([t,u,ic,ar]) => `<a href="${esc(u)}"${u.startsWith("mailto:") ? "" : " " + ext}><i class="dib" aria-hidden="true" style="--src:url(dibujos/red-${ic}.svg);aspect-ratio:${ar}"></i><span>${t}</span></a>`).join("");
 
 /* Spotify: el reproductor solo se carga al pulsar (no mete cookies antes) */
 $("playSp").addEventListener("click", () => {
