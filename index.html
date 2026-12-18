@@ -228,12 +228,16 @@ footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:12px;f
 .d-rizo{width:150px;left:calc(100% - 10px);top:10px;color:var(--ink);--r:12deg}
 .lema{position:relative}
 .d-pua{width:74px;left:-34px;bottom:-26px;color:var(--red);--r:-16deg}
-.d-casete{width:120px;right:0;top:-46px;color:var(--ink);--r:9deg}
+.d-vinilo{width:96px;right:6px;top:-52px;color:var(--ink);--r:9deg}
 .d-notas{width:80px;right:-34px;top:-58px;color:var(--red);--r:-8deg}
-.d-entrada{width:210px;right:0;top:56px;color:var(--red);--r:7deg}
+.equipo{position:absolute;right:0;top:34px;display:flex;align-items:flex-end;gap:6px;pointer-events:none}
+.equipo .dib{position:relative}
+.d-potes3{width:150px;color:var(--red);--r:-5deg;margin-right:8px}
+.d-ampli{width:108px;color:var(--ink);--r:2deg}
+.d-pa{width:104px;color:var(--ink);--r:-2deg}
 .d-furgo{width:min(230px,100%);margin-top:20px;color:var(--blue);--r:-4deg}
 .d-megafono{width:160px;right:10px;top:175px;color:var(--ink);--r:-10deg}
-.d-potes{width:150px;right:0;top:170px;color:var(--red);--r:8deg}
+.d-pase{width:96px;right:20px;top:150px;color:var(--ink);--r:10deg}
 .descargas{display:flex;align-items:center;gap:30px;flex-wrap:wrap}
 .todo{display:inline-flex;align-items:center;gap:8px;color:var(--red)}
 .todo .acento{font-size:32px;transform:rotate(-6deg)}
@@ -245,7 +249,7 @@ section:hover .dib:not(.d-flecha),header:hover .dib{animation:boil .5s steps(1) 
 @media (max-width:820px){
   .ancho{display:none!important}
   .d-pua{width:56px;left:-14px;bottom:-22px}
-  .d-casete{width:90px;top:-34px}
+  .d-vinilo{width:72px;top:-38px}
   .d-notas{width:60px;right:-4px;top:-50px}
 }
 
@@ -337,7 +341,7 @@ section:hover .dib:not(.d-flecha),header:hover .dib{animation:boil .5s steps(1) 
       <p class="small soft tw">Antes del LP: 6 singles y 1 EP publicados entre finales de 2024 y finales de 2025.</p>
     </div>
     <div>
-      <h3 class="rel">Tracklist del LP<i class="dib d-casete" aria-hidden="true" style="--src:url(dibujos/casete.svg);aspect-ratio:377/272"></i></h3>
+      <h3 class="rel">Tracklist del LP<i class="dib d-vinilo" aria-hidden="true" style="--src:url(dibujos/vinilo-single.svg);aspect-ratio:1/1"></i></h3>
       <ol class="tracks tw" id="tracks"></ol>
       <div class="rel">
       <div class="embed" data-scribble="box" data-ink="blue" id="embed">
@@ -351,7 +355,11 @@ section:hover .dib:not(.d-flecha),header:hover .dib{animation:boil .5s steps(1) 
 </section>
 
 <section id="directo">
-  <i class="dib d-entrada ancho" aria-hidden="true" style="--src:url(dibujos/entrada-concierto.svg);aspect-ratio:452/276"></i>
+  <div class="equipo ancho" aria-hidden="true">
+    <i class="dib d-potes3" style="--src:url(dibujos/potes-al-maximo-sueltos.svg);aspect-ratio:581/336"></i>
+    <i class="dib d-ampli" style="--src:url(dibujos/ampli-combo.svg);aspect-ratio:345/338"></i>
+    <i class="dib d-pa" style="--src:url(dibujos/pantalla-4x12.svg);aspect-ratio:340/391"></i>
+  </div>
   <h2 data-scribble="underline" data-ink="red">Directo</h2>
   <div class="two">
     <div id="quotes" class="tw"></div>
@@ -389,7 +397,7 @@ section:hover .dib:not(.d-flecha),header:hover .dib{animation:boil .5s steps(1) 
 <section class="contact dark" id="contacto">
   <div class="night" aria-hidden="true"><i class="mottle"></i><i class="fiber"></i><i class="grain"></i><i class="specks"></i><i class="light"></i></div>
   <h2 data-scribble="underline" data-ink="blue">¿Nos traes a tu sala?</h2>
-  <i class="dib d-potes ancho" aria-hidden="true" style="--src:url(dibujos/potenciometro-11.svg);aspect-ratio:309/283"></i>
+  <i class="dib d-pase ancho" aria-hidden="true" style="--src:url(dibujos/pase-backstage.svg);aspect-ratio:254/430"></i>
   <div class="two">
     <div>
       <p class="lead">Booking, prensa y management en un solo contacto. Respondemos rápido.</p>
