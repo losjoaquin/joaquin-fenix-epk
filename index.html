@@ -203,7 +203,8 @@ footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:12px;f
   background:#f3ede0;color:var(--ink);
   --ink:#ece3cf;--soft:#a89b85;--blue:#8aa0ff;--red:#ff5d4f;--tape:rgba(236,226,190,.55)}
 .tear+section{padding-top:90px}
-.dark.cabecera{margin-top:0;padding-top:10px;padding-bottom:96px}
+.dark.cabecera{margin-top:0;padding-top:0;padding-bottom:40px}
+.cabecera .top{padding:16px 0 6px}
 .tear:has(.cabecera)+.hero{padding-top:50px}
 .dark .night{position:absolute;inset:0;z-index:-1;background:#191614;overflow:hidden}
 .dark .night>i{position:absolute;inset:0;display:block;filter:invert(1);mix-blend-mode:screen}
@@ -211,7 +212,7 @@ footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:12px;f
 .dark .night .light{filter:none;mix-blend-mode:normal;background:radial-gradient(100% 80% at 20% 0%,rgba(255,240,210,.07),transparent 60%),linear-gradient(170deg,transparent 40%,rgba(0,0,0,.35))}
 .dark .embed iframe{border-radius:10px}
 .dark .tw{filter:url(#bleed-dark)}
-@media (max-width:820px){.dark{padding-block:130px}.dark.cabecera{padding-top:8px;padding-bottom:80px}}
+@media (max-width:820px){.dark{padding-block:130px}.dark.cabecera{padding-top:0;padding-bottom:38px}}
 
 @media (max-width:820px){
   .hero,.two{grid-template-columns:1fr;gap:40px}
@@ -441,13 +442,13 @@ footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:12px;f
      - la fibra clara es una capa aparte, translúcida y con vetas, que a ratos se despega en lenguas anchas;
      - pelillos de papel que salen hacia fuera (claros) y hacia dentro (negros). */
   const svgURL = s => `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
-  function edgeX(r, W, K) {
+  function edgeX(r, W, K, base = 70) {
     const tilt = (r() - .5) * 90, big = smooth(r, 2 + Math.floor(r() * 3)), mid = smooth(r, 10 + Math.floor(r() * 10)), fine = smooth(r, 80);
     const wide = smooth(r, 5 + Math.floor(r() * 6)), peel = smooth(r, 3 + Math.floor(r() * 4));
     const pts = []; let x = 0, bite = null;
     while (x <= W) {
       const u = x / W;
-      let y = 70 + K * (tilt * (u - .5) + (big(u) - .5) * 100 + (mid(u) - .5) * 32) + (fine(u) - .5) * 12 + (r() - .5) * 5;
+      let y = base + K * (tilt * (u - .5) + (big(u) - .5) * 100 + (mid(u) - .5) * 32) + (fine(u) - .5) * 12 + (r() - .5) * 5;
       if (!bite && r() < .02) bite = { x0: x, w: 14 + r() * 60, d: (r() < .55 ? 1 : -1) * (10 + r() * 30) * (.4 + .6 * K) };
       if (bite) { const t = (x - bite.x0) / bite.w; if (t > 1) bite = null; else y += bite.d * Math.pow(Math.sin(Math.PI * t), .6) * (.75 + r() * .5); }
       /* fibra: estrecha casi siempre, y de vez en cuando una lengua ancha donde el papel se ha despegado en capas */
@@ -517,8 +518,8 @@ footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:12px;f
   function tearX() {
     document.querySelectorAll(".dark").forEach((sec, k) => {
       k = idx(sec); const head = sec.classList.contains("cabecera");
-      const W = Math.round(sec.offsetWidth), H = Math.round(sec.offsetHeight), K = Math.min(1, Math.max(.35, W / 1200)) * (head ? .45 : 1);
-      const r = rng(9001 + k * 337), top = flat(sec, edgeX(r, W, K)), bot = edgeX(r, W, K);
+      const W = Math.round(sec.offsetWidth), H = Math.round(sec.offsetHeight), K = Math.min(1, Math.max(.35, W / 1200)) * (head ? .3 : 1);
+      const r = rng(9001 + k * 337), top = flat(sec, edgeX(r, W, K)), bot = edgeX(r, W, K, head ? 24 : 70);
       const rt = () => 1, rb = () => 1;                   /* el filo exterior de la fibra siempre deshilachado */
       const path = inner => {
         const a = top.map(([x, y, w]) => `${P(x)} ${P(y + (inner ? w : 0))}`), b = bot.slice().reverse().map(([x, y, w]) => `${P(x)} ${P(H - y - (inner ? w : 0))}`);
