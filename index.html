@@ -121,6 +121,7 @@ ul.plain li::before{content:"– ";color:var(--soft)}
 .portada-lp .img-ink{width:100%}
 .portada-lp figcaption{font-size:13px;color:#6b5d4c;margin-top:8px;text-align:center}
 .top .links{display:flex;gap:6px 20px;flex-wrap:wrap}
+.top .menu{display:none;font-size:19px;padding:8px 18px;min-height:42px}
 .top .links a{font:400 21px var(--f);text-decoration:none;padding:2px 2px}
 .top .links a .sc{opacity:0;transition:opacity .1s steps(1)}
 .top .links a:hover .sc,.top .links a:focus-visible .sc{opacity:1}
@@ -292,6 +293,9 @@ a.clip:hover,a.clip:focus-visible{transform:rotate(0deg) translateY(-3px)}
   .gallery{grid-template-columns:1fr;gap:44px}
   .gallery .snap:nth-child(n){grid-column:auto;margin-top:0}
   .top .links{display:none}
+  .top .menu{display:inline-flex}
+  .top.abierto .links{display:flex;flex-direction:column;gap:4px;flex-basis:100%;padding:4px 0 8px}
+  .top.abierto .links a{font-size:26px;align-self:flex-start;padding:6px 2px}
   section{padding-top:56px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -306,10 +310,10 @@ a.clip:hover,a.clip:focus-visible{transform:rotate(0deg) translateY(-3px)}
   <div class="night" aria-hidden="true"><i class="mottle"></i><i class="fiber"></i><i class="grain"></i><i class="specks"></i><i class="light"></i></div>
 <nav class="top" aria-label="Secciones">
   <a class="logo" href="#" aria-label="Joaquín Fénix, inicio"><i class="img-ink" style="--src:url(img/logo.png);aspect-ratio:1000/636"></i></a>
-  <div class="links">
+  <button class="btn menu" type="button" id="menu" aria-expanded="false" aria-controls="links" data-scribble="box">Menú</button>
+  <div class="links" id="links">
     <a href="#bio" data-scribble="underline" data-ink="red">Bio</a><a href="#musica" data-scribble="underline" data-ink="blue">Música</a><a href="#directo" data-scribble="underline" data-ink="red">Directo</a><a href="#prensa" data-scribble="underline" data-ink="blue">Prensa</a><a href="#fotos" data-scribble="underline" data-ink="red">Fotos</a>
   </div>
-  <a class="btn" id="contratar" href="#" data-scribble="box">Contratar</a>
 </nav>
 </header>
 
@@ -632,6 +636,7 @@ a.clip:hover,a.clip:focus-visible{transform:rotate(0deg) translateY(-3px)}
   document.querySelectorAll(".dark").forEach(sec => { const wrap = document.createElement("div"); wrap.className = "tear"; sec.before(wrap); wrap.append(sec); });
 
   const apply = tearX;
+  window.rasgar = () => apply();   /* para volver a cortar el papel cuando cambia el alto (menú del móvil) */
   document.fonts.ready.then(apply); apply();
   let lastW = innerWidth, t = 0;
   addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => { if (innerWidth !== lastW) { lastW = innerWidth; apply(); } }, 150); });
@@ -743,10 +748,18 @@ $("gallery").innerHTML = EPK.photos.map(([n,alt]) => `<a class="snap" href="foto
 $("downloads").innerHTML = EPK.downloads.filter(x => x[1]).map(([t,u],i) => `<a class="btn" href="${esc(u)}" ${ext} data-scribble="${i ? "box" : "hatch"}" data-ink="${i ? "black" : "red"}">${esc(t)}</a>`).join("");
 
 const mailto = "mailto:" + EPK.email + "?subject=" + encodeURIComponent("Booking Joaquín Fénix");
-$("contratar").href = mailto;
 /* [texto, enlace, icono, proporción] */
-$("redes").innerHTML = [["Spotify",EPK.spotifyArtist,"spotify","291/294"],["Instagram",EPK.instagram,"instagram","296/294"],["YouTube",EPK.youtube,"youtube","335/244"],["Booking",mailto,"email","349/274"]]
+$("redes").innerHTML = [["Spotify",EPK.spotifyArtist,"spotify","291/294"],["Instagram",EPK.instagram,"instagram","296/294"],["YouTube",EPK.youtube,"youtube","335/244"],["Email",mailto,"email","349/274"]]
   .filter(x => x[1]).map(([t,u,ic,ar]) => `<a href="${esc(u)}"${u.startsWith("mailto:") ? "" : " " + ext}><i class="dib" aria-hidden="true" style="--src:url(dibujos/red-${ic}.svg);aspect-ratio:${ar}"></i><span>${t}</span></a>`).join("");
+
+/* menú del móvil: despliega las secciones bajo el logo */
+{
+  const nav = document.querySelector(".top"), btn = $("menu");
+  const set = open => { nav.classList.toggle("abierto", open); btn.setAttribute("aria-expanded", open); btn.firstChild.textContent = open ? "Cerrar" : "Menú"; window.rasgar && window.rasgar(); };
+  btn.addEventListener("click", () => set(!nav.classList.contains("abierto")));
+  $("links").addEventListener("click", e => { if (e.target.closest("a")) set(false); });
+  addEventListener("keydown", e => { if (e.key === "Escape" && nav.classList.contains("abierto")) { set(false); btn.focus(); } });
+}
 
 /* Spotify: el reproductor solo se carga al pulsar (no mete cookies antes) */
 $("playSp").addEventListener("click", () => {
