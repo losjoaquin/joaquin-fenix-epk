@@ -6,7 +6,7 @@
 <title>Papel de cuaderno</title>
 <meta name="claude:search" content="Estudio de textura de papel de cuaderno liso hecho solo con CSS y filtros SVG: color crema, grano fino, motas, fibras y degradados de luz, sin líneas ni cuadrícula. Base para una web de estética scribble art y fanzine. Papel reciclado, algo más oscuro y con más grano.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Caveat:wght@600&family=Courier+Prime&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
    PAPEL DE CUADERNO · solo CSS + filtros SVG en data URI
@@ -57,19 +57,163 @@ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
 /* 7. bordes */
 .edge{box-shadow:inset 0 0 120px var(--edge),inset 0 0 22px rgba(120,85,40,.12)}
 
+/* ============================================================
+   TRAZOS SCRIBBLE
+   Cualquier elemento con data-scribble recibe un dibujo a mano en SVG:
+     data-scribble="underline"  subrayado garabateado
+     data-scribble="box"        recuadro a mano
+     data-scribble="hatch"      recuadro + relleno rayado
+     data-scribble="circle"     círculo de rotulador alrededor
+   data-ink="blue|red|black" cambia el color. Se redibuja al pasar el ratón.
+   ============================================================ */
+:root{--blue:#2747c4;--red:#d92b24}
+[data-scribble]{position:relative;isolation:isolate}
+.sc{position:absolute;left:-10px;top:-10px;width:calc(100% + 20px);height:calc(100% + 20px);overflow:visible;pointer-events:none;z-index:-1}
+[data-scribble=underline] .sc,[data-scribble=circle] .sc{z-index:1}
+.sc path{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+
 /* ---- solo para la muestra ---- */
-.demo{position:relative;z-index:1;min-height:100vh;display:grid;align-content:center;gap:18px;padding:48px max(6vw,16px)}
-.demo h1{font:400 clamp(44px,9vw,120px)/.9 "Permanent Marker",cursive;margin:0;text-transform:uppercase}
-.demo p{font:600 clamp(20px,2.6vw,28px)/1.2 Caveat,cursive;color:#2747c4;margin:0;max-width:30ch}
+.demo{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:56px max(6vw,16px) 80px;display:grid;gap:44px}
+.demo h1{font:400 clamp(48px,9vw,120px)/.9 "Permanent Marker",cursive;margin:0;text-transform:uppercase;justify-self:start}
+.demo h2{font:400 clamp(30px,4.5vw,48px)/1 "Permanent Marker",cursive;margin:0 0 22px;text-transform:uppercase;display:inline-block}
+.hand{font:600 clamp(20px,2.4vw,26px)/1.25 Caveat,cursive;color:var(--blue);margin:0;max-width:36ch}
+.row{display:flex;flex-wrap:wrap;gap:22px;align-items:center}
+.btn{font:400 18px "Permanent Marker",cursive;text-transform:uppercase;background:none;border:0;color:var(--ink);padding:12px 26px;min-height:52px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn:focus-visible{outline:2px dashed var(--blue);outline-offset:8px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:30px}
+.card{padding:22px 24px;font:17px/1.5 "Courier Prime","Courier New",monospace}
+.card b{display:block;font:400 22px "Permanent Marker",cursive;text-transform:uppercase;margin-bottom:6px}
+.big{font:400 clamp(26px,3.4vw,38px)/1.2 "Permanent Marker",cursive;text-transform:uppercase;margin:0}
+.ink-red{color:var(--red)}.ink-blue{color:var(--blue)}
+.lab{font:600 18px Caveat,cursive;color:#6b5d4c;margin:10px 0 0}
 </style>
 </head>
 <body>
 <div class="paper">
   <i class="mottle"></i><i class="fiber"></i><i class="grain"></i><i class="specks"></i><i class="light"></i><i class="edge"></i>
   <main class="demo">
-    <h1>Joaquín<br>Fénix</h1>
-    <p>prueba de papel: solo CSS y filtros SVG, sin imágenes</p>
+    <section>
+      <h1 data-scribble="underline" data-ink="blue">Joaquín Fénix</h1>
+      <p class="hand" style="margin-top:28px">canciones tristes para gente normal que no termina de encajar</p>
+    </section>
+
+    <section>
+      <h2 data-scribble="underline" data-ink="red">Subrayados</h2>
+      <div class="row">
+        <p class="big"><span data-scribble="underline" data-ink="blue">nuevo LP</span> el <span data-scribble="circle" data-ink="red">16 de abril</span></p>
+      </div>
+      <p class="lab">el subrayado se adapta al ancho del texto; el círculo, a lo que rodea</p>
+    </section>
+
+    <section>
+      <h2 data-scribble="underline" data-ink="blue">Botones</h2>
+      <div class="row">
+        <a class="btn" href="#" data-scribble="box">Booking</a>
+        <a class="btn" href="#" data-scribble="hatch" data-ink="red">Escuchar</a>
+        <a class="btn" href="#" data-scribble="hatch" data-ink="blue" data-dense="1">Dossier</a>
+      </div>
+      <p class="lab">pasa el ratón por encima: cada vez se dibuja un trazo nuevo</p>
+    </section>
+
+    <section>
+      <h2 data-scribble="underline" data-ink="red">Tarjetas</h2>
+      <div class="cards">
+        <div class="card" data-scribble="box"><b>Mondo Sonoro</b>Entrevista, estreno y página central en la edición física.</div>
+        <div class="card" data-scribble="box" data-ink="blue"><b>Directo</b>45 minutos, cuatro músicos, guitarras al frente.</div>
+        <div class="card" data-scribble="hatch" data-ink="red" data-light="1"><b>Rider</b>Stage plot y necesidades técnicas en PDF.</div>
+      </div>
+    </section>
   </main>
 </div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- textura de boli: el trazo tiembla un poco y el borde no es perfecto -->
+  <filter id="pen" x="-5%" y="-20%" width="110%" height="140%">
+    <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/>
+  </filter>
+</svg>
+<script>
+{
+/* generador pseudoaleatorio con semilla: el mismo dibujo en cada carga */
+const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const f = n => n.toFixed(1);
+
+/* una línea a mano: extremos que se pasan un poco y una curva suave */
+function line(x1, y1, x2, y2, r, j = 3.2) {
+  /* los extremos se pasan un poco de la esquina y la línea se comba */
+  const len = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / len, uy = (y2 - y1) / len;
+  const o1 = 2 + r() * 7, o2 = 2 + r() * 7, J = () => (r() - .5) * j * 2;
+  const ax = x1 - ux * o1 + J(), ay = y1 - uy * o1 + J(), bx = x2 + ux * o2 + J(), by = y2 + uy * o2 + J();
+  const bow = (r() - .5) * Math.min(10, len * .035);
+  const c1x = ax + (bx - ax) * (.25 + r() * .15) - uy * bow, c1y = ay + (by - ay) * (.25 + r() * .15) + ux * bow;
+  const c2x = ax + (bx - ax) * (.6 + r() * .15) - uy * bow * (r() * 1.4), c2y = ay + (by - ay) * (.6 + r() * .15) + ux * bow * (r() * 1.4);
+  return `M${f(ax)} ${f(ay)}C${f(c1x)} ${f(c1y)} ${f(c2x)} ${f(c2y)} ${f(bx)} ${f(by)}`;
+}
+function box(x, y, w, h, r) {
+  const p = k => { const d = k * 2.5; return [line(x, y + (r() - .5) * d, x + w, y + (r() - .5) * d, r), line(x + w + (r() - .5) * d, y, x + w + (r() - .5) * d, y + h, r), line(x + w, y + h + (r() - .5) * d, x, y + h + (r() - .5) * d, r), line(x + (r() - .5) * d, y + h, x + (r() - .5) * d, y, r)].join(""); };
+  return [p(1), p(2)];  /* dos pasadas, como cuando repasas con el boli */
+}
+function underline(x, y, w, r) {
+  /* trazo de ida, giro y vuelta más corta */
+  const y0 = y + (r() - .5) * 3, k = () => (r() - .5) * 7;
+  const a = `M${f(x - 6)} ${f(y0 + k())}C${f(x + w * .3)} ${f(y0 - 4 + k())} ${f(x + w * .62)} ${f(y0 + 4 + k())} ${f(x + w + 8)} ${f(y0 - 3 + k() * .5)}`;
+  const b = `M${f(x + w + 8)} ${f(y0 - 3)}C${f(x + w * .75)} ${f(y0 + 6 + k())} ${f(x + w * .4)} ${f(y0 + 3 + k())} ${f(x + w * (.08 + r() * .1))} ${f(y0 + 9 + k() * .5)}`;
+  return [a, b];
+}
+function circle(cx, cy, rx, ry, r) {
+  /* óvalo que no se cierra del todo y se pasa al final */
+  const t0 = -.4 + r() * .3, n = 28, pts = [];
+  for (let i = 0; i <= n; i++) { const t = t0 + i / n * Math.PI * 2.18, k = 1 + (r() - .5) * .06; pts.push([cx + Math.cos(t) * rx * k, cy + Math.sin(t) * ry * k]); }
+  return ["M" + pts.map(p => f(p[0]) + " " + f(p[1])).join("L")];
+}
+function hatch(x, y, w, h, r, gap) {
+  /* zigzag continuo en diagonal, como rellenar a boli sin levantar la mano */
+  let d = "", up = true; const s = h * .9;
+  for (let i = -h; i < w + gap; i += gap) {
+    const x1 = x + i + (r() - .5) * 2, x2 = x1 + s;
+    const pa = [Math.max(x, x1), up ? y + h - (Math.max(x, x1) - x1) : y + h], pb = [Math.min(x + w, x2), y + h - (Math.min(x + w, x2) - x1)];
+    const yA = y + h + (r() - .5) * 3, yB = y + (r() - .5) * 3;
+    let ax = x1, ay = yA, bx = x2, by = yB;
+    if (ax < x) { ay -= (x - ax); ax = x; } if (bx > x + w) { by += (bx - x - w); bx = x + w; }
+    if (ay < y || by > y + h + 3) continue;
+    d += (d ? "L" : "M") + (up ? `${f(ax)} ${f(ay)}L${f(bx)} ${f(by)}` : `${f(bx)} ${f(by)}L${f(ax)} ${f(ay)}`);
+    up = !up;
+  }
+  return [d];
+}
+
+const INK = { blue: "var(--blue)", red: "var(--red)", black: "var(--ink)" };
+let seedBase = 1;
+function draw(el, seed) {
+  const kind = el.dataset.scribble, W = el.offsetWidth, H = el.offsetHeight, P = 10, r = rng(seed);
+  let paths = [], width = 2.2, extra = "";
+  if (kind === "underline") { paths = underline(P, P + H - 2, W, r); width = Math.max(2.5, Math.min(6, H / 18)); }
+  else if (kind === "circle") { paths = circle(P + W / 2, P + H / 2, W / 2 + 12, H / 2 + 8, r); width = 3; }
+  else if (kind === "box") paths = box(P, P, W, H, r);
+  else if (kind === "hatch") {
+    const g = el.dataset.dense ? 5.5 : 8;
+    extra = `<path d="${hatch(P + 4, P + 4, W - 8, H - 8, r, g)[0]}" style="stroke-width:${el.dataset.light ? 1.2 : 1.6};opacity:${el.dataset.light ? .45 : .6}"/>`;
+    paths = box(P, P, W, H, r);
+  }
+  const col = INK[el.dataset.ink] || INK.black;
+  let svg = el.querySelector(":scope>.sc");
+  if (!svg) { svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("class", "sc"); svg.setAttribute("aria-hidden", "true"); el.appendChild(svg); }
+  svg.setAttribute("viewBox", `0 0 ${W + 2 * P} ${H + 2 * P}`);
+  svg.style.color = col;
+  svg.innerHTML = `<g filter="url(#pen)">${extra}${paths.map((d, i) => `<path d="${d}" style="stroke-width:${f(width * (i ? .8 : 1))}"/>`).join("")}</g>`;
+}
+
+const els = [...document.querySelectorAll("[data-scribble]")];
+const seeds = new Map(els.map(el => [el, seedBase++ * 97]));
+const redrawAll = () => els.forEach(el => draw(el, seeds.get(el)));
+const ro = new ResizeObserver(redrawAll);
+els.forEach(el => {
+  ro.observe(el);
+  el.addEventListener("mouseenter", () => { seeds.set(el, seeds.get(el) + 1); draw(el, seeds.get(el)); });
+});
+document.fonts?.ready.then(redrawAll);
+redrawAll();
+}
+</script>
 </body>
 </html>
