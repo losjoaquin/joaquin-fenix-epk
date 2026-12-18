@@ -444,7 +444,7 @@ footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:12px;f
       if (bite) { const t = (x - bite.x0) / bite.w; if (t > 1) bite = null; else y += bite.d * Math.pow(Math.sin(Math.PI * t), .6) * (.75 + r() * .5); }
       /* fibra: estrecha casi siempre, y de vez en cuando una lengua ancha donde el papel se ha despegado en capas */
       const p = Math.max(0, peel(u) - .62) / .38;
-      const w = 1 + Math.pow(wide(u), 2) * 12 + p * p * 46 * (.5 + .5 * K) + r() * 3;
+      const w = 4 + Math.pow(wide(u), 2) * 12 + p * p * 46 * (.5 + .5 * K) + r() * 3;
       pts.push([x, y, w]);
       x += 1.5 + Math.pow(r(), 2.2) * 16;
     }
@@ -479,7 +479,7 @@ footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:12px;f
     document.querySelectorAll(".dark").forEach((sec, k) => {
       const W = Math.round(sec.offsetWidth), H = Math.round(sec.offsetHeight), K = Math.min(1, Math.max(.35, W / 1200));
       const r = rng(9001 + k * 337), top = edgeX(r, W, K), bot = edgeX(r, W, K);
-      const rt = roughness(r, W), rb = roughness(r, W);
+      const rt = () => 1, rb = () => 1;                   /* el filo exterior de la fibra siempre deshilachado */
       const path = inner => {
         const a = top.map(([x, y, w]) => `${P(x)} ${P(y + (inner ? w : 0))}`), b = bot.slice().reverse().map(([x, y, w]) => `${P(x)} ${P(H - y - (inner ? w : 0))}`);
         return "M" + a.join("L") + "L" + b.join("L") + "Z";
@@ -502,15 +502,12 @@ footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:12px;f
         <feComposite in="all" in2="SourceGraphic" operator="in" result="tx0"/><feComponentTransfer in="tx0" result="tx"><feFuncA type="linear" slope=".55"/></feComponentTransfer>
         <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="tx"/></feMerge></filter>`;
       const fib = `<path d="${path(false)}" fill="#f3eee2"/><path d="${path(false)}" fill="#fff" filter="url(#v)"/>`;
-      const fiber = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${rough("a", ".55", 7)}${masks}${tex}
+      const fiber = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${rough("a", ".55", 7)}${tex}
         <filter id="v" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".5 .03" numOctaves="3" seed="${seed + 1}"/><feColorMatrix values="0 0 0 0 .95 0 0 0 0 .93 0 0 0 0 .88 0 0 0 -1.4 1.25"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>
-        <g filter="url(#t)"><g mask="url(#mC)">${fib}</g><g mask="url(#mN)"><g filter="url(#a)">${fib}</g></g>
+        <g filter="url(#t)"><g filter="url(#a)">${fib}</g>
         ${hairs(r, top, false, H, true, "#f3eee2", Math.round(W / 9), rt)}${hairs(r, bot, true, H, true, "#f3eee2", Math.round(W / 9), rb)}</g></svg>`;
-      /* máscara del papel negro: el mismo reparto, más deshilachado, con pelos negros hacia la fibra */
-      const dark = `<path d="${path(true)}" fill="#000"/>`;
-      const mask = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${rough("b", ".7", 9)}${masks}</defs>
-        <g mask="url(#mC)">${dark}</g><g mask="url(#mN)"><g filter="url(#b)">${dark}</g></g>
-        ${hairs(r, top, false, H, false, "#000", Math.round(W / 6), rt)}${hairs(r, bot, true, H, false, "#000", Math.round(W / 6), rb)}</svg>`;
+      /* máscara del papel negro: corte interior limpio y definido */
+      const mask = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><path d="${path(true)}" fill="#000"/></svg>`;
       sec.style.clipPath = "none";
       sec.style.background = `${svgURL(fiber)} 0 0/100% 100% no-repeat`;
       const night = sec.querySelector(".night");
