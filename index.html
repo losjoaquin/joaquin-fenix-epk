@@ -188,6 +188,25 @@ ul.plain li::before{content:"– ";color:var(--soft)}
 .mail{display:inline-block;font-size:clamp(16px,1.9vw,21px);word-break:break-all;margin:0 0 22px}
 footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--soft)}
 
+
+/* ============================================================
+   SECCIONES NEGRAS CON PAPEL RASGADO
+   Cada .dark ocupa todo el ancho. Dos recortes con bordes dentados
+   (generados en JS): el de fuera es la fibra clara del desgarro,
+   el de dentro el papel negro con su textura en negativo.
+   ============================================================ */
+.dark{position:relative;isolation:isolate;margin:60px calc(50% - 50vw) 0;padding:110px calc(50vw - 50%) 110px;
+  background:#f1ead9;color:var(--ink);
+  --ink:#ece3cf;--soft:#a89b85;--blue:#8aa0ff;--red:#ff5d4f;--tape:rgba(236,226,190,.55)}
+.dark+section:not(.dark){padding-top:90px}
+.dark .night{position:absolute;inset:0;z-index:-1;background:#191614;overflow:hidden}
+.dark .night>i{position:absolute;inset:0;display:block;filter:invert(1);mix-blend-mode:screen}
+.dark .night .mottle{opacity:.12}.dark .night .fiber{opacity:.08}.dark .night .grain{opacity:.22}.dark .night .specks{opacity:.35}
+.dark .night .light{filter:none;mix-blend-mode:normal;background:radial-gradient(100% 80% at 20% 0%,rgba(255,240,210,.07),transparent 60%),linear-gradient(170deg,transparent 40%,rgba(0,0,0,.35))}
+.dark .embed iframe{border-radius:10px}
+.dark .tw{filter:url(#bleed-dark)}
+@media (max-width:820px){.dark{padding-block:86px}}
+
 @media (max-width:820px){
   .hero,.two{grid-template-columns:1fr;gap:40px}
   .hero .snap{max-width:520px}
@@ -259,7 +278,8 @@ footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:12px;f
   </div>
 </section>
 
-<section id="musica">
+<section class="dark" id="musica">
+  <div class="night" aria-hidden="true"><i class="mottle"></i><i class="fiber"></i><i class="grain"></i><i class="specks"></i><i class="light"></i></div>
   <h2 data-scribble="underline" data-ink="blue">Música</h2>
   <div class="two">
     <div>
@@ -295,7 +315,8 @@ footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:12px;f
   <div class="spec" id="spec"></div>
 </section>
 
-<section id="prensa">
+<section class="dark" id="prensa">
+  <div class="night" aria-hidden="true"><i class="mottle"></i><i class="fiber"></i><i class="grain"></i><i class="specks"></i><i class="light"></i></div>
   <h2 data-scribble="underline" data-ink="blue">Prensa y playlists</h2>
   <div class="media" id="media"></div>
   <div class="two">
@@ -311,7 +332,8 @@ footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:12px;f
   <div class="row" id="downloads"></div>
 </section>
 
-<section class="contact" id="contacto">
+<section class="contact dark" id="contacto">
+  <div class="night" aria-hidden="true"><i class="mottle"></i><i class="fiber"></i><i class="grain"></i><i class="specks"></i><i class="light"></i></div>
   <h2 data-scribble="underline" data-ink="blue">¿Nos traes a tu sala?</h2>
   <div class="two">
     <div>
@@ -349,7 +371,44 @@ footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:12px;f
     <feComponentTransfer in="h" result="halo"><feFuncA type="linear" slope=".35"/></feComponentTransfer>
     <feMerge><feMergeNode in="halo"/><feMergeNode in="ink"/></feMerge>
   </filter>
+  <filter id="bleed-dark" x="-2%" y="-10%" width="104%" height="120%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="9" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="1.4" result="d"/>
+    <feGaussianBlur in="d" stdDeviation=".5" result="b"/>
+    <feComponentTransfer in="b" result="ink"><feFuncA type="linear" slope="1.7" intercept="-.1"/></feComponentTransfer>
+    <feGaussianBlur in="d" stdDeviation="1.4" result="h"/>
+    <feComponentTransfer in="h" result="halo"><feFuncA type="linear" slope=".28"/></feComponentTransfer>
+    <feMerge><feMergeNode in="halo"/><feMergeNode in="ink"/></feMerge>
+  </filter>
 </svg>
+<script>
+/* papel rasgado: bordes dentados al azar (con semilla) arriba y abajo de cada sección negra */
+{
+  const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const edge = (r, n, base, amp) => {
+    /* desgarro: ondulación lenta + dientes pequeños + algún tirón más grande */
+    const pts = []; let drift = 0;
+    for (let i = 0; i <= n; i++) {
+      drift += (r() - .5) * amp * .5; drift *= .85;
+      let y = base + amp * .5 + drift + (r() - .5) * amp * .6;
+      if (r() < .06) y += amp * (.6 + r() * .8);
+      pts.push([i / n * 100, Math.max(0, y)]);
+    }
+    return pts;
+  };
+  document.querySelectorAll(".dark").forEach((sec, k) => {
+    const r = rng(311 + k * 53), n = 140;
+    const top = edge(r, n, 4, 16), bot = edge(r, n, 4, 16);
+    const poly = (inset) => "polygon(" + [
+      ...top.map(([x, y], i) => `${x.toFixed(2)}% ${(y + inset[i]).toFixed(1)}px`),
+      ...bot.slice().reverse().map(([x, y], i) => `${x.toFixed(2)}% calc(100% - ${(y + inset[n - i]).toFixed(1)}px)`)
+    ].join(",") + ")";
+    const zero = top.map(() => 0), fib = top.map(() => 2 + r() * 6);
+    sec.style.clipPath = poly(zero);                     /* borde claro: fibras del papel */
+    sec.querySelector(".night").style.clipPath = poly(fib); /* papel negro, un poco más adentro */
+  });
+}
+</script>
 <script>
 {
 /* ===== Datos del EPK: edita aquí. Un valor vacío ("") oculta su bloque. ===== */
