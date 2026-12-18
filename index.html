@@ -142,7 +142,9 @@ ul.plain li::before{content:"– ";color:var(--soft)}
 
 /* bio */
 .lead{font:400 clamp(24px,2.5vw,30px)/1.25 var(--f);margin:0 0 20px}
-.members{list-style:none;padding:0;margin:0 0 34px;display:grid;grid-template-columns:1fr 1fr;gap:14px 20px}
+.members{list-style:none;padding:0;margin:0 0 34px;display:grid;grid-template-columns:1fr 1fr;gap:26px 20px}
+.members .inst{display:flex;align-items:flex-end;gap:4px;height:96px;margin-bottom:8px}
+.members .inst .dib{position:relative;height:100%;max-width:150px;color:var(--ink)}
 .members b{display:block;font:400 28px/1 var(--f)}
 .members span{color:var(--soft);font-size:15px}
 
@@ -226,7 +228,6 @@ footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:12px;f
 .d-rizo{width:150px;left:calc(100% - 10px);top:10px;color:var(--ink);--r:12deg}
 .lema{position:relative}
 .d-pua{width:74px;left:-34px;bottom:-26px;color:var(--red);--r:-16deg}
-.d-bateria{width:min(300px,100%);margin:34px 0 0 -10px;color:var(--ink);--r:-3deg}
 .d-casete{width:120px;right:0;top:-46px;color:var(--ink);--r:9deg}
 .d-notas{width:80px;right:-34px;top:-58px;color:var(--red);--r:-8deg}
 .d-entrada{width:210px;right:0;top:56px;color:var(--red);--r:7deg}
@@ -322,7 +323,6 @@ section:hover .dib:not(.d-flecha),header:hover .dib{animation:boil .5s steps(1) 
       <ul class="members" id="members"></ul>
       <h3>Si te gusta…</h3>
       <ul class="inline tw" id="influences"></ul>
-      <i class="dib d-bateria flow" aria-hidden="true" style="--src:url(dibujos/bateria.svg);aspect-ratio:529/383"></i>
     </div>
   </div>
 </section>
@@ -634,7 +634,13 @@ const EPK = {
     ["+78%", "de reproducciones en 2026"]
   ],
   factsNote: "Spotify for Artists, diciembre de 2026.",
-  members: [["Javi","Guitarra y voz"],["Adri","Guitarra"],["Rover","Bajo"],["Eder","Batería"]],
+  /* cada miembro con sus dibujos de la carpeta dibujos/: [archivo, proporción ancho/alto] */
+  members: [
+    ["Javi","Voz y guitarra",[["microfono","216/405"],["guitarra-sg","385/295"]]],
+    ["Adri","Guitarra",[["guitarra-electrica","355/275"]]],
+    ["Rover","Bajo",[["bajo-electrico","324/454"]]],
+    ["Eder","Batería",[["bateria","529/383"]]]
+  ],
   influences: ["Green Day","Weezer","The Gaslight Anthem","Teenage Wrist","Carolina Durante","Cala Vento","Viva Belgrado","Los Punsetes","Los Planetas"],
   release: [
     ["2026-11-20","Alivio/Rencor","Single 1"],
@@ -684,7 +690,8 @@ const ext = 'target="_blank" rel="noopener"';
 
 $("facts").textContent = EPK.facts.filter(f => f[0]).map(([n,t]) => `${n} ${t}`).join(" · ");
 $("factsNote").textContent = EPK.factsNote;
-$("members").innerHTML = EPK.members.map(([n,r]) => `<li><b>${esc(n)}</b><span class="tw">${esc(r)}</span></li>`).join("");
+const rot = ["-6deg","5deg","-3deg","4deg","-8deg"];
+$("members").innerHTML = EPK.members.map(([n,r,pics = []],i) => `<li><span class="inst" aria-hidden="true">${pics.map(([f,ar],j) => `<i class="dib" style="--src:url(dibujos/${esc(f)}.svg);aspect-ratio:${esc(ar)};--r:${rot[(i+j)%5]}"></i>`).join("")}</span><b>${esc(n)}</b><span class="tw">${esc(r)}</span></li>`).join("");
 $("influences").innerHTML = li(EPK.influences);
 $("tracks").innerHTML = li(EPK.tracks);
 
