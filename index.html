@@ -823,16 +823,28 @@ function hatch(x, y, w, h, r, gap) {
 }
 
 const INK = { blue: "var(--blue)", red: "var(--red)", black: "var(--ink)" };
-let seedBase = 1;
+let seedBase = 1, maskN = 0;
 function draw(el, seed) {
   const kind = el.dataset.scribble, W = el.offsetWidth, H = el.offsetHeight, P = 10, r = rng(seed);
-  let paths = [], width = 2.2, extra = "";
+  let paths = [], width = 2.2, extra = "", defs = "";
   if (kind === "underline") { paths = underline(P, P + H - 2, W, r); width = Math.max(2.5, Math.min(6, H / 18)); }
   else if (kind === "circle") { paths = circle(P + W / 2, P + H / 2, W / 2 + 12, H / 2 + 8, r); width = 3; }
   else if (kind === "box") { const s = Math.min(1, Math.min(W, H) / 70); paths = box(P, P, W, H, r, s); if (s < 1) width = 1.8; }
   else if (kind === "hatch") {
     const g = el.dataset.dense ? 5.5 : 8;
-    extra = `<path d="${hatch(P + 4, P + 4, W - 8, H - 8, r, g)[0]}" style="stroke-width:${f((el.dataset.light ? 1 : 1.4) * (.7 + r() * .8))};opacity:${el.dataset.light ? .45 : .6}"/>`;
+    /* hueco bajo las letras: cada línea de texto se recorta del rayado con un margen irregular */
+    const id = "hm" + (++maskN),  /* id nuevo en cada redibujo: Chrome no refresca una máscara reemplazada con el mismo id */ box0 = el.getBoundingClientRect(), holes = [];
+    const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest(".sc") || !n.textContent.trim() ? 2 : 1 });
+    for (let n; (n = walk.nextNode());) {
+      const rg = document.createRange(); rg.selectNodeContents(n);
+      for (const q of rg.getClientRects()) {
+        const x0 = q.left - box0.left + P - 5 - r() * 3, y0 = q.top - box0.top + P - 2 - r() * 2, x1 = q.right - box0.left + P + 5 + r() * 3, y1 = q.bottom - box0.top + P + 1 + r() * 2;
+        holes.push(`<path d="M${f(x0)} ${f(y0 + r() * 2)}L${f(x1)} ${f(y0 + r() * 2)}L${f(x1 + r() * 2)} ${f(y1)}L${f(x0 - r() * 2)} ${f(y1)}Z" style="fill:#000;stroke:none"/>`);
+      }
+    }
+    const mask = `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${W + 2 * P}" height="${H + 2 * P}"><rect width="${W + 2 * P}" height="${H + 2 * P}" fill="#fff"/>${holes.join("")}</mask>`;
+    defs = `<defs>${mask}</defs>`;
+    extra = `<path mask="url(#${id})" d="${hatch(P + 4, P + 4, W - 8, H - 8, r, g)[0]}" style="stroke-width:${f((el.dataset.light ? 1 : 1.4) * (.7 + r() * .8))};opacity:${el.dataset.light ? .45 : .6}"/>`;
     paths = box(P, P, W, H, r);
   }
   const col = INK[el.dataset.ink] || INK.black;
@@ -842,7 +854,7 @@ function draw(el, seed) {
   svg.style.color = col;
   /* mezcla de trazos bastos y finos: cada trazo elige grosor al azar */
   const w = () => r() < .45 ? width * (1.25 + r() * .6) : width * (.35 + r() * .35);
-  svg.innerHTML = `<g filter="url(#pen)">${extra}${paths.map(d => `<path d="${d}" style="stroke-width:${f(w())}"/>`).join("")}</g>`;
+  svg.innerHTML = `${defs}<g filter="url(#pen)">${extra}${paths.map(d => `<path d="${d}" style="stroke-width:${f(w())}"/>`).join("")}</g>`;
 }
 
 const els = [...document.querySelectorAll("[data-scribble]")];
