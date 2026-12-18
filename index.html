@@ -162,7 +162,13 @@ ul.plain li::before{content:"– ";color:var(--soft)}
 
 /* música */
 .steps{list-style:none;padding:0;margin:0 0 18px}
-.steps li{display:grid;grid-template-columns:30px 96px 1fr;gap:12px;align-items:start;padding:9px 0}
+.steps li{display:grid;grid-template-columns:30px 96px 1fr auto;gap:12px;align-items:start;padding:9px 0}
+/* portadas de los singles ya publicados, pegadas con un trocito de cinta */
+.cover{position:relative;display:block;width:78px;margin:-4px 4px 0 0;background:#f3eee2;padding:4px;box-shadow:0 1px 2px rgba(0,0,0,.4),0 5px 12px rgba(0,0,0,.35);transform:rotate(3deg);transition:transform .12s steps(2)}
+.steps li:nth-child(even) .cover{transform:rotate(-3deg)}
+.cover img{display:block;width:100%;height:auto}
+.cover::before{content:"";position:absolute;top:-7px;left:50%;width:34px;height:12px;margin-left:-17px;background:rgba(236,226,190,.7);transform:rotate(-4deg)}
+.cover:hover,.cover:focus-visible{transform:rotate(0) scale(1.08)}
 .chk{display:inline-grid;place-items:center;width:22px;height:22px;margin-top:2px;font:400 28px/1 var(--f);color:var(--red)}
 .steps time{font-size:15px;padding-top:2px}
 .steps .t{font:400 22px/1.15 var(--f);word-break:break-word}
@@ -670,8 +676,9 @@ const EPK = {
   ],
   influences: ["Green Day","Weezer","The Gaslight Anthem","Teenage Wrist","Carolina Durante","Cala Vento","Viva Belgrado","Los Punsetes","Los Planetas"],
   release: [
-    ["2026-11-20","Alivio/Rencor","Single 1"],
-    ["2026-12-18","Rayitos","Single 2"],
+    /* [fecha, título, tipo, portada (carpeta portadas/), enlace a Spotify] */
+    ["2026-11-20","Alivio/Rencor","Single 1","portadas/alivio-rencor.jpg","https://open.spotify.com/album/3tlGv5Cjgt6pQuG4fSIPLt"],
+    ["2026-12-18","Rayitos","Single 2","portadas/rayitos.jpg","https://open.spotify.com/album/6QPJpZ7eG9VvNVtuUmY13D"],
     ["2027-01-15","eternoresplandordeunamentesinrecuerdos","Single 3"],
     ["2027-02-12","Vicky Cristina","Single 4"],
     ["2027-03-05","Linchen a David","Single 5"],
@@ -726,12 +733,12 @@ $("tracks").innerHTML = li(EPK.tracks);
 /* plan de lanzamiento: lo publicado se tacha en la casilla, lo siguiente se marca en rojo */
 const d = new Date(), today = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 let nextDone = false;
-$("release").innerHTML = EPK.release.map(([date,title,kind]) => {
+$("release").innerHTML = EPK.release.map(([date,title,kind,cover,url]) => {
   const [y,m,dd] = date.split("-"), out = date <= today;
   let cls = out ? "out" : "", tag = out ? "ya disponible" : "próximamente";
   if (!out && !nextDone) { cls = "next"; tag = "el siguiente"; nextDone = true; }
   if (kind === "Álbum") cls += " lpdate";
-  return `<li class="${cls}"><span class="chk" data-scribble="box" data-ink="black" aria-hidden="true">${out ? "X" : ""}</span><time class="tw" datetime="${date}">${dd}/${m}/${y}</time><span><span class="t">${esc(title)}</span><small class="tw">${esc(kind)} · ${tag}</small></span></li>`;
+  return `<li class="${cls}"><span class="chk" data-scribble="box" data-ink="black" aria-hidden="true">${out ? "X" : ""}</span><time class="tw" datetime="${date}">${dd}/${m}/${y}</time><span><span class="t">${esc(title)}</span><small class="tw">${esc(kind)} · ${tag}</small></span>${out && cover ? `<a class="cover" href="${esc(url || EPK.spotifyArtist)}" ${ext} title="Escuchar ${esc(title)} en Spotify"><img src="${esc(cover)}" alt="Portada de ${esc(title)}" width="640" height="640" loading="lazy"></a>` : ""}</li>`;
 }).join("");
 
 const rots = ["-1.4deg","1.1deg","-.6deg"];
