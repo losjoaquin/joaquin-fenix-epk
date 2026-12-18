@@ -738,7 +738,7 @@ $("release").innerHTML = EPK.release.map(([date,title,kind,cover,url]) => {
   let cls = out ? "out" : "", tag = out ? "ya disponible" : "próximamente";
   if (!out && !nextDone) { cls = "next"; tag = "el siguiente"; nextDone = true; }
   if (kind === "Álbum") cls += " lpdate";
-  return `<li class="${cls}"><span class="chk" data-scribble="box" data-ink="black" aria-hidden="true">${out ? "X" : ""}</span><time class="tw" datetime="${date}">${dd}/${m}/${y}</time><span><span class="t">${esc(title)}</span><small class="tw">${esc(kind)} · ${tag}</small></span>${out && cover ? `<a class="cover" href="${esc(url || EPK.spotifyArtist)}" ${ext} title="Escuchar ${esc(title)} en Spotify"><img src="${esc(cover)}" alt="Portada de ${esc(title)}" width="640" height="640" loading="lazy"></a>` : ""}</li>`;
+  return `<li class="${cls}"><span class="chk" data-scribble="box" data-ink="black" aria-hidden="true">${out ? "X" : ""}</span><time class="tw" datetime="${date}">${dd}/${m}/${y}</time><span><span class="t">${esc(title)}</span><small class="tw">${esc(kind)} · ${tag}</small></span>${out && cover ? `<a class="cover" href="${esc(url || EPK.spotifyArtist)}" ${ext} title="Escuchar ${esc(title)} en Spotify"><img src="${esc(cover)}" alt="Portada de ${esc(title)}" width="800" height="800" loading="lazy"></a>` : ""}</li>`;
 }).join("");
 
 const rots = ["-1.4deg","1.1deg","-.6deg"];
