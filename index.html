@@ -9,6 +9,11 @@
 <meta property="og:title" content="Joaquín Fénix · EPK">
 <meta property="og:description" content="Indie punk melódico desde Madrid. Nuevo LP «los amigos son para siempre», 16/04/2027.">
 <meta property="og:image" content="https://losjoaquin.github.io/joaquin-fenix-epk/fotos/web/4.jpg">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="icono-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#191614">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
 <link rel="preload" href="fuentes/beer-money.woff2" as="font" type="font/woff2" crossorigin>
@@ -230,14 +235,16 @@ footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:12px;f
 .d-pua{width:74px;left:-34px;bottom:-26px;color:var(--red);--r:-16deg}
 .d-vinilo{width:96px;right:6px;top:-52px;color:var(--ink);--r:9deg}
 .d-notas{width:80px;right:-34px;top:-58px;color:var(--red);--r:-8deg}
-.equipo{position:absolute;right:0;top:34px;display:flex;align-items:flex-end;gap:6px;pointer-events:none}
+.equipo{display:flex;align-items:flex-end;gap:6px;margin-top:30px;pointer-events:none}
 .equipo .dib{position:relative}
 .d-potes3{width:150px;color:var(--red);--r:-5deg;margin-right:8px}
 .d-ampli{width:108px;color:var(--ink);--r:2deg}
 .d-pa{width:104px;color:var(--ink);--r:-2deg}
 .d-furgo{width:min(230px,100%);margin-top:20px;color:var(--blue);--r:-4deg}
-.d-megafono{width:160px;right:10px;top:175px;color:var(--ink);--r:-10deg}
-.d-pase{width:96px;right:20px;top:150px;color:var(--ink);--r:10deg}
+/* ancla: caja de alto 0 al ancho del contenido, para que right:0 no se vaya al borde de la ventana en las franjas negras */
+.ancla{position:relative;height:0}
+.d-megafono{width:160px;right:10px;top:-90px;color:var(--ink);--r:-10deg}
+.d-puno{width:92px;right:24px;top:-150px;color:var(--red);--r:8deg}
 .descargas{display:flex;align-items:center;gap:30px;flex-wrap:wrap}
 .todo{display:inline-flex;align-items:center;gap:8px;color:var(--red)}
 .todo .acento{font-size:32px;transform:rotate(-6deg)}
@@ -355,17 +362,17 @@ section:hover .dib:not(.d-flecha),header:hover .dib{animation:boil .5s steps(1) 
 </section>
 
 <section id="directo">
-  <div class="equipo ancho" aria-hidden="true">
-    <i class="dib d-potes3" style="--src:url(dibujos/potes-al-maximo-sueltos.svg);aspect-ratio:581/336"></i>
-    <i class="dib d-ampli" style="--src:url(dibujos/ampli-combo.svg);aspect-ratio:345/338"></i>
-    <i class="dib d-pa" style="--src:url(dibujos/pantalla-4x12.svg);aspect-ratio:340/391"></i>
-  </div>
   <h2 data-scribble="underline" data-ink="red">Directo</h2>
   <div class="two">
     <div id="quotes" class="tw"></div>
     <div>
       <p class="lead">Un set compacto, guitarras al frente y melancolía con energía.</p>
       <p class="tw">Han pasado por algunas de las salas más destacadas del circuito madrileño, han compartido cartel con Menta, Cariño, Garbí o La Niña Paracaídas, y en 2026 empiezan a girar fuera de Madrid.</p>
+      <div class="equipo" aria-hidden="true">
+        <i class="dib d-potes3" style="--src:url(dibujos/potes-al-maximo-sueltos.svg);aspect-ratio:581/336"></i>
+        <i class="dib d-ampli" style="--src:url(dibujos/ampli-combo.svg);aspect-ratio:345/338"></i>
+        <i class="dib d-pa" style="--src:url(dibujos/pantalla-4x12.svg);aspect-ratio:340/391"></i>
+      </div>
     </div>
   </div>
   <div class="cols3">
@@ -379,7 +386,7 @@ section:hover .dib:not(.d-flecha),header:hover .dib{animation:boil .5s steps(1) 
 <section class="dark" id="prensa">
   <div class="night" aria-hidden="true"><i class="mottle"></i><i class="fiber"></i><i class="grain"></i><i class="specks"></i><i class="light"></i></div>
   <h2 data-scribble="underline" data-ink="blue">Prensa y playlists</h2>
-  <i class="dib d-megafono ancho" aria-hidden="true" style="--src:url(dibujos/megafono.svg);aspect-ratio:373/241"></i>
+  <div class="ancla ancho"><i class="dib d-megafono" aria-hidden="true" style="--src:url(dibujos/megafono.svg);aspect-ratio:373/241"></i></div>
   <div class="media" id="media"></div>
   <div class="two">
     <div><h3>Playlists editoriales de Spotify</h3><ul class="inline tw" id="playlists"></ul><p class="small soft tw" style="margin-top:10px">Portada de Novedades Rock en febrero de 2025.</p></div>
@@ -397,7 +404,7 @@ section:hover .dib:not(.d-flecha),header:hover .dib{animation:boil .5s steps(1) 
 <section class="contact dark" id="contacto">
   <div class="night" aria-hidden="true"><i class="mottle"></i><i class="fiber"></i><i class="grain"></i><i class="specks"></i><i class="light"></i></div>
   <h2 data-scribble="underline" data-ink="blue">¿Nos traes a tu sala?</h2>
-  <i class="dib d-pase ancho" aria-hidden="true" style="--src:url(dibujos/pase-backstage.svg);aspect-ratio:254/430"></i>
+  <div class="ancla ancho"><i class="dib d-puno" aria-hidden="true" style="--src:url(dibujos/puno.svg);aspect-ratio:346/469"></i></div>
   <div class="two">
     <div>
       <p class="lead">Booking, prensa y management en un solo contacto. Respondemos rápido.</p>
