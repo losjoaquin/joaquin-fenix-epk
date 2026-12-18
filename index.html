@@ -452,37 +452,65 @@ footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:12px;f
     return pts;
   }
   const P = n => n.toFixed(1);
-  function hairs(r, pts, flip, H, out, color, count) {
+  function hairs(r, pts, flip, H, out, color, count, rough) {
     let d = "";
     for (let i = 0; i < count; i++) {
       const [x, y, w] = pts[Math.floor(r() * pts.length)];
+      if (rough(x) < .5) continue;                        /* en los tramos de corte limpio no hay pelillos */
       const yy = out ? y : y + w, dir = (out ? -1 : 1) * (flip ? -1 : 1);
       const len = 3 + Math.pow(r(), 1.6) * (out ? 16 : 10), ang = (r() - .5) * 1.6;
       const x0 = x + (r() - .5) * 4, y0 = flip ? H - yy : yy;
       const x1 = x0 + Math.sin(ang) * len, y1 = y0 + dir * Math.cos(ang) * len;
       d += `M${P(x0)} ${P(y0)}Q${P((x0 + x1) / 2 + (r() - .5) * 6)} ${P((y0 + y1) / 2)} ${P(x1)} ${P(y1)}`;
     }
-    return `<path d="${d}" fill="none" stroke="${color}" stroke-width=".6" stroke-linecap="round" opacity=".85"/>`;
+    return `<path d="${d}" fill="none" stroke="${color}" stroke-width=".6" stroke-linecap="round"${color === "#000" ? "" : ' opacity=".85"'}/>`;
   }
+  /* tramos de corte limpio y tramos deshilachados: 1 = ruido, 0 = limpio, con paso suave entre ambos */
+  /* el cambio es seco (sin fundido) para que el papel negro no pierda opacidad en las transiciones */
+  const roughness = (r, W) => { const n = smooth(r, 4 + Math.floor(r() * 5)); return x => n(x / W) > .5 ? 1 : 0; };
+  const grad = (id, f, W) => {
+    let st = "", prev = null;
+    for (let i = 0; i <= 400; i++) { const o = i / 400, v = f(W * o) ? 255 : 0;
+      if (v !== prev) { if (prev !== null) st += `<stop offset="${o.toFixed(4)}" stop-color="rgb(${prev},${prev},${prev})"/>`; st += `<stop offset="${o.toFixed(4)}" stop-color="rgb(${v},${v},${v})"/>`; prev = v; } }
+    return `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${W}" y2="0">${st}</linearGradient>`;
+  };
+  const gradInv = (id, f, W) => grad(id, x => 1 - f(x), W);
   function tearX() {
     document.querySelectorAll(".dark").forEach((sec, k) => {
       const W = Math.round(sec.offsetWidth), H = Math.round(sec.offsetHeight), K = Math.min(1, Math.max(.35, W / 1200));
       const r = rng(9001 + k * 337), top = edgeX(r, W, K), bot = edgeX(r, W, K);
+      const rt = roughness(r, W), rb = roughness(r, W);
       const path = inner => {
         const a = top.map(([x, y, w]) => `${P(x)} ${P(y + (inner ? w : 0))}`), b = bot.slice().reverse().map(([x, y, w]) => `${P(x)} ${P(H - y - (inner ? w : 0))}`);
         return "M" + a.join("L") + "L" + b.join("L") + "Z";
       };
-      const seed = 3 + k * 7;
+      const seed = 3 + k * 7, h2 = Math.round(H / 2);
       const rough = (id, f, sc) => `<filter id="${id}" x="-2%" y="-2%" width="104%" height="104%"><feTurbulence type="fractalNoise" baseFrequency="${f}" numOctaves="4" seed="${seed}" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="${sc}" xChannelSelector="R" yChannelSelector="G"/></filter>`;
-      /* capa de la fibra: blanca, deshilachada y con vetas translúcidas */
-      const fiber = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${rough("a", ".55", 7)}
+      /* máscaras: arriba y abajo cada borde tiene su propio reparto de tramos limpios y deshilachados */
+      const masks = `${grad("gN1", rt, W)}${grad("gN2", rb, W)}${gradInv("gC1", rt, W)}${gradInv("gC2", rb, W)}
+        <mask id="mN" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${h2}" fill="url(#gN1)"/><rect y="${h2}" width="${W}" height="${H - h2}" fill="url(#gN2)"/></mask>
+        <mask id="mC" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${h2}" fill="url(#gC1)"/><rect y="${h2}" width="${W}" height="${H - h2}" fill="url(#gC2)"/></mask>`;
+      /* textura muy sutil de la fibra blanca: grano fino, vetas largas y algo de tono cálido */
+      const tex = `<filter id="t" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="${seed + 2}" result="g"/>
+        <feColorMatrix in="g" values="0 0 0 0 .45 0 0 0 0 .36 0 0 0 0 .24 0 0 0 1 -.44" result="g2"/>
+        <feTurbulence type="fractalNoise" baseFrequency=".6 .035" numOctaves="3" seed="${seed + 3}" result="s"/>
+        <feColorMatrix in="s" values="0 0 0 0 .55 0 0 0 0 .46 0 0 0 0 .33 0 0 0 .9 -.58" result="s2"/>
+        <feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="2" seed="${seed + 4}" result="m"/>
+        <feColorMatrix in="m" values="0 0 0 0 .7 0 0 0 0 .58 0 0 0 0 .38 0 0 0 .5 -.2" result="m2"/>
+        <feMerge result="all"><feMergeNode in="m2"/><feMergeNode in="s2"/><feMergeNode in="g2"/></feMerge>
+        <feComposite in="all" in2="SourceGraphic" operator="in" result="tx0"/><feComponentTransfer in="tx0" result="tx"><feFuncA type="linear" slope=".55"/></feComponentTransfer>
+        <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="tx"/></feMerge></filter>`;
+      const fib = `<path d="${path(false)}" fill="#f3eee2"/><path d="${path(false)}" fill="#fff" filter="url(#v)"/>`;
+      const fiber = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${rough("a", ".55", 7)}${masks}${tex}
         <filter id="v" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".5 .03" numOctaves="3" seed="${seed + 1}"/><feColorMatrix values="0 0 0 0 .95 0 0 0 0 .93 0 0 0 0 .88 0 0 0 -1.4 1.25"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>
-        <g filter="url(#a)"><path d="${path(false)}" fill="#f5f0e4"/><path d="${path(false)}" fill="#fff" filter="url(#v)"/></g>
-        ${hairs(r, top, false, H, true, "#f5f0e4", Math.round(W / 9))}${hairs(r, bot, true, H, true, "#f5f0e4", Math.round(W / 9))}</svg>`;
-      /* máscara del papel negro: mismo contorno hacia dentro, más deshilachado, con pelos negros hacia la fibra */
-      const mask = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${rough("b", ".7", 9)}</defs>
-        <g filter="url(#b)"><path d="${path(true)}" fill="#000"/></g>
-        ${hairs(r, top, false, H, false, "#000", Math.round(W / 6)).replace('opacity=".85"', '')}${hairs(r, bot, true, H, false, "#000", Math.round(W / 6)).replace('opacity=".85"', '')}</svg>`;
+        <g filter="url(#t)"><g mask="url(#mC)">${fib}</g><g mask="url(#mN)"><g filter="url(#a)">${fib}</g></g>
+        ${hairs(r, top, false, H, true, "#f3eee2", Math.round(W / 9), rt)}${hairs(r, bot, true, H, true, "#f3eee2", Math.round(W / 9), rb)}</g></svg>`;
+      /* máscara del papel negro: el mismo reparto, más deshilachado, con pelos negros hacia la fibra */
+      const dark = `<path d="${path(true)}" fill="#000"/>`;
+      const mask = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${rough("b", ".7", 9)}${masks}</defs>
+        <g mask="url(#mC)">${dark}</g><g mask="url(#mN)"><g filter="url(#b)">${dark}</g></g>
+        ${hairs(r, top, false, H, false, "#000", Math.round(W / 6), rt)}${hairs(r, bot, true, H, false, "#000", Math.round(W / 6), rb)}</svg>`;
       sec.style.clipPath = "none";
       sec.style.background = `${svgURL(fiber)} 0 0/100% 100% no-repeat`;
       const night = sec.querySelector(".night");
