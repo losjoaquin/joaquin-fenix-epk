@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fuentes scribble</title>
+<meta name="claude:search" content="Muestrario de fuentes manuscritas gratuitas de Google Fonts con aspecto de garabato y boli sobre papel reciclado, para elegir la tipografía de una web de estética scribble art.">
+<link href="https://fonts.googleapis.com/css2?family=Rock+Salt&family=Reenie+Beanie&family=Nanum+Pen+Script&family=Cabin+Sketch&family=Just+Me+Again+Down+Here&family=Gochi+Hand&family=Permanent+Marker&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+  --base:#e6dcc6;              /* color del papel (reciclado) */
+  --mottle:.16;                /* intensidad de las manchas */
+  --fiber:.09;                 /* intensidad de las fibras */
+  --grain:.3;                  /* intensidad del grano */
+  --edge:rgba(120,85,40,.28);  /* tono de los bordes */
+  --ink:#1b1714}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--base);color:var(--ink);overflow-x:clip;font:16px/1.5 system-ui,sans-serif}
+
+.paper{position:relative;min-height:100%;isolation:isolate;overflow:hidden}
+.paper>i{position:absolute;inset:0;pointer-events:none;display:block}
+
+/* 2. manchas: ruido de baja frecuencia, muy suave */
+.mottle{opacity:var(--mottle);mix-blend-mode:multiply;background-size:700px 700px;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .42 0 0 0 0 .25 0 0 0 1.6 -.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E")}
+
+/* 3. fibras: ruido estirado en horizontal */
+.fiber{opacity:var(--fiber);mix-blend-mode:multiply;background-size:420px 420px;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.045 .16' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .32 0 0 0 0 .2 0 0 0 2.4 -1.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E")}
+
+/* 4. grano fino */
+.grain{opacity:var(--grain);mix-blend-mode:multiply;background-size:220px 220px;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .2 0 0 0 1.2 -.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E")}
+
+/* 5. motitas: el ruido se corta con un umbral y solo quedan puntos sueltos */
+.specks{opacity:.55;mix-blend-mode:multiply;background-size:520px 520px;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2' seed='23' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .25 0 0 0 0 .2 0 0 0 0 .15 -16 0 0 0 3.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E")}
+
+/* 6. luz */
+.light{background:
+  radial-gradient(120% 90% at 18% 8%,rgba(255,252,242,.55),rgba(255,252,242,0) 55%),
+  linear-gradient(160deg,rgba(255,255,255,0) 40%,rgba(110,80,40,.10) 100%)}
+
+/* 7. bordes */
+.edge{box-shadow:inset 0 0 120px var(--edge),inset 0 0 22px rgba(120,85,40,.12)}
+
+
+.list{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:40px max(6vw,16px) 70px;display:grid;gap:34px}
+.list h1{font:600 28px Caveat,cursive;color:var(--blue,#2747c4);margin:0}
+.tag{font:600 20px Caveat,cursive;color:#6b5d4c;margin:0 0 4px}.tag span{color:#2747c4}
+h2{font-size:clamp(40px,7vw,84px);font-weight:400;line-height:1.05;margin:0}
+.s{font-size:clamp(18px,2.2vw,24px);margin:6px 0 0}
+section{border-bottom:1.5px dashed rgba(60,40,20,.25);padding-bottom:26px}
+</style></head><body><div class="paper"><i class="mottle"></i><i class="fiber"></i><i class="grain"></i><i class="specks"></i><i class="light"></i><i class="edge"></i>
+<main class="list"><h1>Alternativas gratuitas a Jotbrisk (Google Fonts, licencia libre, con acentos)</h1>
+  <section><p class="tag">1. Rock Salt · <span>rotulador rayado, muy de cuaderno</span></p><h2 style="font-family:'Rock Salt',cursive">Joaquín Fénix</h2><p class="s" style="font-family:'Rock Salt',cursive">Canciones tristes para gente normal · Nuevo LP el 16 de abril · ¿Nos traes a tu sala?</p></section>
+  <section><p class="tag">2. Reenie Beanie · <span>boli rápido y fino, el más parecido en trazo</span></p><h2 style="font-family:'Reenie Beanie',cursive">Joaquín Fénix</h2><p class="s" style="font-family:'Reenie Beanie',cursive">Canciones tristes para gente normal · Nuevo LP el 16 de abril · ¿Nos traes a tu sala?</p></section>
+  <section><p class="tag">3. Nanum Pen Script · <span>boli fino y estrecho, muy legible</span></p><h2 style="font-family:'Nanum Pen Script',cursive">Joaquín Fénix</h2><p class="s" style="font-family:'Nanum Pen Script',cursive">Canciones tristes para gente normal · Nuevo LP el 16 de abril · ¿Nos traes a tu sala?</p></section>
+  <section><p class="tag">4. Cabin Sketch · <span>letras repasadas varias veces</span></p><h2 style="font-family:'Cabin Sketch',cursive">Joaquín Fénix</h2><p class="s" style="font-family:'Cabin Sketch',cursive">Canciones tristes para gente normal · Nuevo LP el 16 de abril · ¿Nos traes a tu sala?</p></section>
+  <section><p class="tag">5. Just Me Again Down Here · <span>letra torcida y nerviosa</span></p><h2 style="font-family:'Just Me Again Down Here',cursive">Joaquín Fénix</h2><p class="s" style="font-family:'Just Me Again Down Here',cursive">Canciones tristes para gente normal · Nuevo LP el 16 de abril · ¿Nos traes a tu sala?</p></section>
+  <section><p class="tag">6. Gochi Hand · <span>rotulador redondo, desenfadado</span></p><h2 style="font-family:'Gochi Hand',cursive">Joaquín Fénix</h2><p class="s" style="font-family:'Gochi Hand',cursive">Canciones tristes para gente normal · Nuevo LP el 16 de abril · ¿Nos traes a tu sala?</p></section>
+  <section><p class="tag">7. Permanent Marker · <span>la actual, como referencia</span></p><h2 style="font-family:'Permanent Marker',cursive">Joaquín Fénix</h2><p class="s" style="font-family:'Permanent Marker',cursive">Canciones tristes para gente normal · Nuevo LP el 16 de abril · ¿Nos traes a tu sala?</p></section>
+</main></div></body></html>
