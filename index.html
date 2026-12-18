@@ -89,7 +89,7 @@ body{font:17px/1.6 var(--tw)}
 .tw{filter:url(#bleed)}
 a{color:inherit}
 .page{position:relative;z-index:1;max-width:1160px;margin:0 auto;padding:0 max(5vw,18px)}
-section{padding:70px 0 10px;scroll-margin-top:10px}
+section{position:relative;padding:70px 0 10px;scroll-margin-top:10px}
 h1,h2,h3,.btn,.f{font-family:var(--f);font-weight:400}
 h2{font-size:clamp(40px,6vw,68px);line-height:1;margin:0 0 30px;display:inline-block}
 h3{font-size:26px;line-height:1.1;margin:0 0 12px}
@@ -214,6 +214,40 @@ footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:12px;f
 .dark .tw{filter:url(#bleed-dark)}
 @media (max-width:820px){.dark{padding-block:130px}.dark.cabecera{padding-top:0;padding-bottom:38px}}
 
+/* ============================================================
+   DIBUJOS SCRIBBLE (biblioteca SVG)
+   Se pintan como máscara: toman el color del texto (currentColor),
+   así funcionan en negro, rojo, azul o crema sobre las secciones negras.
+   ============================================================ */
+.dib{display:block;position:absolute;background:currentColor;pointer-events:none;z-index:2;
+  -webkit-mask:var(--src) center/contain no-repeat;mask:var(--src) center/contain no-repeat;transform:rotate(var(--r,0deg))}
+.dib.flow{position:relative}
+.rel{position:relative}
+.d-rizo{width:150px;left:calc(100% - 10px);top:10px;color:var(--ink);--r:12deg}
+.lema{position:relative}
+.d-pua{width:74px;left:-34px;bottom:-26px;color:var(--red);--r:-16deg}
+.d-bateria{width:min(300px,100%);margin:34px 0 0 -10px;color:var(--ink);--r:-3deg}
+.d-casete{width:120px;right:0;top:-46px;color:var(--ink);--r:9deg}
+.d-notas{width:80px;right:-34px;top:-58px;color:var(--red);--r:-8deg}
+.d-entrada{width:210px;right:0;top:56px;color:var(--red);--r:7deg}
+.d-furgo{width:min(230px,100%);margin-top:20px;color:var(--blue);--r:-4deg}
+.d-megafono{width:160px;right:10px;top:175px;color:var(--ink);--r:-10deg}
+.d-potes{width:150px;right:0;top:170px;color:var(--red);--r:8deg}
+.descargas{display:flex;align-items:center;gap:30px;flex-wrap:wrap}
+.todo{display:inline-flex;align-items:center;gap:8px;color:var(--red)}
+.todo .acento{font-size:32px;transform:rotate(-6deg)}
+.d-flecha{position:relative;width:110px;transform:rotate(-35deg) scaleX(-1)}
+/* al pasar por la sección, los dibujos "hierven" a ~8 fps como los trazos */
+@keyframes boil{0%{transform:rotate(var(--r)) translate(0,0)}25%{transform:rotate(calc(var(--r) + .8deg)) translate(.6px,-.4px)}50%{transform:rotate(calc(var(--r) - .5deg)) translate(-.5px,.5px)}75%{transform:rotate(calc(var(--r) + .3deg)) translate(.3px,.6px)}}
+section:hover .dib:not(.d-flecha),header:hover .dib{animation:boil .5s steps(1) infinite}
+@media (prefers-reduced-motion:reduce){.dib{animation:none!important}}
+@media (max-width:820px){
+  .ancho{display:none!important}
+  .d-pua{width:56px;left:-14px;bottom:-22px}
+  .d-casete{width:90px;top:-34px}
+  .d-notas{width:60px;right:-4px;top:-50px}
+}
+
 @media (max-width:820px){
   .hero,.two{grid-template-columns:1fr;gap:40px}
   .hero .snap{max-width:520px}
@@ -249,7 +283,7 @@ footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:12px;f
   <div class="txt">
     <p class="small soft tw">Madrid · desde 2024 · indie punk melódico</p>
     <h1 data-scribble="underline" data-ink="blue">Joaquín Fénix</h1>
-    <p class="lema acento">canciones tristes para gente normal</p>
+    <p class="lema acento">canciones tristes para gente normal<i class="dib d-rizo ancho" aria-hidden="true" style="--src:url(dibujos/flecha-rizo.svg);aspect-ratio:353/218"></i></p>
     <div class="lp">
       <span class="when">Nuevo LP el <span data-scribble="circle" data-ink="red">16 de abril de 2027</span></span>
       <span class="t">los amigos son para siempre</span>
@@ -263,6 +297,7 @@ footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:12px;f
   <a class="snap" href="fotos/4.JPG" target="_blank" rel="noopener" style="--rot:2.2deg" title="Abrir en color y alta resolución">
     <img src="fotos/web/bn/4.jpg" alt="Joaquín Fénix sentados en unas escaleras de un patio de Madrid" width="1600" height="1201">
     <span class="pie acento" aria-hidden="true">Madrid, 2026</span>
+    <i class="dib d-pua" aria-hidden="true" style="--src:url(dibujos/pua-jf-rayo.svg);aspect-ratio:202/276"></i>
   </a>
 </header>
 
@@ -287,6 +322,7 @@ footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:12px;f
       <ul class="members" id="members"></ul>
       <h3>Si te gusta…</h3>
       <ul class="inline tw" id="influences"></ul>
+      <i class="dib d-bateria flow" aria-hidden="true" style="--src:url(dibujos/bateria.svg);aspect-ratio:529/383"></i>
     </div>
   </div>
 </section>
@@ -301,17 +337,21 @@ footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:12px;f
       <p class="small soft tw">Antes del LP: 6 singles y 1 EP publicados entre finales de 2024 y finales de 2025.</p>
     </div>
     <div>
-      <h3>Tracklist del LP</h3>
+      <h3 class="rel">Tracklist del LP<i class="dib d-casete" aria-hidden="true" style="--src:url(dibujos/casete.svg);aspect-ratio:377/272"></i></h3>
       <ol class="tracks tw" id="tracks"></ol>
+      <div class="rel">
       <div class="embed" data-scribble="box" data-ink="blue" id="embed">
         <button class="btn" type="button" data-scribble="hatch" data-ink="blue" data-dense="1" id="playSp">Escuchar en Spotify</button>
         <p class="small soft tw" style="margin:14px 0 0">El reproductor se carga al pulsar · <a id="spLink" href="#" target="_blank" rel="noopener">abrir en Spotify</a></p>
+      </div>
+      <i class="dib d-notas" aria-hidden="true" style="--src:url(dibujos/notas-musicales.svg);aspect-ratio:381/299"></i>
       </div>
     </div>
   </div>
 </section>
 
 <section id="directo">
+  <i class="dib d-entrada ancho" aria-hidden="true" style="--src:url(dibujos/entrada-concierto.svg);aspect-ratio:452/276"></i>
   <h2 data-scribble="underline" data-ink="red">Directo</h2>
   <div class="two">
     <div id="quotes" class="tw"></div>
@@ -323,7 +363,7 @@ footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:12px;f
   <div class="cols3">
     <div><h3>Salas</h3><ul class="plain tw" id="venues"></ul></div>
     <div><h3>Ciclos y festivales</h3><ul class="plain tw" id="festivals"></ul></div>
-    <div><h3>Fuera de Madrid, 2026</h3><ul class="plain tw" id="tour"></ul></div>
+    <div><h3>Fuera de Madrid, 2026</h3><ul class="plain tw" id="tour"></ul><i class="dib d-furgo flow" aria-hidden="true" style="--src:url(dibujos/furgoneta-gira.svg);aspect-ratio:548/272"></i></div>
   </div>
   <div class="spec" id="spec"></div>
 </section>
@@ -331,6 +371,7 @@ footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:12px;f
 <section class="dark" id="prensa">
   <div class="night" aria-hidden="true"><i class="mottle"></i><i class="fiber"></i><i class="grain"></i><i class="specks"></i><i class="light"></i></div>
   <h2 data-scribble="underline" data-ink="blue">Prensa y playlists</h2>
+  <i class="dib d-megafono ancho" aria-hidden="true" style="--src:url(dibujos/megafono.svg);aspect-ratio:373/241"></i>
   <div class="media" id="media"></div>
   <div class="two">
     <div><h3>Playlists editoriales de Spotify</h3><ul class="inline tw" id="playlists"></ul><p class="small soft tw" style="margin-top:10px">Portada de Novedades Rock en febrero de 2025.</p></div>
@@ -342,12 +383,13 @@ footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:12px;f
   <h2 data-scribble="underline" data-ink="red">Fotos de prensa</h2>
   <p class="small soft tw">Pulsa una foto para abrirla en color y en alta resolución.</p>
   <div class="gallery" id="gallery"></div>
-  <div class="row" id="downloads"></div>
+  <div class="descargas"><div class="row" id="downloads"></div><span class="todo ancho" aria-hidden="true"><i class="dib d-flecha" aria-hidden="true" style="--src:url(dibujos/flecha-curva.svg);aspect-ratio:377/261"></i><span class="acento">todo aquí</span></span></div>
 </section>
 
 <section class="contact dark" id="contacto">
   <div class="night" aria-hidden="true"><i class="mottle"></i><i class="fiber"></i><i class="grain"></i><i class="specks"></i><i class="light"></i></div>
   <h2 data-scribble="underline" data-ink="blue">¿Nos traes a tu sala?</h2>
+  <i class="dib d-potes ancho" aria-hidden="true" style="--src:url(dibujos/potenciometro-11.svg);aspect-ratio:309/283"></i>
   <div class="two">
     <div>
       <p class="lead">Booking, prensa y management en un solo contacto. Respondemos rápido.</p>
