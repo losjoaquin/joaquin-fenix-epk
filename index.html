@@ -215,16 +215,13 @@ footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:12px;f
    (generados en JS): el de fuera es la fibra clara del desgarro,
    el de dentro el papel negro con su textura en negativo.
    ============================================================ */
-.probar{position:fixed;right:12px;bottom:12px;z-index:9;display:flex;gap:4px;align-items:center;font:14px var(--tw);background:rgba(243,237,224,.92);padding:6px 10px;border-radius:4px;box-shadow:0 1px 5px rgba(0,0,0,.25)}
-.probar button{font:inherit;background:none;border:0;cursor:pointer;color:var(--soft);padding:2px 6px}
-.probar button[aria-pressed="true"]{color:var(--red);text-decoration:underline wavy}
 .tear{filter:drop-shadow(0 1px 1px rgba(40,25,5,.35)) drop-shadow(0 3px 6px rgba(40,25,5,.18))}
 .dark{position:relative;isolation:isolate;margin:60px calc(50% - 50vw) 0;padding:150px calc(50vw - 50%) 150px;
   background:#f3ede0;color:var(--ink);
   --ink:#ece3cf;--soft:#a89b85;--blue:#8aa0ff;--red:#ff5d4f;--tape:rgba(236,226,190,.55)}
 .tear+section{padding-top:90px}
-.dark.cabecera{margin-top:0;padding-top:0;padding-bottom:40px}
-.cabecera .top{padding:16px 0 6px}
+.dark.cabecera{margin-top:0;padding-top:0;padding-bottom:56px}
+.cabecera .top{padding:20px 0 8px}
 .tear:has(.cabecera)+.hero{padding-top:50px}
 .dark .night{position:absolute;inset:0;z-index:-1;background:#191614;overflow:hidden}
 .dark .night>i{position:absolute;inset:0;display:block;filter:invert(1);mix-blend-mode:screen}
@@ -232,7 +229,7 @@ footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:12px;f
 .dark .night .light{filter:none;mix-blend-mode:normal;background:radial-gradient(100% 80% at 20% 0%,rgba(255,240,210,.07),transparent 60%),linear-gradient(170deg,transparent 40%,rgba(0,0,0,.35))}
 .dark .embed iframe{border-radius:10px}
 .dark .tw{filter:url(#bleed-dark)}
-@media (max-width:820px){.dark{padding-block:130px}.dark.cabecera{padding-top:0;padding-bottom:38px}}
+@media (max-width:820px){.dark{padding-block:130px}.dark.cabecera{padding-top:0;padding-bottom:52px}}
 
 /* ============================================================
    DIBUJOS SCRIBBLE (biblioteca SVG)
@@ -288,9 +285,6 @@ a.clip:hover,a.clip:focus-visible{transform:rotate(0deg) translateY(-3px)}
 </style>
 </head>
 <body>
-<nav class="probar" aria-label="Prueba de rasgado">rasgado:
-  <button type="button" data-rasgado="suave">suave</button><button type="button" data-rasgado="extremo">extremo</button>
-</nav>
 <div class="paper">
   <i class="mottle"></i><i class="fiber"></i><i class="grain"></i><i class="specks"></i><i class="light"></i><i class="edge"></i>
 <div class="page">
@@ -641,11 +635,7 @@ a.clip:hover,a.clip:focus-visible{transform:rotate(0deg) translateY(-3px)}
   /* sombra del papel sobre la hoja de abajo */
   document.querySelectorAll(".dark").forEach(sec => { const wrap = document.createElement("div"); wrap.className = "tear"; sec.before(wrap); wrap.append(sec); });
 
-  /* selector de prueba: ?rasgado=suave|extremo */
-  const btns = document.querySelectorAll("[data-rasgado]");
-  let mode = new URLSearchParams(location.search).get("rasgado") === "suave" ? "suave" : "extremo";
-  const apply = () => { if (mode === "suave") { reset(); tear(); } else tearX(); btns.forEach(b => b.setAttribute("aria-pressed", b.dataset.rasgado === mode)); };
-  btns.forEach(b => b.addEventListener("click", () => { mode = b.dataset.rasgado; history.replaceState(null, "", "?rasgado=" + mode); apply(); }));
+  const apply = tearX;
   document.fonts.ready.then(apply); apply();
   let lastW = innerWidth, t = 0;
   addEventListener("resize", () => { clearTimeout(t); t = setTimeout(() => { if (innerWidth !== lastW) { lastW = innerWidth; apply(); } }, 150); });
