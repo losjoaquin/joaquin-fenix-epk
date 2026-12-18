@@ -465,6 +465,27 @@ footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:12px;f
     }
     return `<path d="${d}" fill="none" stroke="${color}" stroke-width=".6" stroke-linecap="round"${color === "#000" ? "" : ' opacity=".85"'}/>`;
   }
+  /* grietas: pequeños cortes que salen del corte interior hacia el papel negro, a veces con una rama */
+  function crack(r, x, y, dir, len, w0) {
+    const L = [], R = [], n = 6; let a = (r() - .5) * .9, cx = x, cy = y;
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, w = w0 * Math.pow(1 - t, 1.3);
+      const px = dir * Math.cos(a), py = -Math.sin(a);      /* perpendicular a la dirección de la grieta */
+      L.push([cx + px * w / 2, cy + py * w / 2]); R.push([cx - px * w / 2, cy - py * w / 2]);
+      a += (r() - .5) * .7; cx += Math.sin(a) * len / n; cy += dir * Math.cos(a) * len / n;
+    }
+    return "M" + [...L, ...R.reverse()].map(p => P(p[0]) + " " + P(p[1])).join("L") + "Z";
+  }
+  function cracks(r, pts, flip, H, W) {
+    let d = ""; const count = Math.max(3, Math.round(W / 90));
+    for (let i = 0; i < count; i++) {
+      const [x, y, w] = pts[Math.floor(r() * pts.length)], dir = flip ? -1 : 1, y0 = flip ? H - y - w : y + w;
+      const len = 10 + Math.pow(r(), 1.3) * 26, w0 = 2.6 + r() * 3;
+      d += crack(r, x, y0 - dir * 2, dir, len, w0);
+      if (r() < .4) { const t = .3 + r() * .3; d += crack(r, x + (r() - .5) * len * .4, y0 + dir * len * t, dir, len * (.35 + r() * .3), w0 * .6); }
+    }
+    return `<path d="${d}" fill="#000"/>`;
+  }
   /* tramos de corte limpio y tramos deshilachados: 1 = ruido, 0 = limpio, con paso suave entre ambos */
   /* el cambio es seco (sin fundido) para que el papel negro no pierda opacidad en las transiciones */
   const roughness = (r, W) => { const n = smooth(r, 4 + Math.floor(r() * 5)); return x => n(x / W) > .5 ? 1 : 0; };
@@ -508,7 +529,8 @@ footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:12px;f
         ${hairs(r, top, false, H, true, "#f3eee2", Math.round(W / 9), rt)}${hairs(r, bot, true, H, true, "#f3eee2", Math.round(W / 9), rb)}</g></svg>`;
       /* máscara del papel negro: corte interior definido, solo con un temblor leve y algún pelillo corto */
       const mask = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${rough("b", "1.1", 2.6)}</defs>
-        <g filter="url(#b)"><path d="${path(true)}" fill="#000"/></g>
+        <mask id="c" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#fff"/>${cracks(r, top, false, H, W)}${cracks(r, bot, true, H, W)}</mask>
+        <g filter="url(#b)"><path d="${path(true)}" fill="#000" mask="url(#c)"/></g>
         ${hairs(r, top, false, H, false, "#000", Math.round(W / 40), rt).replace(/stroke-width="\.6"/, 'stroke-width=".5"')}${hairs(r, bot, true, H, false, "#000", Math.round(W / 40), rb).replace(/stroke-width="\.6"/, 'stroke-width=".5"')}</svg>`;
       sec.style.clipPath = "none";
       sec.style.background = `${svgURL(fiber)} 0 0/100% 100% no-repeat`;
