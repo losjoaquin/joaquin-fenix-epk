@@ -6,7 +6,7 @@
 <title>Papel de cuaderno</title>
 <meta name="claude:search" content="Estudio de textura de papel de cuaderno liso hecho solo con CSS y filtros SVG: color crema, grano fino, motas, fibras y degradados de luz, sin líneas ni cuadrícula. Base para una web de estética scribble art y fanzine. Papel reciclado, algo más oscuro y con más grano.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Caveat:wght@600&family=Courier+Prime&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Caveat:wght@600&family=Courier+Prime&family=Special+Elite&family=Cutive+Mono&display=swap" rel="stylesheet">
 <style>
 /* ============================================================
    PAPEL DE CUADERNO · solo CSS + filtros SVG en data URI
@@ -76,40 +76,47 @@ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
 .demo{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:56px max(6vw,16px) 80px;display:grid;gap:44px}
 @font-face{font-family:"Beer Money";src:url(fuentes/beer-money.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Tequila";src:url(fuentes/tequila.woff2) format("woff2");font-display:swap}
-:root{--f:"Beer Money","Permanent Marker",cursive;--fh:"Beer Money",Caveat,cursive;--up:none}
-:root[data-font="tequila"]{--f:"Tequila","Permanent Marker",cursive;--fh:"Tequila",Caveat,cursive}
-:root[data-font="marker"]{--f:"Permanent Marker",cursive;--fh:Caveat,cursive;--up:uppercase}
+/* tres papeles: Beer Money (títulos, botones), Tequila (detalles grandes y contados), máquina de escribir (todo lo demás) */
+:root{--f:"Beer Money","Permanent Marker",cursive;--fa:"Tequila","Beer Money",cursive;--up:none;
+  --tw:"Special Elite","Courier Prime","Courier New",monospace}
+:root[data-tw="courier"]{--tw:"Courier Prime","Courier New",monospace}
+:root[data-tw="cutive"]{--tw:"Cutive Mono","Courier New",monospace}
+/* tinta corrida: el borde de cada letra se expande y se emborrona un poco, como en papel poroso */
+.tw{font-family:var(--tw);filter:url(#bleed)}
+:root[data-bleed="0"] .tw{filter:none}
 .demo h1{font:400 clamp(48px,9vw,120px)/.9 var(--f);margin:0;text-transform:var(--up);justify-self:start}
 .demo h2{font:400 clamp(30px,4.5vw,48px)/1 var(--f);margin:0 0 22px;text-transform:var(--up);display:inline-block}
-.hand{font:600 clamp(20px,2.4vw,26px)/1.25 var(--fh);color:var(--blue);margin:0;max-width:36ch}
+.hand{font:400 clamp(30px,4vw,46px)/1.15 var(--fa);color:var(--blue);margin:0;max-width:24ch}
+.texto{font-size:18px;line-height:1.65;max-width:62ch;margin:0}
 .row{display:flex;flex-wrap:wrap;gap:22px;align-items:center}
 .btn{font:400 20px var(--f);text-transform:var(--up);background:none;border:0;color:var(--ink);padding:12px 26px;min-height:52px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
 .btn:focus-visible{outline:2px dashed var(--blue);outline-offset:8px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:30px}
-.card{padding:22px 24px;font:17px/1.5 "Courier Prime","Courier New",monospace}
+.card{padding:22px 24px;font-size:17px;line-height:1.5}
 .card b{display:block;font:400 24px var(--f);text-transform:var(--up);margin-bottom:6px}
 .big{font:400 clamp(26px,3.4vw,38px)/1.2 var(--f);text-transform:var(--up);margin:0}
 .ink-red{color:var(--red)}.ink-blue{color:var(--blue)}
-.fsw{position:fixed;top:12px;right:12px;z-index:5;display:flex;gap:6px;font:600 18px Caveat,cursive;background:rgba(230,220,198,.85);padding:6px 10px;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.fsw{position:fixed;top:12px;right:12px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:4px;max-width:calc(100vw - 24px);font:14px "Courier Prime",monospace;background:rgba(230,220,198,.85);padding:6px 10px;border-radius:4px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
 .fsw button{font:inherit;background:none;border:0;cursor:pointer;color:#6b5d4c;padding:2px 6px}
 .fsw button[aria-pressed="true"]{color:var(--blue);text-decoration:underline wavy}
 .tach{font:400 clamp(24px,3vw,34px)/1.3 var(--f);margin:8px 0 0}
-.lab{font:600 18px Caveat,cursive;color:#6b5d4c;margin:10px 0 0}
+.lab{font-size:14px;color:#6b5d4c;margin:10px 0 0}
 </style>
 </head>
 <body>
-<nav class="fsw" aria-label="Fuente">fuente:
-  <button data-f="beer">Beer Money</button><button data-f="tequila">Tequila</button><button data-f="marker">Permanent Marker</button>
+<nav class="fsw" aria-label="Máquina de escribir">máquina:
+  <button data-tw="elite">Special Elite</button><button data-tw="courier">Courier Prime</button><button data-tw="cutive">Cutive Mono</button>
+  · <button data-bleed-t>tinta corrida</button>
 </nav>
 <div class="paper">
   <i class="mottle"></i><i class="fiber"></i><i class="grain"></i><i class="specks"></i><i class="light"></i><i class="edge"></i>
   <main class="demo">
     <section>
       <h1 data-scribble="underline" data-ink="blue">Joaquín Fénix</h1>
-      <p class="hand" style="margin-top:28px">canciones tristes para gente normal que no termina de encajar</p>
-      <p class="tach">ÁÉÍÓÚ Ññ ¿¡ · 16/04/2027 · los amigos son para siempre</p>
+      <p class="hand" style="margin-top:28px">canciones tristes para gente normal</p>
       <p class="tach">nuevo disco en invierno< primavera · Vigo, Murcia, Reus></p>
-      <p class="lab">↑ con Beer Money, «&lt;» tacha la palabra anterior y «&gt;» la garabatea (en las otras fuentes sale el símbolo tal cual)</p>
+      <p class="lab tw">↑ Beer Money: «&lt;» tacha la palabra anterior y «&gt;» la garabatea. Arriba, Tequila solo para el lema.</p>
+      <p class="texto tw" style="margin-top:26px">Joaquín Fénix nace en Madrid en 2024. Indie punk melódico con guitarras al frente, letras que se cantan a gritos y estribillos para corear en salas pequeñas. El 16 de abril de 2027 sale «los amigos son para siempre», su primer LP, precedido de cinco singles. ¿Nos traes a tu sala? ÁÉÍÓÚ ñ ü ¡!</p>
     </section>
 
     <section>
@@ -117,7 +124,7 @@ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
       <div class="row">
         <p class="big"><span data-scribble="underline" data-ink="blue">nuevo LP</span> el <span data-scribble="circle" data-ink="red">16 de abril</span></p>
       </div>
-      <p class="lab">el subrayado se adapta al ancho del texto; el círculo, a lo que rodea</p>
+      <p class="lab tw">el subrayado se adapta al ancho del texto; el círculo, a lo que rodea</p>
     </section>
 
     <section>
@@ -127,15 +134,15 @@ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
         <a class="btn" href="#" data-scribble="hatch" data-ink="red">Escuchar</a>
         <a class="btn" href="#" data-scribble="hatch" data-ink="blue" data-dense="1">Dossier</a>
       </div>
-      <p class="lab">pasa el ratón por encima: el trazo se redibuja a 8 fotogramas por segundo</p>
+      <p class="lab tw">pasa el ratón por encima: el trazo se redibuja a 8 fotogramas por segundo</p>
     </section>
 
     <section>
       <h2 data-scribble="underline" data-ink="red">Tarjetas</h2>
       <div class="cards">
-        <div class="card" data-scribble="box"><b>Mondo Sonoro</b>Entrevista, estreno y página central en la edición física.</div>
-        <div class="card" data-scribble="box" data-ink="blue"><b>Directo</b>45 minutos, cuatro músicos, guitarras al frente.</div>
-        <div class="card" data-scribble="hatch" data-ink="red" data-light="1"><b>Rider</b>Stage plot y necesidades técnicas en PDF.</div>
+        <div class="card tw" data-scribble="box"><b>Mondo Sonoro</b>Entrevista, estreno y página central en la edición física.</div>
+        <div class="card tw" data-scribble="box" data-ink="blue"><b>Directo</b>45 minutos, cuatro músicos, guitarras al frente.</div>
+        <div class="card tw" data-scribble="hatch" data-ink="red" data-light="1"><b>Rider</b>Stage plot y necesidades técnicas en PDF.</div>
       </div>
     </section>
   </main>
@@ -145,6 +152,16 @@ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
   <filter id="pen" x="-5%" y="-20%" width="110%" height="140%">
     <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/>
     <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6"/>
+  </filter>
+  <!-- tinta corrida de máquina de escribir -->
+  <filter id="bleed" x="-2%" y="-10%" width="104%" height="120%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="9" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="1.4" result="d"/>
+    <feGaussianBlur in="d" stdDeviation=".55" result="b"/>
+    <feComponentTransfer in="b" result="ink"><feFuncA type="linear" slope="1.9" intercept="-.12"/></feComponentTransfer>
+    <feGaussianBlur in="d" stdDeviation="1.3" result="h"/>
+    <feComponentTransfer in="h" result="halo"><feFuncA type="linear" slope=".35"/></feComponentTransfer>
+    <feMerge><feMergeNode in="halo"/><feMergeNode in="ink"/></feMerge>
   </filter>
 </svg>
 <script>
@@ -241,13 +258,16 @@ redrawAll();
 }
 </script>
 <script>
-/* muestrario de fuentes: ?f=beer|tequila|marker */
+/* muestrario de máquina de escribir: ?tw=elite|courier|cutive&tinta=0 */
 (() => {
-  const root = document.documentElement, btns = document.querySelectorAll(".fsw button");
-  const set = f => { root.dataset.font = f; btns.forEach(b => b.setAttribute("aria-pressed", b.dataset.f === f));
-    document.fonts.ready.then(() => window.dispatchEvent(new Event("resize"))); };
-  btns.forEach(b => b.addEventListener("click", () => { set(b.dataset.f); history.replaceState(null, "", "?f=" + b.dataset.f); }));
-  set(new URLSearchParams(location.search).get("f") || "beer");
+  const root = document.documentElement, q = new URLSearchParams(location.search);
+  const btns = document.querySelectorAll(".fsw [data-tw]"), bt = document.querySelector("[data-bleed-t]");
+  const url = () => history.replaceState(null, "", "?tw=" + root.dataset.tw + (root.dataset.bleed === "0" ? "&tinta=0" : ""));
+  const set = f => { root.dataset.tw = f; btns.forEach(b => b.setAttribute("aria-pressed", b.dataset.tw === f)); };
+  const bleed = on => { root.dataset.bleed = on ? "1" : "0"; bt.setAttribute("aria-pressed", on); };
+  btns.forEach(b => b.addEventListener("click", () => { set(b.dataset.tw); url(); }));
+  bt.addEventListener("click", () => { bleed(root.dataset.bleed === "0"); url(); });
+  set(q.get("tw") || "elite"); bleed(q.get("tinta") !== "0");
 })();
 </script>
 </body>
