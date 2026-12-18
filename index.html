@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Papel de cuaderno</title>
-<meta name="claude:search" content="Estudio de textura de papel de cuaderno liso hecho solo con CSS y filtros SVG: color crema, grano fino, motas, fibras y degradados de luz, sin líneas ni cuadrícula. Base para una web de estética scribble art y fanzine. Se puede cambiar entre tres tipos de papel.">
+<meta name="claude:search" content="Estudio de textura de papel de cuaderno liso hecho solo con CSS y filtros SVG: color crema, grano fino, motas, fibras y degradados de luz, sin líneas ni cuadrícula. Base para una web de estética scribble art y fanzine. Papel reciclado, algo más oscuro y con más grano.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <style>
@@ -20,14 +20,12 @@
    7. bordes amarillentos (viñeta)
    ============================================================ */
 :root{color-scheme:light;
-  --base:#f1e9d8;              /* color del papel */
-  --mottle:.10;                /* intensidad de las manchas */
-  --fiber:.05;                 /* intensidad de las fibras */
-  --grain:.24;                 /* intensidad del grano */
-  --edge:rgba(150,110,55,.22); /* tono de los bordes */
+  --base:#e6dcc6;              /* color del papel (reciclado) */
+  --mottle:.16;                /* intensidad de las manchas */
+  --fiber:.09;                 /* intensidad de las fibras */
+  --grain:.3;                  /* intensidad del grano */
+  --edge:rgba(120,85,40,.28);  /* tono de los bordes */
   --ink:#1b1714}
-:root[data-paper=blanco]{--base:#f6f3ec;--mottle:.06;--fiber:.035;--grain:.18;--edge:rgba(120,105,80,.16)}
-:root[data-paper=reciclado]{--base:#e6dcc6;--mottle:.16;--fiber:.09;--grain:.3;--edge:rgba(120,85,40,.28)}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:var(--base);color:var(--ink);overflow-x:clip;font:16px/1.5 system-ui,sans-serif}
@@ -63,9 +61,6 @@ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
 .demo{position:relative;z-index:1;min-height:100vh;display:grid;align-content:center;gap:18px;padding:48px max(6vw,16px)}
 .demo h1{font:400 clamp(44px,9vw,120px)/.9 "Permanent Marker",cursive;margin:0;text-transform:uppercase}
 .demo p{font:600 clamp(20px,2.6vw,28px)/1.2 Caveat,cursive;color:#2747c4;margin:0;max-width:30ch}
-.pick{position:fixed;right:16px;bottom:16px;z-index:2;display:flex;gap:6px;background:rgba(255,255,255,.55);padding:6px;border-radius:999px;backdrop-filter:blur(4px)}
-.pick button{font:600 18px Caveat,cursive;border:1.5px solid var(--ink);background:none;border-radius:999px;padding:6px 14px;min-height:40px;cursor:pointer;color:var(--ink)}
-.pick button[aria-pressed=true]{background:var(--ink);color:var(--base)}
 </style>
 </head>
 <body>
@@ -76,19 +71,5 @@ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
     <p>prueba de papel: solo CSS y filtros SVG, sin imágenes</p>
   </main>
 </div>
-<div class="pick" role="group" aria-label="Tipo de papel">
-  <button type="button" data-p="crema" aria-pressed="true">crema</button>
-  <button type="button" data-p="blanco" aria-pressed="false">blanco roto</button>
-  <button type="button" data-p="reciclado" aria-pressed="false">reciclado</button>
-</div>
-<script>
-{
-  const bs = document.querySelectorAll(".pick button");
-  bs.forEach(b => b.addEventListener("click", () => {
-    document.documentElement.dataset.paper = b.dataset.p;
-    bs.forEach(x => x.setAttribute("aria-pressed", x === b));
-  }));
-}
-</script>
 </body>
 </html>
