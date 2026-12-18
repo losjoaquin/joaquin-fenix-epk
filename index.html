@@ -3,10 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Papel de cuaderno</title>
-<meta name="claude:search" content="Estudio de textura de papel de cuaderno liso hecho solo con CSS y filtros SVG: color crema, grano fino, motas, fibras y degradados de luz, sin líneas ni cuadrícula. Base para una web de estética scribble art y fanzine. Papel reciclado, algo más oscuro y con más grano.">
+<title>Joaquín Fénix EPK</title>
+<meta name="claude:search" content="Kit de prensa electrónico (EPK) de una banda de indie punk melódico de Madrid: bio, música, cifras, directo, prensa, fotos y contacto de booking en una sola página. Estética de fanzine y scribble art: papel reciclado, letra a mano y de máquina de escribir con tinta corrida, recuadros, subrayados y rayados a boli azul, rojo y negro, fotos en blanco y negro pegadas con cinta. También llamado press kit, dossier web o one-sheet para promotores y salas.">
+<meta name="description" content="Joaquín Fénix: indie punk melódico desde Madrid. Nuevo LP «los amigos son para siempre» el 16 de abril de 2027. EPK para salas, festivales y promotores.">
+<meta property="og:title" content="Joaquín Fénix · EPK">
+<meta property="og:description" content="Indie punk melódico desde Madrid. Nuevo LP «los amigos son para siempre», 16/04/2027.">
+<meta property="og:image" content="https://losjoaquin.github.io/joaquin-fenix-epk/fotos/web/4.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="preload" href="fuentes/beer-money.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /* ============================================================
    PAPEL DE CUADERNO · solo CSS + filtros SVG en data URI
@@ -72,71 +77,262 @@ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
 [data-scribble=underline] .sc,[data-scribble=circle] .sc{z-index:1}
 .sc path{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 
-/* ---- solo para la muestra ---- */
-.demo{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:56px max(6vw,16px) 80px;display:grid;gap:44px}
+/* ============================================================
+   EPK · maqueta de fanzine
+   Fuentes: Beer Money (títulos y botones), Tequila (detalles grandes
+   y contados), Special Elite con tinta corrida (todo lo demás).
+   ============================================================ */
 @font-face{font-family:"Beer Money";src:url(fuentes/beer-money.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Tequila";src:url(fuentes/tequila.woff2) format("woff2");font-display:swap}
-/* tres papeles: Beer Money (títulos, botones), Tequila (detalles grandes y contados), máquina de escribir (todo lo demás) */
-:root{--f:"Beer Money",cursive;--fa:"Tequila","Beer Money",cursive;--up:none;
-  --tw:"Special Elite","Courier New",monospace}
-/* tinta corrida: el borde de cada letra se expande y se emborrona un poco, como en papel poroso */
-.tw{font-family:var(--tw);filter:url(#bleed)}
-.demo h1{font:400 clamp(48px,9vw,120px)/.9 var(--f);margin:0;text-transform:var(--up);justify-self:start}
-.demo h2{font:400 clamp(30px,4.5vw,48px)/1 var(--f);margin:0 0 22px;text-transform:var(--up);display:inline-block}
-.hand{font:400 clamp(30px,4vw,46px)/1.15 var(--fa);color:var(--blue);margin:0;max-width:24ch}
-.texto{font-size:18px;line-height:1.65;max-width:62ch;margin:0}
+:root{--f:"Beer Money",cursive;--fa:"Tequila","Beer Money",cursive;--tw:"Special Elite","Courier New",monospace;--soft:#6b5d4c;--tape:rgba(236,226,190,.78)}
+body{font:17px/1.6 var(--tw)}
+.tw{filter:url(#bleed)}
+a{color:inherit}
+.page{position:relative;z-index:1;max-width:1160px;margin:0 auto;padding:0 max(5vw,18px)}
+section{padding:70px 0 10px;scroll-margin-top:10px}
+h1,h2,h3,.btn,.f{font-family:var(--f);font-weight:400}
+h2{font-size:clamp(40px,6vw,68px);line-height:1;margin:0 0 30px;display:inline-block}
+h3{font-size:26px;line-height:1.1;margin:0 0 12px}
+p{margin:0 0 14px}
+.soft{color:var(--soft)}
+.small{font-size:14px}
+.acento{font-family:var(--fa);font-weight:400}
+.two{display:grid;grid-template-columns:1.25fr 1fr;gap:56px;align-items:start}
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:34px;margin-top:40px}
+ul.plain{list-style:none;padding:0;margin:0}
+ul.plain li{padding:3px 0}
+ul.plain li::before{content:"– ";color:var(--soft)}
+.inline{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:4px 0}
+.inline li:not(:last-child)::after{content:" /";color:var(--red);margin-right:.5em}
+
+/* nav */
+.top{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 0;flex-wrap:wrap}
+.top .logo{font:400 26px var(--f);text-decoration:none}
+.top .links{display:flex;gap:6px 20px;flex-wrap:wrap}
+.top .links a{font:400 21px var(--f);text-decoration:none;padding:2px 2px}
+.top .links a .sc{opacity:0;transition:opacity .1s steps(1)}
+.top .links a:hover .sc,.top .links a:focus-visible .sc{opacity:1}
+
+/* botones */
+.btn{font-size:21px;line-height:1;color:var(--ink);text-decoration:none;background:none;border:0;padding:14px 26px;min-height:50px;display:inline-flex;align-items:center;cursor:pointer}
+.btn:focus-visible,.top a:focus-visible,.card:focus-visible{outline:2px dashed var(--blue);outline-offset:8px}
 .row{display:flex;flex-wrap:wrap;gap:22px;align-items:center}
-.btn{font:400 20px var(--f);text-transform:var(--up);background:none;border:0;color:var(--ink);padding:12px 26px;min-height:52px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
-.btn:focus-visible{outline:2px dashed var(--blue);outline-offset:8px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:30px}
-.card{padding:22px 24px;font-size:17px;line-height:1.5}
-.card b{display:block;font:400 24px var(--f);text-transform:var(--up);margin-bottom:6px}
-.big{font:400 clamp(26px,3.4vw,38px)/1.2 var(--f);text-transform:var(--up);margin:0}
-.ink-red{color:var(--red)}.ink-blue{color:var(--blue)}
-.tach{font:400 clamp(24px,3vw,34px)/1.3 var(--f);margin:8px 0 0}
-.lab{font-size:14px;color:#6b5d4c;margin:10px 0 0}
+
+/* portada */
+.hero{display:grid;grid-template-columns:1.15fr 1fr;gap:50px;align-items:center;padding:34px 0 20px}
+.hero h1{font-size:min(15cqi,140px);line-height:.88;margin:0 0 8px;display:inline-block}
+.hero .txt{container-type:inline-size}
+.lema{font-size:clamp(30px,3.6vw,46px);line-height:1.1;color:var(--blue);margin:26px 0 26px;max-width:16ch}
+.lp{margin:0 0 30px}
+.lp .when{font:400 26px var(--f)}
+.lp .t{font:400 clamp(30px,3.4vw,42px)/1.05 var(--f);display:block;margin:10px 0 4px}
+
+/* fotos con cinta */
+.snap{position:relative;display:block;background:#f3eee2;padding:10px 10px 12px;box-shadow:0 1px 2px rgba(0,0,0,.25),0 8px 22px rgba(60,40,10,.18);transform:rotate(var(--rot,1.5deg))}
+.snap img{display:block;width:100%;height:auto;filter:contrast(1.08)}
+.snap::before,.snap::after{content:"";position:absolute;width:92px;height:28px;background:var(--tape);box-shadow:0 1px 2px rgba(0,0,0,.08);
+  clip-path:polygon(0 8%,6% 0,12% 10%,20% 2%,30% 8%,40% 0,52% 6%,64% 0,76% 8%,88% 0,100% 6%,97% 50%,100% 94%,90% 100%,78% 92%,66% 100%,54% 94%,42% 100%,30% 92%,18% 100%,8% 94%,0 100%,3% 50%)}
+.snap::before{top:-12px;left:18px;transform:rotate(-7deg)}
+.snap::after{top:-10px;right:16px;transform:rotate(6deg)}
+.snap .pie{position:absolute;right:14px;bottom:-34px;font-size:30px;color:var(--blue);transform:rotate(-4deg)}
+
+/* cifras */
+.facts{padding:40px 0 0;text-align:center}
+.facts p{margin:0}
+
+/* bio */
+.lead{font:400 clamp(24px,2.5vw,30px)/1.25 var(--f);margin:0 0 20px}
+.members{list-style:none;padding:0;margin:0 0 34px;display:grid;grid-template-columns:1fr 1fr;gap:14px 20px}
+.members b{display:block;font:400 28px/1 var(--f)}
+.members span{color:var(--soft);font-size:15px}
+
+/* música */
+.steps{list-style:none;padding:0;margin:0 0 18px}
+.steps li{display:grid;grid-template-columns:30px 96px 1fr;gap:12px;align-items:start;padding:9px 0}
+.chk{display:inline-grid;place-items:center;width:22px;height:22px;margin-top:2px;font:400 28px/1 var(--f);color:var(--red)}
+.steps time{font-size:15px;padding-top:2px}
+.steps .t{font:400 22px/1.15 var(--f);word-break:break-word}
+.steps small{display:block;font-size:13px;color:var(--soft)}
+.steps .next time{color:var(--red)}
+.steps .lpdate .t{font-size:28px;color:var(--blue)}
+.tracks{margin:0 0 30px;padding-left:2.2em}
+.tracks li{padding:2px 0;word-break:break-word}
+.embed{min-height:150px;padding:22px 24px}
+.embed iframe{display:block;width:100%;height:352px;border:0;border-radius:10px}
+
+/* directo */
+.clip{margin:0 0 30px;padding:22px 24px;background:#efe8d6;box-shadow:0 1px 2px rgba(0,0,0,.2),0 6px 16px rgba(60,40,10,.12);transform:rotate(var(--rot,-1deg));position:relative}
+.clip::before{content:"";position:absolute;top:-12px;left:50%;width:84px;height:24px;margin-left:-42px;background:var(--tape);transform:rotate(-3deg)}
+.clip p{margin:0 0 10px}
+.clip cite{font-style:normal;font-size:14px;color:var(--soft)}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:30px;margin-top:46px}
+.card{display:block;padding:22px 24px;text-decoration:none}
+.card b{display:block;font:400 25px/1.1 var(--f);margin-bottom:6px}
+
+/* prensa */
+.media{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:30px;margin-bottom:46px}
+
+/* fotos */
+.gallery{display:grid;grid-template-columns:repeat(12,1fr);gap:34px 30px;margin:20px 0 50px;align-items:start}
+.gallery .snap:nth-child(1){grid-column:1/8;--rot:-1.5deg}
+.gallery .snap:nth-child(2){grid-column:8/13;--rot:2deg;margin-top:40px}
+.gallery .snap:nth-child(3){grid-column:1/6;--rot:1.2deg}
+.gallery .snap:nth-child(4){grid-column:7/12;--rot:-2deg;margin-top:-30px}
+
+/* contacto */
+.contact{padding-bottom:40px}
+.contact h2{font-size:clamp(46px,8vw,104px)}
+.who{padding:28px 30px}
+.who .k{display:block;font-size:14px;color:var(--soft)}
+.who .name{display:block;font:400 34px/1.1 var(--f);margin:6px 0 4px}
+.mail{display:inline-block;font-size:clamp(16px,1.9vw,21px);word-break:break-all;margin:0 0 22px}
+footer{padding:50px 0 40px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;color:var(--soft)}
+
+@media (max-width:820px){
+  .hero,.two{grid-template-columns:1fr;gap:40px}
+  .hero .snap{max-width:520px}
+  .cols3{grid-template-columns:1fr}
+  .gallery{grid-template-columns:1fr;gap:44px}
+  .gallery .snap:nth-child(n){grid-column:auto;margin-top:0}
+  .top .links{display:none}
+  section{padding-top:56px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="paper">
   <i class="mottle"></i><i class="fiber"></i><i class="grain"></i><i class="specks"></i><i class="light"></i><i class="edge"></i>
-  <main class="demo">
-    <section>
-      <h1 data-scribble="underline" data-ink="blue">Joaquín Fénix</h1>
-      <p class="hand" style="margin-top:28px">canciones tristes para gente normal</p>
-      <p class="tach">nuevo disco en invierno< primavera · Vigo, Murcia, Reus></p>
-      <p class="lab tw">↑ Beer Money: «&lt;» tacha la palabra anterior y «&gt;» la garabatea. Tequila, solo en detalles grandes como el lema.</p>
-      <p class="texto tw" style="margin-top:26px">Joaquín Fénix nace en Madrid en 2024. Indie punk melódico con guitarras al frente, letras que se cantan a gritos y estribillos para corear en salas pequeñas. El 16 de abril de 2027 sale «los amigos son para siempre», su primer LP, precedido de cinco singles. ¿Nos traes a tu sala? ÁÉÍÓÚ ñ ü ¡!</p>
-    </section>
+<div class="page">
 
-    <section>
-      <h2 data-scribble="underline" data-ink="red">Subrayados</h2>
-      <div class="row">
-        <p class="big"><span data-scribble="underline" data-ink="blue">nuevo LP</span> el <span data-scribble="circle" data-ink="red">16 de abril</span></p>
-      </div>
-      <p class="lab tw">el subrayado se adapta al ancho del texto; el círculo, a lo que rodea</p>
-    </section>
+<nav class="top" aria-label="Secciones">
+  <a class="logo" href="#">Joaquín Fénix</a>
+  <div class="links">
+    <a href="#bio" data-scribble="underline" data-ink="red">Bio</a><a href="#musica" data-scribble="underline" data-ink="blue">Música</a><a href="#directo" data-scribble="underline" data-ink="red">Directo</a><a href="#prensa" data-scribble="underline" data-ink="blue">Prensa</a><a href="#fotos" data-scribble="underline" data-ink="red">Fotos</a><a href="#contacto" data-scribble="underline" data-ink="blue">Contacto</a>
+  </div>
+  <a class="btn" href="#contacto" data-scribble="box">Contratar</a>
+</nav>
 
-    <section>
-      <h2 data-scribble="underline" data-ink="blue">Botones</h2>
-      <div class="row">
-        <a class="btn" href="#" data-scribble="box">Booking</a>
-        <a class="btn" href="#" data-scribble="hatch" data-ink="red">Escuchar</a>
-        <a class="btn" href="#" data-scribble="hatch" data-ink="blue" data-dense="1">Dossier</a>
-      </div>
-      <p class="lab tw">pasa el ratón por encima: el trazo se redibuja a 8 fotogramas por segundo</p>
-    </section>
+<header class="hero">
+  <div class="txt">
+    <p class="small soft tw">Madrid · desde 2024 · indie punk melódico</p>
+    <h1 data-scribble="underline" data-ink="blue">Joaquín Fénix</h1>
+    <p class="lema acento">canciones tristes para gente normal</p>
+    <div class="lp">
+      <span class="when">Nuevo LP el <span data-scribble="circle" data-ink="red">16 de abril de 2027</span></span>
+      <span class="t">los amigos son para siempre</span>
+      <span class="small soft tw">10 canciones · producido por Martin Spangle</span>
+    </div>
+    <div class="row">
+      <a class="btn" href="#contacto" data-scribble="hatch" data-ink="red">Booking</a>
+      <a class="btn" href="#musica" data-scribble="box">Escuchar</a>
+    </div>
+  </div>
+  <a class="snap" href="fotos/4.JPG" target="_blank" rel="noopener" style="--rot:2.2deg" title="Abrir en color y alta resolución">
+    <img src="fotos/web/bn/4.jpg" alt="Joaquín Fénix sentados en unas escaleras de un patio de Madrid" width="1600" height="1201">
+    <span class="pie acento" aria-hidden="true">Madrid, 2026</span>
+  </a>
+</header>
 
-    <section>
-      <h2 data-scribble="underline" data-ink="red">Tarjetas</h2>
-      <div class="cards">
-        <div class="card tw" data-scribble="box"><b>Mondo Sonoro</b>Entrevista, estreno y página central en la edición física.</div>
-        <div class="card tw" data-scribble="box" data-ink="blue"><b>Directo</b>45 minutos, cuatro músicos, guitarras al frente.</div>
-        <div class="card tw" data-scribble="hatch" data-ink="red" data-light="1"><b>Rider</b>Stage plot y necesidades técnicas en PDF.</div>
-      </div>
-    </section>
-  </main>
+<div class="facts tw">
+  <p id="facts"></p>
+  <p class="small soft" id="factsNote"></p>
 </div>
+
+<section id="bio">
+  <h2 data-scribble="underline" data-ink="red">Bio</h2>
+  <div class="two">
+    <div>
+      <p class="lead">Un grupo de indie punk melódico formado en Madrid en 2024 por amigos de hace años, con una idea sencilla: hacer las canciones que les gustaría escuchar.</p>
+      <div class="tw">
+        <p>Sus temas hablan de relaciones que no funcionan, cansancio emocional y la sensación de no terminar de encajar en ningún sitio. Les interesan más las situaciones que las grandes historias, más los días normales que los momentos importantes. Lejos del dramatismo o el postureo, retratan situaciones reales con un lenguaje directo, ironía y espacio para el humor.</p>
+        <p>Musicalmente se mueven entre la energía del punk melódico y la sensibilidad del indie rock y el rock alternativo de los 90. En directo trasladan esa honestidad a un formato enérgico y sin artificios, donde las canciones son el centro de todo.</p>
+        <p>En 2027 publican su primer LP, <i>los amigos son para siempre</i>, con una campaña de cinco singles que culmina el 16 de abril.</p>
+      </div>
+    </div>
+    <div>
+      <h3>Formación</h3>
+      <ul class="members" id="members"></ul>
+      <h3>Si te gusta…</h3>
+      <ul class="inline tw" id="influences"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="musica">
+  <h2 data-scribble="underline" data-ink="blue">Música</h2>
+  <div class="two">
+    <div>
+      <h3>Plan de lanzamiento</h3>
+      <ol class="steps" id="release"></ol>
+      <p class="small soft tw">Antes del LP: 6 singles y 1 EP publicados entre finales de 2024 y finales de 2025.</p>
+    </div>
+    <div>
+      <h3>Tracklist del LP</h3>
+      <ol class="tracks tw" id="tracks"></ol>
+      <div class="embed" data-scribble="box" data-ink="blue" id="embed">
+        <button class="btn" type="button" data-scribble="hatch" data-ink="blue" data-dense="1" id="playSp">Escuchar en Spotify</button>
+        <p class="small soft tw" style="margin:14px 0 0">El reproductor se carga al pulsar · <a id="spLink" href="#" target="_blank" rel="noopener">abrir en Spotify</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="directo">
+  <h2 data-scribble="underline" data-ink="red">Directo</h2>
+  <div class="two">
+    <div id="quotes" class="tw"></div>
+    <div>
+      <p class="lead">Un set compacto, guitarras al frente y melancolía con energía.</p>
+      <p class="tw">Han pasado por algunas de las salas más destacadas del circuito madrileño, han compartido cartel con Menta, Cariño, Garbí o La Niña Paracaídas, y en 2026 empiezan a girar fuera de Madrid.</p>
+    </div>
+  </div>
+  <div class="cols3">
+    <div><h3>Salas</h3><ul class="plain tw" id="venues"></ul></div>
+    <div><h3>Ciclos y festivales</h3><ul class="plain tw" id="festivals"></ul></div>
+    <div><h3>Fuera de Madrid, 2026</h3><ul class="plain tw" id="tour"></ul></div>
+  </div>
+  <div class="spec" id="spec"></div>
+</section>
+
+<section id="prensa">
+  <h2 data-scribble="underline" data-ink="blue">Prensa y playlists</h2>
+  <div class="media" id="media"></div>
+  <div class="two">
+    <div><h3>Playlists editoriales de Spotify</h3><ul class="inline tw" id="playlists"></ul><p class="small soft tw" style="margin-top:10px">Portada de Novedades Rock en febrero de 2025.</p></div>
+    <div><h3>Radio</h3><ul class="plain tw" id="radio"></ul></div>
+  </div>
+</section>
+
+<section id="fotos">
+  <h2 data-scribble="underline" data-ink="red">Fotos de prensa</h2>
+  <p class="small soft tw">Pulsa una foto para abrirla en color y en alta resolución.</p>
+  <div class="gallery" id="gallery"></div>
+  <div class="row" id="downloads"></div>
+</section>
+
+<section class="contact" id="contacto">
+  <h2 data-scribble="underline" data-ink="blue">¿Nos traes a tu sala?</h2>
+  <div class="two">
+    <div>
+      <p class="lead">Booking, prensa y management en un solo contacto. Respondemos rápido.</p>
+      <div class="row" id="social"></div>
+    </div>
+    <div class="who" data-scribble="box" data-ink="red">
+      <span class="k tw">Management y booking</span>
+      <span class="name" id="mgr"></span>
+      <a class="mail tw" id="mail" href="#"></a>
+      <p class="tw" id="phone" hidden></p>
+      <div><button class="btn" type="button" data-scribble="hatch" data-ink="red" id="copyMail">Copiar email</button></div>
+    </div>
+  </div>
+</section>
+
+<footer class="tw"><span>Joaquín Fénix · Madrid</span><span>EPK actualizado en diciembre de 2026</span></footer>
+
+</div>
+</div>
+
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <!-- textura de boli: el trazo tiembla un poco y el borde no es perfecto -->
   <filter id="pen" x="-5%" y="-20%" width="110%" height="140%">
@@ -156,23 +352,143 @@ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
 </svg>
 <script>
 {
+/* ===== Datos del EPK: edita aquí. Un valor vacío ("") oculta su bloque. ===== */
+const EPK = {
+  spotifyArtist: "https://open.spotify.com/artist/4nElXUxyGrDvNpZrbyU6Tg",
+  spotifyEmbed: "https://open.spotify.com/embed/artist/4nElXUxyGrDvNpZrbyU6Tg",
+  instagram: "https://www.instagram.com/losjoaquinfenix/",
+  manager: "Aharón Segador",
+  email: "aharonsegador@bigotedeexito.com",
+  phone: "",
+  facts: [
+    ["135k", "reproducciones en Spotify"],
+    ["1,7k", "oyentes mensuales"],
+    ["+78%", "de reproducciones en 2026"]
+  ],
+  factsNote: "Spotify for Artists, diciembre de 2026.",
+  members: [["Javi","Guitarra y voz"],["Adri","Guitarra"],["Rover","Bajo"],["Eder","Batería"]],
+  influences: ["Green Day","Weezer","The Gaslight Anthem","Teenage Wrist","Carolina Durante","Cala Vento","Viva Belgrado","Los Punsetes","Los Planetas"],
+  release: [
+    ["2026-11-20","Alivio/Rencor","Single 1"],
+    ["2026-12-18","Rayitos","Single 2"],
+    ["2027-01-15","eternoresplandordeunamentesinrecuerdos","Single 3"],
+    ["2027-02-12","Vicky Cristina","Single 4"],
+    ["2027-03-05","Linchen a David","Single 5"],
+    ["2027-04-16","los amigos son para siempre","Álbum"]
+  ],
+  tracks: ["Linchen a David","El Moco","eternoresplandordeunamentesinrecuerdos","Alivio/Rencor","Rascando la pared","Omega","Vicky Cristina","Rayitos","Carta a Burgos","LASPS"],
+  quotes: [
+    ["Con un sonido claramente marcado por el rock y protagonizado por las guitarras, las letras melancólicas y una energía desmedida, consiguieron hacer bailar a todos los presentes desde el primer minuto.","Jaleo Revista, 17/01/2026"],
+    ["Sonaron firmes, con una mezcla de intensidad y melancolía que encajó de lleno con el ambiente.","Víctor Robi, Conciertos por Madrid, 19/06/2026"]
+  ],
+  venues: ["Wurlitzer Ballroom","Café La Palma","Moby Dick","Fun House","El Perro","Cadavra","Hangar 48","Cadillac Solitario","La Sala del Movistar Arena"],
+  festivals: ["Sound Isidro 2026","Radar Joven 2026","Vibra Mahou","NAUW","Aniversario de la Wurlitzer","Ensaya Carabanchel 2025"],
+  tour: ["Ocean Rock Bar, Vigo","Las Sessions Levante, Murcia","Love is Indie Fest, Reus"],
+  spec: [
+    ["Formato","4 músicos, eléctrico"],
+    ["Duración del set","45 minutos, flexible según el cartel"],
+    ["Rider técnico y stage plot","Ver rider 2026 (PDF)","https://drive.google.com/file/d/186wNUr2LaNMldG5nrgOqPBDry9Dl4IZ_/view"]
+  ],
+  media: [
+    ["Mondo Sonoro","Entrevista, estreno y página central en la edición física","https://www.mondosonoro.com/entrevistas/joaquin-fenix-entrevista/"],
+    ["Muzikalia","Presentación y estreno de vídeo","https://muzikalia.com/te-presentamos-a-joaquin-fenix-y-estrenamos-su-nuevo-video/"],
+    ["Rockdelux","Reseñas de lanzamientos","https://www.rockdelux.com/artista?q=Joaqu%C3%ADn+F%C3%A9nix"]
+  ],
+  playlists: ["Novedades Rock","Rock 2025","Rock 2026","Rock Total","Fresh Finds","Fresh Indie"],
+  radio: ["Indie al descubierto (SI FM Radio)","Músicas sin prejuicios (Onda Polígono Toledo)"],
+  photos: [
+    ["2","Los cuatro en un portal con ropa tendida"],
+    ["3","Sentados en un muro junto a un aparcamiento"],
+    ["1","En una azotea"],
+    ["5","En una azotea, vertical"]
+  ],
+  downloads: [
+    ["Todas las fotos en alta","https://github.com/losjoaquin/joaquin-fenix-epk/tree/main/fotos"],
+    ["Dossier en PDF","https://drive.google.com/file/d/1mWyh40FRwye6mzVLT2OBKos5AujqFg0X/view"],
+    ["Rider técnico","https://drive.google.com/file/d/186wNUr2LaNMldG5nrgOqPBDry9Dl4IZ_/view"]
+  ]
+};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const li = a => a.map(x => `<li>${esc(x)}</li>`).join("");
+const ext = 'target="_blank" rel="noopener"';
+
+$("facts").textContent = EPK.facts.filter(f => f[0]).map(([n,t]) => `${n} ${t}`).join(" · ");
+$("factsNote").textContent = EPK.factsNote;
+$("members").innerHTML = EPK.members.map(([n,r]) => `<li><b>${esc(n)}</b><span class="tw">${esc(r)}</span></li>`).join("");
+$("influences").innerHTML = li(EPK.influences);
+$("tracks").innerHTML = li(EPK.tracks);
+
+/* plan de lanzamiento: lo publicado se tacha en la casilla, lo siguiente se marca en rojo */
+const d = new Date(), today = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+let nextDone = false;
+$("release").innerHTML = EPK.release.map(([date,title,kind]) => {
+  const [y,m,dd] = date.split("-"), out = date <= today;
+  let cls = out ? "out" : "", tag = out ? "ya disponible" : "próximamente";
+  if (!out && !nextDone) { cls = "next"; tag = "el siguiente"; nextDone = true; }
+  if (kind === "Álbum") cls += " lpdate";
+  return `<li class="${cls}"><span class="chk" data-scribble="box" data-ink="black" aria-hidden="true">${out ? "X" : ""}</span><time class="tw" datetime="${date}">${dd}/${m}/${y}</time><span><span class="t">${esc(title)}</span><small class="tw">${esc(kind)} · ${tag}</small></span></li>`;
+}).join("");
+
+const rots = ["-1.4deg","1.1deg","-.6deg"];
+$("quotes").innerHTML = EPK.quotes.map(([q,c],i) => `<blockquote class="clip" style="--rot:${rots[i%3]}"><p>«${esc(q)}»</p><cite>${esc(c)}</cite></blockquote>`).join("");
+$("venues").innerHTML = li(EPK.venues);
+$("festivals").innerHTML = li(EPK.festivals);
+$("tour").innerHTML = li(EPK.tour);
+const inks = ["black","blue","red"];
+$("spec").innerHTML = EPK.spec.filter(s => s[1]).map(([k,v,u],i) => u
+  ? `<a class="card" href="${esc(u)}" ${ext} data-scribble="hatch" data-light="1" data-ink="${inks[i%3]}"><b>${esc(k)}</b><span class="tw">${esc(v)} ↗</span></a>`
+  : `<div class="card" data-scribble="box" data-ink="${inks[i%3]}"><b>${esc(k)}</b><span class="tw">${esc(v)}</span></div>`).join("");
+$("media").innerHTML = EPK.media.map(([n,t,u],i) => `<a class="card" href="${esc(u)}" ${ext} data-scribble="box" data-ink="${inks[i%3]}"><b>${esc(n)}</b><span class="tw">${esc(t)} ↗</span></a>`).join("");
+$("playlists").innerHTML = li(EPK.playlists);
+$("radio").innerHTML = li(EPK.radio);
+$("gallery").innerHTML = EPK.photos.map(([n,alt]) => `<a class="snap" href="fotos/${esc(n)}.JPG" ${ext} title="Abrir en color y alta resolución"><img src="fotos/web/bn/${esc(n)}.jpg" alt="Joaquín Fénix: ${esc(alt)}" loading="lazy" width="${n === "5" ? 1201 : 1600}" height="${n === "5" ? 1600 : 1201}"></a>`).join("");
+$("downloads").innerHTML = EPK.downloads.filter(x => x[1]).map(([t,u],i) => `<a class="btn" href="${esc(u)}" ${ext} data-scribble="${i ? "box" : "hatch"}" data-ink="${i ? "black" : "red"}">${esc(t)}</a>`).join("");
+
+$("spLink").href = EPK.spotifyArtist;
+$("mgr").textContent = EPK.manager;
+$("mail").textContent = EPK.email;
+$("mail").href = "mailto:" + EPK.email + "?subject=" + encodeURIComponent("Booking Joaquín Fénix");
+if (EPK.phone) { $("phone").hidden = false; $("phone").textContent = EPK.phone; }
+$("social").innerHTML = [["Spotify",EPK.spotifyArtist],["Instagram",EPK.instagram]]
+  .filter(x => x[1]).map(([t,u],i) => `<a class="btn" href="${esc(u)}" ${ext} data-scribble="box" data-ink="${i ? "red" : "blue"}">${t}</a>`).join("");
+
+$("copyMail").addEventListener("click", async e => {
+  const b = e.currentTarget, sc = b.querySelector(".sc");
+  try { await navigator.clipboard.writeText(EPK.email); b.firstChild.textContent = "Email copiado"; }
+  catch { b.firstChild.textContent = EPK.email; }
+});
+
+/* Spotify: el reproductor solo se carga al pulsar (no mete cookies antes) */
+$("playSp").addEventListener("click", () => {
+  const f = document.createElement("iframe");
+  f.src = EPK.spotifyEmbed;
+  f.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
+  f.title = "Joaquín Fénix en Spotify";
+  const box = $("embed"); box.removeAttribute("data-scribble"); box.style.padding = "0"; box.replaceChildren(f);
+});
+}
+</script>
+<script>
+{
 /* generador pseudoaleatorio con semilla: el mismo dibujo en cada carga */
 const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const f = n => n.toFixed(1);
 
 /* una línea a mano: extremos que se pasan un poco y una curva suave */
-function line(x1, y1, x2, y2, r, j = 4.4) {
+function line(x1, y1, x2, y2, r, j = 4.4, k = 1) {
   /* los extremos se pasan un poco de la esquina y la línea se comba */
   const len = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / len, uy = (y2 - y1) / len;
-  const o1 = 2 + r() * 7, o2 = 2 + r() * 7, J = () => (r() - .5) * j * 2;
+  const o1 = (2 + r() * 7) * k, o2 = (2 + r() * 7) * k, J = () => (r() - .5) * j * 2 * k;
   const ax = x1 - ux * o1 + J(), ay = y1 - uy * o1 + J(), bx = x2 + ux * o2 + J(), by = y2 + uy * o2 + J();
   const bow = (r() - .5) * Math.min(14, len * .05);
   const c1x = ax + (bx - ax) * (.25 + r() * .15) - uy * bow, c1y = ay + (by - ay) * (.25 + r() * .15) + ux * bow;
   const c2x = ax + (bx - ax) * (.6 + r() * .15) - uy * bow * (r() * 1.4), c2y = ay + (by - ay) * (.6 + r() * .15) + ux * bow * (r() * 1.4);
   return `M${f(ax)} ${f(ay)}C${f(c1x)} ${f(c1y)} ${f(c2x)} ${f(c2y)} ${f(bx)} ${f(by)}`;
 }
-function box(x, y, w, h, r) {
-  const p = k => { const d = k * 3; return [line(x, y + (r() - .5) * d, x + w, y + (r() - .5) * d, r), line(x + w + (r() - .5) * d, y, x + w + (r() - .5) * d, y + h, r), line(x + w, y + h + (r() - .5) * d, x, y + h + (r() - .5) * d, r), line(x + (r() - .5) * d, y + h, x + (r() - .5) * d, y, r)]; };
+function box(x, y, w, h, r, s = 1) {
+  const p = k => { const d = k * 3 * s; return [line(x, y + (r() - .5) * d, x + w, y + (r() - .5) * d, r, 4.4, s), line(x + w + (r() - .5) * d, y, x + w + (r() - .5) * d, y + h, r, 4.4, s), line(x + w, y + h + (r() - .5) * d, x, y + h + (r() - .5) * d, r, 4.4, s), line(x + (r() - .5) * d, y + h, x + (r() - .5) * d, y, r, 4.4, s)]; };
   return [...p(1), ...p(2)];  /* dos pasadas, cada lado por separado, como cuando repasas con el boli */
 }
 function underline(x, y, w, r) {
@@ -212,7 +528,7 @@ function draw(el, seed) {
   let paths = [], width = 2.2, extra = "";
   if (kind === "underline") { paths = underline(P, P + H - 2, W, r); width = Math.max(2.5, Math.min(6, H / 18)); }
   else if (kind === "circle") { paths = circle(P + W / 2, P + H / 2, W / 2 + 12, H / 2 + 8, r); width = 3; }
-  else if (kind === "box") paths = box(P, P, W, H, r);
+  else if (kind === "box") { const s = Math.min(1, Math.min(W, H) / 70); paths = box(P, P, W, H, r, s); if (s < 1) width = 1.8; }
   else if (kind === "hatch") {
     const g = el.dataset.dense ? 5.5 : 8;
     extra = `<path d="${hatch(P + 4, P + 4, W - 8, H - 8, r, g)[0]}" style="stroke-width:${f((el.dataset.light ? 1 : 1.4) * (.7 + r() * .8))};opacity:${el.dataset.light ? .45 : .6}"/>`;
@@ -237,7 +553,7 @@ els.forEach(el => {
   ro.observe(el);
   /* al pasar el ratón el trazo "hierve": se redibuja ~8 veces por segundo */
   let timer = 0;
-  const tick = () => { seeds.set(el, seeds.get(el) + 1); draw(el, seeds.get(el)); };
+  const tick = () => { if (!el.isConnected) return off(); seeds.set(el, seeds.get(el) + 1); draw(el, seeds.get(el)); };
   const on = () => { tick(); if (!still.matches && !timer) timer = setInterval(tick, 125); };
   const off = () => { clearInterval(timer); timer = 0; };
   el.addEventListener("mouseenter", on); el.addEventListener("mouseleave", off);
