@@ -3,450 +3,91 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Joaquín Fénix EPK</title>
-<meta name="claude:search" content="Kit de prensa electrónico (EPK) de una banda de indie punk melódico de Madrid presentado como un cuaderno garabateado sobre una mesa de madera: se abre la tapa y se pasan las páginas con bio, música, directo, prensa, fotos y contacto de booking. Papel con renglones y cuadrícula, rotulador, boli azul, fotos pegadas con cinta y bloques rojos. También llamado press kit, dossier web, fanzine o libreta interactiva.">
-<meta name="description" content="Joaquín Fénix: indie punk melódico desde Madrid. Nuevo LP «los amigos son para siempre» el 16 de abril de 2027. EPK para salas, festivales y promotores.">
-<meta property="og:title" content="Joaquín Fénix · EPK">
-<meta property="og:description" content="Indie punk melódico desde Madrid. Nuevo LP «los amigos son para siempre», 16/04/2027.">
-<meta property="og:image" content="https://losjoaquin.github.io/joaquin-fenix-epk/fotos/web/4.jpg">
+<title>Papel de cuaderno</title>
+<meta name="claude:search" content="Estudio de textura de papel de cuaderno liso hecho solo con CSS y filtros SVG: color crema, grano fino, motas, fibras y degradados de luz, sin líneas ni cuadrícula. Base para una web de estética scribble art y fanzine. Se puede cambiar entre tres tipos de papel.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Special+Elite&family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Caveat:wght@600&display=swap" rel="stylesheet">
 <style>
+/* ============================================================
+   PAPEL DE CUADERNO · solo CSS + filtros SVG en data URI
+   Capas, de abajo arriba:
+   1. color base
+   2. manchas grandes (el papel nunca es de un color plano)
+   3. fibras alargadas
+   4. grano fino
+   5. motitas oscuras sueltas
+   6. luz: brillo arriba a la izquierda, sombra abajo a la derecha
+   7. bordes amarillentos (viñeta)
+   ============================================================ */
 :root{color-scheme:light;
---paper:#f6efe0;--ink:#191512;--soft:#5d5247;--red:#e2312a;--blue:#2747c4;--orange:#f07a2a;--line:#cdbfa6;
---grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .27 0 0 0 0 .18 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
---pw:min(calc((100dvh - 150px) * .7),45vw,580px);--ph:calc(var(--pw) / .7)}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;color:var(--ink);font:16px/1.5 "Courier Prime","Courier New",monospace;overflow-x:clip;
-background:var(--grain),
- repeating-linear-gradient(91deg,rgba(80,45,15,.07) 0 2px,transparent 2px 7px,rgba(80,45,15,.05) 7px 8px,transparent 8px 19px),
- repeating-linear-gradient(90deg,transparent 0 160px,rgba(60,30,10,.18) 160px 162px,transparent 162px 320px),
- linear-gradient(170deg,#c49464,#a9784a 60%,#9a6a3f)}
-img{max-width:100%;display:block}
-a{color:inherit;text-decoration-color:var(--blue);text-decoration-thickness:2px;text-underline-offset:3px}
-button{font:inherit;color:inherit}
-:focus-visible{outline:3px dashed var(--blue);outline-offset:3px}
-h1,h2,h3{font-family:"Permanent Marker","Comic Sans MS",cursive;font-weight:400;line-height:1.05;margin:0;text-transform:uppercase}
-p{margin:0 0 .8em}
-.hand{font-family:Caveat,cursive;color:var(--blue);font-weight:700;line-height:1.1}
-.tw{font-family:"Special Elite",monospace}
+  --base:#f1e9d8;              /* color del papel */
+  --mottle:.10;                /* intensidad de las manchas */
+  --fiber:.05;                 /* intensidad de las fibras */
+  --grain:.24;                 /* intensidad del grano */
+  --edge:rgba(150,110,55,.22); /* tono de los bordes */
+  --ink:#1b1714}
+:root[data-paper=blanco]{--base:#f6f3ec;--mottle:.06;--fiber:.035;--grain:.18;--edge:rgba(120,105,80,.16)}
+:root[data-paper=reciclado]{--base:#e6dcc6;--mottle:.16;--fiber:.09;--grain:.3;--edge:rgba(120,85,40,.28)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--base);color:var(--ink);overflow-x:clip;font:16px/1.5 system-ui,sans-serif}
 
-/* barra superior */
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(3vw,16px);color:#fff7ea}
-.top b{font:400 20px "Permanent Marker",cursive;text-transform:uppercase;text-shadow:1px 1px 0 rgba(0,0,0,.25)}
-.top a{font:400 15px "Permanent Marker",cursive;text-transform:uppercase;text-decoration:none;background:var(--red);color:#fff7ea;padding:9px 16px;border-radius:255px 12px 225px 12px/12px 225px 12px 255px;box-shadow:2px 2px 0 rgba(0,0,0,.25)}
+.paper{position:relative;min-height:100%;isolation:isolate;overflow:hidden}
+.paper>i{position:absolute;inset:0;pointer-events:none;display:block}
 
-/* escritorio */
-.desk{position:relative;display:grid;place-items:center;padding:6px 16px 0}
-.book{position:relative;width:calc(var(--pw) * 2);height:var(--ph);perspective:2600px;transition:transform .8s ease}
-.book.closed{transform:translateX(-25%)}.book.end{transform:translateX(25%)}
-.leaf{position:absolute;top:0;left:50%;width:50%;height:100%;transform-origin:left center;transform-style:preserve-3d;transition:transform .85s cubic-bezier(.45,.05,.35,1)}
-.leaf.turned{transform:rotateY(-180deg)}
-.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
-.face.back{transform:rotateY(180deg)}
-@media (prefers-reduced-motion:reduce){.leaf,.book{transition:none}}
+/* 2. manchas: ruido de baja frecuencia, muy suave */
+.mottle{opacity:var(--mottle);mix-blend-mode:multiply;background-size:700px 700px;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='700' height='700'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .42 0 0 0 0 .25 0 0 0 1.6 -.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E")}
 
-/* papel */
-.pg{background-color:var(--paper);container-type:inline-size;padding:6cqi 6cqi 8cqi 8.5cqi;font-size:clamp(11px,2.95cqi,15.5px)}
-.pg::before{content:"";position:absolute;inset:0;pointer-events:none;background:var(--grain);z-index:0}
-.pg>*{position:relative;z-index:1}
-.pg::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;box-shadow:inset 0 0 50px rgba(140,100,50,.2)}
-.front.pg{border-radius:0 6px 6px 0;background-image:linear-gradient(90deg,rgba(70,50,30,.22),rgba(70,50,30,0) 9%)}
-.back.pg{border-radius:6px 0 0 6px;background-image:linear-gradient(270deg,rgba(70,50,30,.22),rgba(70,50,30,0) 9%);padding:6cqi 8.5cqi 8cqi 6cqi}
-.ruled{background-image:linear-gradient(90deg,transparent 7.2cqi,rgba(226,49,42,.45) 7.2cqi,rgba(226,49,42,.45) calc(7.2cqi + 1.5px),transparent calc(7.2cqi + 1.5px)),repeating-linear-gradient(transparent 0 calc(1.6em - 1px),rgba(39,71,196,.2) calc(1.6em - 1px) 1.6em)!important}
-.grid{background-image:linear-gradient(rgba(39,71,196,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(39,71,196,.13) 1px,transparent 1px)!important;background-size:4.2cqi 4.2cqi!important}
-.dots{background-image:radial-gradient(rgba(60,50,40,.35) 1px,transparent 1.4px)!important;background-size:4.6cqi 4.6cqi!important}
-.ruled,.grid,.dots{line-height:1.6}
-.num{position:absolute;bottom:3.5cqi;font:700 clamp(14px,4cqi,20px) Caveat,cursive;color:var(--soft)}
-.front .num{right:5cqi}.back .num{left:5cqi}
-.corner{position:absolute;bottom:0;width:13cqi;height:13cqi;border:0;padding:0;cursor:pointer;z-index:4;background:none}
-.front .corner{right:0;background:linear-gradient(315deg,transparent 48%,rgba(0,0,0,.08) 50%,#e8dfcc 52%,#fbf6ea 70%,transparent 70%)}
-.back .corner{left:0;background:linear-gradient(45deg,transparent 48%,rgba(0,0,0,.08) 50%,#e8dfcc 52%,#fbf6ea 70%,transparent 70%)}
-.corner:hover{filter:brightness(.97)}
+/* 3. fibras: ruido estirado en horizontal */
+.fiber{opacity:var(--fiber);mix-blend-mode:multiply;background-size:420px 420px;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.045 .16' numOctaves='3' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .32 0 0 0 0 .2 0 0 0 2.4 -1.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E")}
 
-/* tapas */
-.cover{background:#1f1c1a;color:#f6efe0;border-radius:4px 12px 12px 4px;display:grid;place-items:center;cursor:pointer;container-type:inline-size;
-background-image:var(--grain),radial-gradient(circle at 30% 20%,rgba(255,255,255,.06),transparent 60%)}
-.cover.back{border-radius:12px 4px 4px 12px;cursor:default}
-.band{position:absolute;top:0;bottom:0;right:9%;width:3.2%;background:linear-gradient(90deg,#9e1d17,var(--red) 40%,#b3241d);box-shadow:2px 0 4px rgba(0,0,0,.4)}
-.back .band{right:auto;left:9%}
-.label{background:#fbf6ea;color:var(--ink);width:72%;padding:6cqi 6cqi 5cqi;transform:rotate(-2deg);box-shadow:3px 4px 0 rgba(0,0,0,.35);position:relative;text-align:center}
-.label::before,.tape::before{content:"";position:absolute;top:-4cqi;left:50%;width:30cqi;height:7cqi;transform:translateX(-50%) rotate(3deg);background:rgba(250,236,170,.8)}
-.label h1{font-size:11.5cqi;line-height:.9}
-.label h1 span{color:var(--red);display:block}
-.label p{font:400 4cqi "Special Elite",monospace;margin:4cqi 0 0}
-.sticker{position:absolute;right:12%;bottom:13%;width:30cqi;height:30cqi;border-radius:50%;background:var(--red);color:#fff7ea;display:grid;place-items:center;text-align:center;
-font:400 4.6cqi/1.05 "Permanent Marker",cursive;text-transform:uppercase;transform:rotate(12deg);box-shadow:2px 3px 0 rgba(0,0,0,.35)}
-.open{position:absolute;bottom:6%;left:0;right:0;text-align:center;font:700 5cqi Caveat,cursive;color:#e9dfcc}
-.backnote{width:74%;font:400 4.2cqi/1.4 "Special Elite",monospace;background:#fbf6ea;color:var(--ink);padding:6cqi;transform:rotate(1.5deg);box-shadow:3px 4px 0 rgba(0,0,0,.35);position:relative}
-.backnote b{font:400 6cqi "Permanent Marker",cursive;display:block;text-transform:uppercase;margin-bottom:2cqi}
+/* 4. grano fino */
+.grain{opacity:var(--grain);mix-blend-mode:multiply;background-size:220px 220px;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .2 0 0 0 1.2 -.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E")}
 
-/* contenido de páginas */
-.pg h2{font-size:clamp(24px,10cqi,48px);margin-bottom:.35em;display:inline-block;position:relative}
-.pg h2::after{content:"";position:absolute;left:-3px;right:-8px;bottom:-.25em;height:.3em;
-background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 14' preserveAspectRatio='none'%3E%3Cpath d='M2 9 C60 3 120 12 180 6 S270 4 298 8 M10 12 C80 7 160 10 290 5' fill='none' stroke='%232747c4' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center/100% 100%}
-.pg h3{font-size:clamp(15px,5cqi,22px);margin:.6em 0 .35em}
-.big{font-size:1.1em;line-height:1.45}
-.red{color:var(--red)}
-.doodle{position:absolute;pointer-events:none;z-index:2}
-.title h1{font-size:19cqi;line-height:.86;margin:3cqi 0 4cqi}
-.title h1 span{display:block;color:var(--red)}
-.title mark{background:linear-gradient(transparent 55%,rgba(240,122,42,.55) 55% 88%,transparent 88%);color:inherit}
-.lp{border:2px solid var(--ink);background:#fff;padding:3cqi 4cqi;transform:rotate(-1.5deg);margin:4cqi 0;font-family:"Special Elite",monospace;font-size:.92em}
-.lp b{display:block;font:400 1.3em/1.1 "Permanent Marker",cursive;text-transform:uppercase;margin:.2em 0}
-.photo{position:relative;background:#fff;padding:2.2cqi;box-shadow:2px 3px 0 rgba(0,0,0,.2);display:block}
-.photo img{width:100%;aspect-ratio:4/3;object-fit:cover}
-.photo::before{content:"";position:absolute;z-index:2;top:-3cqi;left:50%;width:24cqi;height:6cqi;transform:translateX(-50%) rotate(-4deg);background:rgba(250,236,170,.8)}
-.redblock{background:var(--red);padding:5cqi;margin:2cqi -2cqi 0;transform:rotate(1deg)}
-.redblock .photo{transform:rotate(-2.5deg)}
-.members{list-style:none;padding:0;margin:0 0 1em;display:grid;grid-template-columns:1fr 1fr;gap:3cqi}
-.members li{border:2px solid var(--ink);padding:2cqi 3cqi;background:#fffdf6;border-radius:255px 12px 225px 12px/12px 225px 12px 255px}
-.members li:nth-child(odd){transform:rotate(-1.2deg)}.members li:nth-child(even){transform:rotate(1deg)}
-.members b{display:block;font:400 1.3em "Permanent Marker",cursive;text-transform:uppercase}
-.tags{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:.2em .9em}
-.tags li::before{content:"✶ ";color:var(--red)}
-.stats{margin-top:1em;border-top:2px dashed var(--ink);padding-top:.6em}
-.stats div{display:flex;gap:.5em;align-items:baseline}
-.stats b{font:400 1.6em "Permanent Marker",cursive;color:var(--red);min-width:3.4em}
-.steps{list-style:none;padding:0;margin:0}
-.steps li{display:grid;grid-template-columns:1.5em 6.4em minmax(0,1fr);gap:.4em;align-items:start;padding:.1em 0;line-height:1.35}
-.box{width:1.15em;height:1.15em;border:2px solid var(--ink);border-radius:3px 6px 4px 5px;position:relative;margin-top:.2em}
-li.out .box::after{content:"✓";position:absolute;left:.05em;top:-.6em;font:400 1.5em "Permanent Marker",cursive;color:var(--red)}
-li.next .box{border-color:var(--blue);border-width:3px}
-.steps span{overflow-wrap:anywhere}
-.steps small{display:block;color:var(--soft);font-family:"Special Elite",monospace;font-size:.85em;line-height:1.3}
-li.out span{text-decoration:line-through;text-decoration-color:rgba(226,49,42,.7);text-decoration-thickness:2px}
-li.lp1{border-top:2px dashed var(--ink);margin-top:.4em;padding-top:.6em}
-li.lp1 span{font:400 1.05em/1.15 "Permanent Marker",cursive;text-transform:uppercase}
-.tracks{padding-left:2em;margin:0 0 1em;font:400 1.05em/1.6 "Permanent Marker",cursive;text-transform:uppercase}
-.tracks li{overflow-wrap:anywhere}
-.tracks li::marker{color:var(--red);font-family:"Special Elite",monospace}
-.embed{border:2px solid var(--ink);background:#fff;display:grid;place-items:center;text-align:center;min-height:8em}
-.embed iframe{width:100%;height:232px;border:0;display:block}
-.spbtn{display:grid;gap:.3em;justify-items:center;padding:1em;background:none;border:0;cursor:pointer}
-.spbtn i{width:3em;height:3em;border-radius:50%;border:2.5px solid var(--ink);background:var(--red);display:grid;place-items:center}
-.spbtn i::before{content:"";border-left:.9em solid #fff7ea;border-top:.58em solid transparent;border-bottom:.58em solid transparent;margin-left:.2em}
-.spbtn b{font:400 1.1em "Permanent Marker",cursive;text-transform:uppercase}
-.clip{margin:0 0 4cqi;padding:4cqi 4.5cqi;background:#fff;font-family:"Special Elite",monospace;box-shadow:2px 3px 0 rgba(0,0,0,.14);
-clip-path:polygon(0 3%,4% 0,12% 2%,22% 0,35% 2%,48% 0,60% 3%,73% 0,86% 2%,100% 0,99% 22%,100% 48%,98% 75%,100% 100%,85% 98%,70% 100%,55% 97%,40% 100%,25% 98%,10% 100%,0 97%,2% 70%,0 45%,1% 20%)}
-.clip:nth-of-type(1){transform:rotate(-1.2deg)}.clip:nth-of-type(2){transform:rotate(1deg);background:#fff6d8}
-.clip p{margin-bottom:.4em}
-.clip cite{font-style:normal;color:var(--red);font-size:.9em}
-.list{list-style:none;padding:0;margin:0 0 .3em;columns:2;column-gap:1.2em;line-height:1.45}
-.list li{break-inside:avoid}
-.list li::before{content:"— ";color:var(--red)}
-.list.one{columns:1}
-.spec div{border:2px solid var(--ink);padding:.25em .6em;margin-top:.45em;background:#fffdf6;border-radius:12px 225px 15px 255px/255px 15px 225px 12px}
-.spec b{font:400 .95em "Permanent Marker",cursive;text-transform:uppercase;color:var(--red);display:block}
-.media a{display:block;padding:.6em .8em;margin:0 0 .9em;background:#fffdf6;text-decoration:none;font-family:"Special Elite",monospace;box-shadow:3px 4px 0 var(--red);font-size:.95em}
-.media a:nth-child(odd){transform:rotate(-1deg)}.media a:nth-child(even){transform:rotate(1deg)}
-.media b{display:block;font:400 1.35em "Permanent Marker",cursive;text-transform:uppercase}
-.collage{display:grid;grid-template-columns:1fr 1fr;gap:6cqi 5cqi;margin-top:3cqi}
-.collage .photo:nth-child(1){transform:rotate(-3deg)}.collage .photo:nth-child(2){transform:rotate(2.5deg) translateY(3cqi)}
-.collage .photo:nth-child(3){transform:rotate(1.5deg)}.collage .photo:nth-child(4){transform:rotate(-2deg) translateY(2cqi)}
-.btns{display:grid;gap:4cqi;margin-top:4cqi}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 1em;font:400 1em "Permanent Marker",cursive;text-transform:uppercase;text-decoration:none;color:var(--ink);background:#fffdf6;cursor:pointer;
-border:2.5px solid var(--ink);border-radius:255px 15px 225px 15px/15px 225px 15px 255px}
-.btn.fill{background:var(--ink);color:#fff7ea}
-.btn:hover{background:var(--red);border-color:var(--red);color:#fff7ea}
-.who{background:#fffdf6;border:2px solid var(--ink);padding:5cqi;transform:rotate(-1deg);box-shadow:4px 5px 0 var(--red);font-family:"Special Elite",monospace;margin:4cqi 0}
-.who b{font:400 1.5em "Permanent Marker",cursive;display:block;text-transform:uppercase}
-.mail{font-weight:700;overflow-wrap:anywhere;display:block;margin:.4em 0 .8em;font-family:"Courier Prime",monospace}
-.index{list-style:none;padding:0;margin:0}
-.index li{display:flex;align-items:baseline;gap:.4em}
-.index li::after{content:"";flex:1;border-bottom:2px dotted var(--soft);order:1}
-.index button{background:none;border:0;padding:.15em 0;cursor:pointer;font:400 1.2em "Permanent Marker",cursive;text-transform:uppercase;text-align:left;order:0}
-.index button:hover{color:var(--red)}
-.index span{order:2;font:700 1.2em Caveat,cursive;color:var(--blue)}
-.lost{border:2px dashed var(--ink);padding:4cqi;margin-bottom:6cqi;transform:rotate(-1deg)}
-.lost b{font:400 1.15em "Permanent Marker",cursive;text-transform:uppercase}
-.note{font-size:.85em;color:var(--soft);font-family:"Special Elite",monospace}
+/* 5. motitas: el ruido se corta con un umbral y solo quedan puntos sueltos */
+.specks{opacity:.55;mix-blend-mode:multiply;background-size:520px 520px;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='2' seed='23' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .25 0 0 0 0 .2 0 0 0 0 .15 -16 0 0 0 3.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E")}
 
-/* pestañas y controles */
-.tabs{position:absolute;top:8%;left:calc(100% - 4px);display:flex;flex-direction:column;gap:6px;z-index:0}
-.book.end .tabs{left:calc(50% - 4px)}
-.tabs button{border:0;cursor:pointer;padding:8px 12px 8px 16px;border-radius:0 8px 8px 0;font:400 14px "Permanent Marker",cursive;text-transform:uppercase;box-shadow:2px 2px 0 rgba(0,0,0,.2);text-align:left;color:var(--ink)}
-.tabs button:hover{transform:translateX(4px)}
-.tabs button.on{padding-left:24px}
-.ctrl{display:flex;align-items:center;justify-content:center;gap:16px;padding:14px 16px 18px;color:#fff7ea}
-.ctrl button{width:48px;height:48px;border-radius:50%;border:2.5px solid #fff7ea;background:rgba(0,0,0,.18);cursor:pointer;font:400 22px "Permanent Marker",cursive;color:#fff7ea}
-.ctrl button:disabled{opacity:.35;cursor:default}
-.ctrl span{font:700 20px Caveat,cursive;min-width:9em;text-align:center}
-.pencil{position:absolute;left:2vw;bottom:4vh;width:min(26vw,340px);transform:rotate(-24deg);pointer-events:none;z-index:0}
+/* 6. luz */
+.light{background:
+  radial-gradient(120% 90% at 18% 8%,rgba(255,252,242,.55),rgba(255,252,242,0) 55%),
+  linear-gradient(160deg,rgba(255,255,255,0) 40%,rgba(110,80,40,.10) 100%)}
 
-/* móvil */
-.strip{display:none}
-@media (max-width:899px){
- .desk,.ctrl.d{display:none}
- .strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:18px;padding:8px 18px 4px;scrollbar-width:none}
- .strip>.face{position:relative;flex:0 0 min(100%,520px);margin-inline:auto;scroll-snap-align:center;min-height:min(78dvh,760px);box-shadow:0 10px 24px -10px rgba(0,0,0,.5)}
- .strip .corner{display:none}
- .strip .face.back{transform:none}
- .mtabs{display:flex;gap:8px;overflow-x:auto;padding:4px 18px 8px;scrollbar-width:none}
- .mtabs button{flex:none;border:0;padding:8px 12px;border-radius:8px 8px 0 0;font:400 14px "Permanent Marker",cursive;text-transform:uppercase;color:var(--ink);cursor:pointer}
-}
-@media (min-width:900px){.mtabs,.ctrl.m{display:none}
- .leaf .pg{container-type:size;font-size:clamp(10.5px,min(2.95cqi,2.05cqh),15.5px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent}}
-@media (max-width:1299px){.pencil{display:none}}
-[hidden]{display:none!important}
+/* 7. bordes */
+.edge{box-shadow:inset 0 0 120px var(--edge),inset 0 0 22px rgba(120,85,40,.12)}
+
+/* ---- solo para la muestra ---- */
+.demo{position:relative;z-index:1;min-height:100vh;display:grid;align-content:center;gap:18px;padding:48px max(6vw,16px)}
+.demo h1{font:400 clamp(44px,9vw,120px)/.9 "Permanent Marker",cursive;margin:0;text-transform:uppercase}
+.demo p{font:600 clamp(20px,2.6vw,28px)/1.2 Caveat,cursive;color:#2747c4;margin:0;max-width:30ch}
+.pick{position:fixed;right:16px;bottom:16px;z-index:2;display:flex;gap:6px;background:rgba(255,255,255,.55);padding:6px;border-radius:999px;backdrop-filter:blur(4px)}
+.pick button{font:600 18px Caveat,cursive;border:1.5px solid var(--ink);background:none;border-radius:999px;padding:6px 14px;min-height:40px;cursor:pointer;color:var(--ink)}
+.pick button[aria-pressed=true]{background:var(--ink);color:var(--base)}
 </style>
 </head>
 <body>
-<header class="top"><b>Joaquín Fénix · EPK</b><a href="#contacto" data-key="contacto">Booking</a></header>
-
-<div class="mtabs" id="mtabs" aria-label="Secciones"></div>
-<main class="desk" id="desk">
-  <svg class="pencil" viewBox="0 0 400 40" aria-hidden="true"><polygon points="0,20 46,6 46,34" fill="#e9c99a"/><polygon points="0,20 15,15.5 15,24.5" fill="#333"/><rect x="46" y="6" width="290" height="28" fill="#f2b632"/><rect x="46" y="6" width="290" height="9" fill="#f8cf61"/><rect x="46" y="26" width="290" height="8" fill="#d99a1c"/><rect x="336" y="5" width="26" height="30" fill="#b9b9b9"/><rect x="336" y="5" width="26" height="9" fill="#dcdcdc"/><rect x="362" y="5" width="34" height="30" rx="6" fill="#e9858a"/><rect x="362" y="5" width="30" height="9" rx="4" fill="#f2a3a7"/></svg>
-  <div class="book closed" id="book"></div>
-</main>
-<div class="ctrl d"><button type="button" id="prev" aria-label="Página anterior">←</button><span id="where"></span><button type="button" id="next" aria-label="Página siguiente">→</button></div>
-<div class="strip" id="strip"></div>
-<div class="ctrl m"><button type="button" id="mprev" aria-label="Página anterior">←</button><span id="mwhere"></span><button type="button" id="mnext" aria-label="Página siguiente">→</button></div>
-
+<div class="paper">
+  <i class="mottle"></i><i class="fiber"></i><i class="grain"></i><i class="specks"></i><i class="light"></i><i class="edge"></i>
+  <main class="demo">
+    <h1>Joaquín<br>Fénix</h1>
+    <p>prueba de papel: solo CSS y filtros SVG, sin imágenes</p>
+  </main>
+</div>
+<div class="pick" role="group" aria-label="Tipo de papel">
+  <button type="button" data-p="crema" aria-pressed="true">crema</button>
+  <button type="button" data-p="blanco" aria-pressed="false">blanco roto</button>
+  <button type="button" data-p="reciclado" aria-pressed="false">reciclado</button>
+</div>
 <script>
 {
-/* ===== Datos del EPK: edita aquí. Un valor vacío ("") oculta su bloque. ===== */
-const EPK = {
-  spotifyArtist: "https://open.spotify.com/artist/4nElXUxyGrDvNpZrbyU6Tg",
-  spotifyEmbed: "https://open.spotify.com/embed/artist/4nElXUxyGrDvNpZrbyU6Tg",
-  instagram: "https://www.instagram.com/losjoaquinfenix/",
-  manager: "Aharón Segador",
-  email: "aharonsegador@bigotedeexito.com",
-  phone: "",
-  facts: [
-    ["135k", "reproducciones en Spotify"],
-    ["1,7k", "oyentes mensuales"],
-    ["+78%", "de reproducciones en 2026"]
-  ],
-  factsNote: "Spotify for Artists, diciembre de 2026.",
-  members: [["Javi","Guitarra y voz"],["Adri","Guitarra"],["Rover","Bajo"],["Eder","Batería"]],
-  influences: ["Green Day","Weezer","The Gaslight Anthem","Teenage Wrist","Carolina Durante","Cala Vento","Viva Belgrado","Los Punsetes","Los Planetas"],
-  release: [
-    ["2026-11-20","Alivio/Rencor","Single 1"],
-    ["2026-12-18","Rayitos","Single 2"],
-    ["2027-01-15","eternoresplandordeunamentesinrecuerdos","Single 3"],
-    ["2027-02-12","Vicky Cristina","Single 4"],
-    ["2027-03-05","Linchen a David","Single 5"],
-    ["2027-04-16","los amigos son para siempre","Álbum"]
-  ],
-  tracks: ["Linchen a David","El Moco","eternoresplandordeunamentesinrecuerdos","Alivio/Rencor","Rascando la pared","Omega","Vicky Cristina","Rayitos","Carta a Burgos","LASPS"],
-  quotes: [
-    ["Con un sonido claramente marcado por el rock y protagonizado por las guitarras, las letras melancólicas y una energía desmedida, consiguieron hacer bailar a todos los presentes desde el primer minuto.","Jaleo Revista, 17/01/2026"],
-    ["Sonaron firmes, con una mezcla de intensidad y melancolía que encajó de lleno con el ambiente.","Víctor Robi, Conciertos por Madrid, 19/06/2026"]
-  ],
-  venues: ["Wurlitzer Ballroom","Café La Palma","Moby Dick","Fun House","El Perro","Cadavra","Hangar 48","Cadillac Solitario","La Sala del Movistar Arena"],
-  festivals: ["Sound Isidro 2026","Radar Joven 2026","Vibra Mahou","NAUW","Aniversario de la Wurlitzer","Ensaya Carabanchel 2025"],
-  tour: ["Ocean Rock Bar, Vigo","Las Sessions Levante, Murcia","Love is Indie Fest, Reus"],
-  spec: [
-    ["Formato","4 músicos, eléctrico"],
-    ["Duración del set","45 minutos, flexible según el cartel"],
-    ["Rider técnico y stage plot","Ver rider 2026 (PDF)","https://drive.google.com/file/d/186wNUr2LaNMldG5nrgOqPBDry9Dl4IZ_/view"]
-  ],
-  media: [
-    ["Mondo Sonoro","Entrevista, estreno y página central en la edición física","https://www.mondosonoro.com/entrevistas/joaquin-fenix-entrevista/"],
-    ["Muzikalia","Presentación y estreno de vídeo","https://muzikalia.com/te-presentamos-a-joaquin-fenix-y-estrenamos-su-nuevo-video/"],
-    ["Rockdelux","Reseñas de lanzamientos","https://www.rockdelux.com/artista?q=Joaqu%C3%ADn+F%C3%A9nix"]
-  ],
-  playlists: ["Novedades Rock","Rock 2025","Rock 2026","Rock Total","Fresh Finds","Fresh Indie"],
-  radio: ["Indie al descubierto (SI FM Radio)","Músicas sin prejuicios (Onda Polígono Toledo)"],
-  photos: [
-    ["2","Los cuatro en un portal con ropa tendida"],
-    ["3","Sentados en un muro junto a un aparcamiento"],
-    ["1","En una azotea"],
-    ["5","En una azotea, vertical"]
-  ],
-  downloads: [
-    ["Todas las fotos en alta","https://github.com/losjoaquin/joaquin-fenix-epk/tree/main/fotos"],
-    ["Dossier en PDF","https://drive.google.com/file/d/1mWyh40FRwye6mzVLT2OBKos5AujqFg0X/view"],
-    ["Rider técnico","https://drive.google.com/file/d/186wNUr2LaNMldG5nrgOqPBDry9Dl4IZ_/view"]
-  ]
-};
-const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const li = a => a.map(x => `<li>${esc(x)}</li>`).join("");
-const ext = (u, t, cls = "") => `<a class="${cls}" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`;
-const photo = (n, alt) => `<a class="photo" href="fotos/${esc(n)}.JPG" target="_blank" title="Abrir en color y alta resolución"><img src="fotos/web/bn/${esc(n)}.jpg" alt="Joaquín Fénix: ${esc(alt)}" loading="lazy"></a>`;
-
-/* garabatos de boli azul */
-const D = {
-  star: (s, st) => `<svg class="doodle" style="${st}" width="${s}" height="${s}" viewBox="0 0 50 50"><path d="M25 3 L30 19 L47 19 L33 29 L38 46 L25 36 L12 46 L17 29 L3 19 L20 19 Z" fill="none" stroke="#2747c4" stroke-width="2" stroke-linejoin="round"/></svg>`,
-  spiral: (s, st) => `<svg class="doodle" style="${st}" width="${s}" height="${s}" viewBox="0 0 60 60"><path d="M30 30 m0 0 c3 -4 9 0 7 5 c-3 7 -14 5 -15 -3 c-1 -10 12 -15 20 -9 c9 7 6 22 -6 25 c-14 4 -26 -8 -22 -21 c4 -14 22 -19 33 -10" fill="none" stroke="#2747c4" stroke-width="2" stroke-linecap="round"/></svg>`,
-  arrow: (w, st) => `<svg class="doodle" style="${st}" width="${w}" height="${w/2}" viewBox="0 0 100 50"><path d="M4 40 C30 10 60 8 92 18 M78 8 L93 18 L80 30" fill="none" stroke="#2747c4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-  ring: (s, st) => `<svg class="doodle" style="${st}" width="${s}" height="${s}" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="rgba(120,75,30,.22)" stroke-width="7"/><circle cx="52" cy="49" r="36" fill="none" stroke="rgba(120,75,30,.12)" stroke-width="3"/></svg>`,
-  ticks: (w, st) => `<svg class="doodle" style="${st}" width="${w}" height="${w*.3}" viewBox="0 0 100 30">${Array.from({length:14},(_,i)=>`<path d="M${4+i*7} 4 l1 9 M${4+i*7} 17 l1 9" stroke="#2747c4" stroke-width="2" stroke-linecap="round"/>`).join("")}</svg>`,
-  heart: (s, st) => `<svg class="doodle" style="${st}" width="${s}" height="${s}" viewBox="0 0 50 50"><path d="M25 44 C8 30 2 20 8 12 C14 5 22 8 25 15 C28 8 36 5 42 12 C48 20 42 30 25 44 Z" fill="none" stroke="#e2312a" stroke-width="2.4"/></svg>`
-};
-
-const today = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; })();
-
-/* ===== Páginas del cuaderno ===== */
-const P = [
- { k:"portada", c:"cover", h:`<span class="band"></span>
-   <div class="label"><h1>Joaquín<span>Fénix</span></h1><p>EPK · indie punk melódico · Madrid</p></div>
-   <div class="sticker">Nuevo LP<br>16.04.27</div>
-   <div class="open">pulsa para abrir →</div>` },
-
- { k:"indice", c:"pg", h:`
-   <div class="lost tw"><b>Si encuentras este cuaderno</b><br>devuélvelo a Joaquín Fénix<br><span class="mailtxt"></span></div>
-   <h2>Índice</h2>
-   <ul class="index">
-     ${[["Inicio",2],["Bio",3],["Música",5],["Directo",7],["Prensa",9],["Fotos",10],["Contacto",12]].map(([t,p])=>`<li><button type="button" data-go="${p}">${t}</button><span>${p}</span></li>`).join("")}
-   </ul>
-   ${D.spiral(70,"right:6cqi;bottom:12cqi")}` },
-
- { k:"inicio", c:"pg dots title", h:`
-   <p class="tw">Madrid · desde 2024 · indie punk melódico</p>
-   <h1>Joaquín<span>Fénix</span></h1>
-   <p class="big">Canciones tristes para <mark>gente normal que no termina de encajar</mark>.</p>
-   <div class="lp"><span>Nuevo LP · 16.04.2027</span><b>los amigos son para siempre</b><span>10 canciones · producido por Martin Spangle</span></div>
-   <div class="redblock">${photo("4","sentados en unas escaleras de un patio de Madrid")}</div>
-   <p class="hand" style="font-size:1.5em;text-align:right;margin-top:.4em">pasa página →</p>` },
-
- { k:"bio", c:"pg ruled", h:`
-   <h2>Bio</h2>
-   <p class="big">Joaquín Fénix es un grupo de indie punk melódico formado en Madrid en 2024. Amigos desde hace años y con proyectos musicales separados, se juntaron con una idea sencilla: hacer las canciones que les gustaría escuchar.</p>
-   <p>Sus temas hablan de relaciones que no funcionan, cansancio emocional y la sensación de no terminar de encajar en ningún sitio. Les interesan más las situaciones que las grandes historias, más los días normales que los momentos importantes.</p>
-   ${D.ring(140,"right:-6cqi;bottom:-4cqi")}` },
-
- { k:"bio", c:"pg grid", h:`
-   <h3>Formación</h3>
-   <ul class="members">${EPK.members.map(([n,r])=>`<li><b>${esc(n)}</b>${esc(r)}</li>`).join("")}</ul>
-   <h3>Si te gusta…</h3>
-   <ul class="tags">${li(EPK.influences)}</ul>
-   <div class="stats">${EPK.facts.filter(f=>f[0]).map(([n,t])=>`<div><b>${esc(n)}</b><span>${esc(t)}</span></div>`).join("")}<p class="note">${esc(EPK.factsNote)}</p></div>
-   ${D.star(44,"right:5cqi;top:5cqi;transform:rotate(12deg)")}` },
-
- { k:"musica", c:"pg ruled", h:`
-   <h2>Música</h2>
-   <h3>Plan de lanzamiento</h3>
-   <ol class="steps">${(()=>{let nx=false;return EPK.release.map(([date,title,kind])=>{
-      const [y,m,dd]=date.split("-"), out=date<=today; let cls=out?"out":"", tag=out?"ya disponible":"próximamente";
-      if(!out&&!nx){cls="next";tag="el siguiente";nx=true} if(kind==="Álbum")cls+=" lp1";
-      return `<li class="${cls}"><i class="box" aria-hidden="true"></i><time class="tw" style="font-size:.88em" datetime="${date}">${dd}/${m}/${y}</time><span>${esc(title)}<small>${esc(kind)} · ${tag}</small></span></li>`}).join("")})()}</ol>
-   <p class="note" style="margin-top:.8em">Antes del LP: 6 singles y 1 EP (2024–2025).</p>` },
-
- { k:"musica", c:"pg grid", h:`
-   <h3>Tracklist del LP</h3>
-   <ol class="tracks">${li(EPK.tracks)}</ol>
-   <div class="embed"><button type="button" class="spbtn"><i></i><b>Escuchar en Spotify</b><small class="tw">se carga al pulsar</small></button></div>
-   <p class="note" style="margin-top:.5em">${ext(EPK.spotifyArtist,"abrir en Spotify")}</p>` },
-
- { k:"directo", c:"pg", h:`
-   <h2>Directo</h2>
-   ${EPK.quotes.map(([q,c])=>`<blockquote class="clip"><p>«${esc(q)}»</p><cite>${esc(c)}</cite></blockquote>`).join("")}
-   <p class="big">Un set compacto, guitarras al frente y melancolía con energía.</p>
-   <div class="spec">${EPK.spec.filter(s=>s[1]).map(([k,v,u])=>`<div><b>${esc(k)}</b>${u?ext(u,esc(v)):esc(v)}</div>`).join("")}</div>` },
-
- { k:"directo", c:"pg ruled", h:`
-   <h3>Salas</h3><ul class="list">${li(EPK.venues)}</ul>
-   <h3>Ciclos y festivales</h3><ul class="list">${li(EPK.festivals)}</ul>
-   <h3>Fuera de Madrid, 2026</h3><ul class="list one">${li(EPK.tour)}</ul>
-   ${D.ticks(120,"left:9cqi;bottom:8cqi")}` },
-
- { k:"prensa", c:"pg grid", h:`
-   <h2>Prensa</h2>
-   <div class="media">${EPK.media.map(([n,t,u])=>ext(u,`<b>${esc(n)}</b>${esc(t)}`)).join("")}</div>
-   <h3>Playlists de Spotify</h3><ul class="tags">${li(EPK.playlists)}</ul>
-   <p class="note">Portada de Novedades Rock en febrero de 2025.</p>
-   <h3>Radio</h3><ul class="tags">${li(EPK.radio)}</ul>
-   ${D.heart(40,"right:7cqi;top:7cqi;transform:rotate(-10deg)")}` },
-
- { k:"fotos", c:"pg", h:`
-   <h2>Fotos</h2>
-   <div class="collage">${EPK.photos.map(([n,a])=>photo(n,a)).join("")}</div>
-   <p class="hand" style="font-size:1.35em;margin-top:6cqi">pulsa una foto para verla en color y en alta ↗</p>` },
-
- { k:"fotos", c:"pg dots", h:`
-   <h2>Descargas</h2>
-   <div class="btns">${EPK.downloads.filter(x=>x[1]).map(([t,u])=>ext(u,esc(t),"btn")).join("")}</div>
-   ${D.arrow(130,"left:10cqi;bottom:22cqi;transform:rotate(-8deg)")}
-   <p class="hand" style="position:absolute;left:12cqi;bottom:12cqi;font-size:1.5em">todo lo que necesitas para el cartel</p>` },
-
- { k:"contacto", c:"pg ruled", h:`
-   <h2>¿Nos traes a tu sala?</h2>
-   <p class="big">Booking, prensa y management en un solo contacto.</p>
-   <div class="who"><span>Management y booking</span><b>${esc(EPK.manager)}</b>
-     <a class="mail" href="mailto:${esc(EPK.email)}?subject=${encodeURIComponent("Booking Joaquín Fénix")}">${esc(EPK.email)}</a>
-     ${EPK.phone?`<p>${esc(EPK.phone)}</p>`:""}
-     <button class="btn fill copy" type="button">Copiar email</button></div>
-   <div style="display:flex;gap:3cqi;flex-wrap:wrap">${ext(EPK.spotifyArtist,"Spotify","btn")}${ext(EPK.instagram,"Instagram","btn")}</div>
-   ${D.star(36,"right:8cqi;bottom:14cqi")}` },
-
- { k:"contraportada", c:"cover", h:`<span class="band"></span>
-   <div class="backnote"><b>Joaquín Fénix</b>Booking: <span class="mailtxt"></span><br><br>los amigos son para siempre · 16.04.2027</div>` }
-];
-const TABS = [["Inicio","inicio","#fbf6ea"],["Bio","bio","#f8d65a"],["Música","musica","#9ec9f5"],["Directo","directo","#f5a07a"],["Prensa","prensa","#b7e3a6"],["Fotos","fotos","#f2b6cf"],["Contacto","contacto","#e2312a"]];
-const N = P.length, L = N / 2;
-const face = (p, i, side) => `<div class="face ${side} ${p.c}" data-i="${i}">${p.h}${p.c.startsWith("pg") ? `<span class="num">${i}</span><button type="button" class="corner" aria-label="${side==="front"?"Página siguiente":"Página anterior"}" data-dir="${side==="front"?1:-1}"></button>` : ""}</div>`;
-
-const book = document.getElementById("book"), strip = document.getElementById("strip");
-book.innerHTML = Array.from({length:L}, (_, l) => `<div class="leaf" data-l="${l}">${face(P[2*l], 2*l, "front")}${face(P[2*l+1], 2*l+1, "back")}</div>`).join("") + `<nav class="tabs" id="tabs" aria-label="Secciones"></nav>`;
-strip.innerHTML = P.map((p, i) => face(p, i, i % 2 ? "back" : "front")).join("");
-document.querySelectorAll(".mailtxt").forEach(e => e.textContent = EPK.email);
-const tabHtml = TABS.map(([t,k,c]) => `<button type="button" data-key="${k}" style="background:${c};${k==="contacto"?"color:#fff7ea":""}">${t}</button>`).join("");
-document.getElementById("tabs").innerHTML = tabHtml;
-document.getElementById("mtabs").innerHTML = tabHtml;
-
-const leaves = [...book.querySelectorAll(".leaf")];
-const mobile = matchMedia("(max-width:899px)");
-let s = 0;
-
-const keyOf = i => P[Math.min(Math.max(i,0),N-1)].k;
-const setHash = k => { try { history.replaceState(null, "", "#" + k); } catch {} };
-const mark = k => document.querySelectorAll("[data-key]").forEach(b => b.classList.toggle("on", b.dataset.key === k));
-
-function spread(n) {
-  s = Math.max(0, Math.min(L, n));
-  leaves.forEach((lf, i) => {
-    const t = i < s, was = lf.classList.contains("turned");
-    if (!lf.style.zIndex) lf.style.zIndex = t ? i + 1 : L - i;
-    if (t !== was) { lf.style.zIndex = 50 + (t ? i : L - i); lf.style.transitionDelay = Math.abs(i - (t ? s - 1 : s)) * 0.06 + "s"; }
-    lf.classList.toggle("turned", t);
-  });
-  book.classList.toggle("closed", s === 0); book.classList.toggle("end", s === L);
-  const lp = 2*s - 1, rp = 2*s;
-  document.getElementById("where").textContent = s === 0 ? "tapa" : s === L ? "contraportada" : lp === 0 || rp > N - 2 ? `página ${Math.max(lp, 1)}` : `páginas ${lp}–${rp}`;
-  document.getElementById("prev").disabled = s === 0; document.getElementById("next").disabled = s === L;
-  const k = s === 0 ? "portada" : keyOf(rp < N - 1 ? rp : lp); setHash(k); mark(k);
-}
-leaves.forEach((lf, i) => lf.addEventListener("transitionend", e => { if (e.target !== lf) return; lf.style.zIndex = lf.classList.contains("turned") ? i + 1 : L - i; lf.style.transitionDelay = "0s"; }));
-
-function mgo(i, now) { const f = strip.children[Math.max(0, Math.min(N - 1, i))]; if (f) strip.scrollTo({ left: f.offsetLeft - strip.offsetLeft - 18, behavior: now || matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); }
-let mi = 0;
-const mupdate = () => {
-  const w = strip.firstElementChild.offsetWidth + 18; mi = Math.round(strip.scrollLeft / w);
-  document.getElementById("mwhere").textContent = mi === 0 ? "tapa" : mi === N - 1 ? "contraportada" : `página ${mi} de ${N - 2}`;
-  document.getElementById("mprev").disabled = mi === 0; document.getElementById("mnext").disabled = mi === N - 1;
-  const k = keyOf(mi); setHash(k); mark(k);
-};
-strip.addEventListener("scroll", () => { clearTimeout(strip._t); strip._t = setTimeout(mupdate, 80); });
-
-const goPage = i => mobile.matches ? mgo(i) : spread(Math.floor((i + 1) / 2));
-const goKey = k => { const i = P.findIndex(p => p.k === k); if (i >= 0) goPage(i); };
-const step = d => mobile.matches ? mgo(mi + d) : spread(s + d);
-
-document.addEventListener("click", e => {
-  const t = e.target.closest("button,a,.cover");
-  if (!t) return;
-  if (t.matches("[data-go]")) return goPage(+t.dataset.go);
-  if (t.matches("[data-key]")) { e.preventDefault(); return goKey(t.dataset.key); }
-  if (t.matches(".corner")) return step(+t.dataset.dir);
-  if (t.matches(".copy")) { navigator.clipboard?.writeText(EPK.email).then(() => t.textContent = "Email copiado", () => t.textContent = EPK.email); return; }
-  if (t.matches(".spbtn")) { const f = document.createElement("iframe"); f.src = EPK.spotifyEmbed; f.title = "Joaquín Fénix en Spotify"; f.allow = "autoplay; encrypted-media"; t.parentElement.replaceChildren(f); return; }
-  if (t.matches(".cover.front") && !mobile.matches && s === 0) return spread(1);
-});
-document.getElementById("prev").onclick = () => step(-1);
-document.getElementById("next").onclick = () => step(1);
-document.getElementById("mprev").onclick = () => step(-1);
-document.getElementById("mnext").onclick = () => step(1);
-addEventListener("keydown", e => { if (e.target.closest("input,textarea")) return; if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); });
-addEventListener("hashchange", () => goKey(location.hash.slice(1)));
-
-const start = location.hash.slice(1);
-if (start && start !== "portada") { leaves.forEach(l => l.style.transition = "none"); const si = P.findIndex(p => p.k === start); if (mobile.matches) mgo(si, true); else goKey(start); requestAnimationFrame(() => requestAnimationFrame(() => leaves.forEach(l => l.style.transition = ""))); }
-else { spread(0); }
-mupdate();
-mobile.addEventListener("change", () => goKey(location.hash.slice(1) || "portada"));
+  const bs = document.querySelectorAll(".pick button");
+  bs.forEach(b => b.addEventListener("click", () => {
+    document.documentElement.dataset.paper = b.dataset.p;
+    bs.forEach(x => x.setAttribute("aria-pressed", x === b));
+  }));
 }
 </script>
 </body>
