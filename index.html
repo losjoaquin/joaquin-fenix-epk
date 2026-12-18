@@ -143,6 +143,7 @@ ul.plain li::before{content:"– ";color:var(--soft)}
 /* fotos con cinta */
 .snap{position:relative;display:block;background:#f3eee2;padding:10px 10px 12px;box-shadow:0 1px 2px rgba(0,0,0,.25),0 8px 22px rgba(60,40,10,.18);transform:rotate(var(--rot,1.5deg))}
 .snap img{display:block;width:100%;height:auto;filter:contrast(1.08)}
+.snap .col:not([src]){display:none}
 .snap .col{position:absolute;left:10px;top:10px;width:calc(100% - 20px);height:auto;filter:none;opacity:0;transition:opacity .25s}
 .snap:hover .col,.snap:focus-visible .col{opacity:1}
 .snap::before,.snap::after{content:"";position:absolute;width:92px;height:28px;background:var(--tape);box-shadow:0 1px 2px rgba(0,0,0,.08);
@@ -218,7 +219,7 @@ footer.pie{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;fo
    (generados en JS): el de fuera es la fibra clara del desgarro,
    el de dentro el papel negro con su textura en negativo.
    ============================================================ */
-.tear{filter:drop-shadow(0 1px 1px rgba(40,25,5,.35)) drop-shadow(0 3px 6px rgba(40,25,5,.18))}
+.tear{} /* la sombra va dentro del dibujo del rasgado */
 .dark{position:relative;isolation:isolate;margin:60px calc(50% - 50vw) 0;padding:150px calc(50vw - 50%) 150px;
   background:#f3ede0;color:var(--ink);
   --ink:#ece3cf;--soft:#a89b85;--blue:#8aa0ff;--red:#ff5d4f;--tape:rgba(236,226,190,.55)}
@@ -309,7 +310,7 @@ a.clip:hover,a.clip:focus-visible{transform:rotate(0deg) translateY(-3px)}
 <header class="dark cabecera">
   <div class="night" aria-hidden="true"><i class="mottle"></i><i class="fiber"></i><i class="grain"></i><i class="specks"></i><i class="light"></i></div>
 <nav class="top" aria-label="Secciones">
-  <a class="logo" href="#" aria-label="Joaquín Fénix, inicio"><i class="img-ink" style="--src:url(img/logo.png);aspect-ratio:1000/636"></i></a>
+  <a class="logo" href="#" aria-label="Joaquín Fénix, inicio"><i class="img-ink" style="--src:url(img/logo.webp);aspect-ratio:1000/636"></i></a>
   <button class="btn menu" type="button" id="menu" aria-expanded="false" aria-controls="links" data-scribble="box">Menú</button>
   <div class="links" id="links">
     <a href="#bio" data-scribble="underline" data-ink="red">Bio</a><a href="#musica" data-scribble="underline" data-ink="blue">Música</a><a href="#directo" data-scribble="underline" data-ink="red">Directo</a><a href="#prensa" data-scribble="underline" data-ink="blue">Prensa</a><a href="#fotos" data-scribble="underline" data-ink="red">Fotos</a>
@@ -331,7 +332,7 @@ a.clip:hover,a.clip:focus-visible{transform:rotate(0deg) translateY(-3px)}
   </div>
   <a class="snap" href="fotos/4.JPG" target="_blank" rel="noopener" style="--rot:2.2deg" title="Abrir en color y alta resolución">
     <img src="fotos/web/bn/4.jpg" alt="Joaquín Fénix sentados en unas escaleras de un patio de Madrid" width="1600" height="1201">
-    <img class="col" src="fotos/web/4.jpg" alt="" aria-hidden="true" width="1600" height="1201" loading="lazy">
+    <img class="col" data-src="fotos/web/4.jpg" alt="" aria-hidden="true" width="1600" height="1201">
     <span class="pie acento" aria-hidden="true">Madrid, 2026</span>
     <i class="dib d-pua" aria-hidden="true" style="--src:url(dibujos/pua-jf-rayo.svg);aspect-ratio:202/276"></i>
   </a>
@@ -381,7 +382,7 @@ a.clip:hover,a.clip:focus-visible{transform:rotate(0deg) translateY(-3px)}
       <h3 class="rel">Tracklist del LP<i class="dib d-vinilo" aria-hidden="true" style="--src:url(dibujos/vinilo-single.svg);aspect-ratio:1/1"></i></h3>
       <ol class="tracks tw" id="tracks"></ol>
       <figure class="portada-lp" style="margin:30px 30px 10px auto;transform:rotate(3deg)">
-        <i class="img-ink" role="img" aria-label="Dibujo del disco «los amigos son para siempre»: dos niños, uno sostiene la cabeza del otro" style="--src:url(img/los-amigos-son-para-siempre.png);aspect-ratio:800/1659"></i>
+        <i class="img-ink" role="img" aria-label="Dibujo del disco «los amigos son para siempre»: dos niños, uno sostiene la cabeza del otro" style="--src:url(img/los-amigos-son-para-siempre.webp);aspect-ratio:800/1659"></i>
         <figcaption class="tw">LP · 16/04/2027</figcaption>
       </figure>
     </div>
@@ -511,6 +512,70 @@ a.clip:hover,a.clip:focus-visible{transform:rotate(0deg) translateY(-3px)}
      - la fibra clara es una capa aparte, translúcida y con vetas, que a ratos se despega en lenguas anchas;
      - pelillos de papel que salen hacia fuera (claros) y hacia dentro (negros). */
   const svgURL = s => `url("data:image/svg+xml,${encodeURIComponent(s)}")`;
+  /* pasa un SVG (o un trozo: de y0 a y0+h) a imagen PNG una sola vez; si el navegador no deja, devuelve null y se queda el SVG */
+  const bake = (svg, W, H, y0, h, s, inv) => new Promise(res => {
+    const img = new Image(), cw = Math.ceil(W * s), ch = Math.ceil(h * s);
+    img.onload = () => { try {
+      const c = document.createElement("canvas"); c.width = cw; c.height = ch;
+      const x = c.getContext("2d"); x.drawImage(img, 0, 0, cw, ch);
+      if (inv) { const d = x.getImageData(0, 0, cw, ch), a = d.data; for (let i = 0; i < a.length; i += 4) { a[i] = 255 - a[i]; a[i + 1] = 255 - a[i + 1]; a[i + 2] = 255 - a[i + 2]; } x.putImageData(d, 0, 0); }
+      c.toBlob(b => res(b ? URL.createObjectURL(b) : null), "image/webp", .9);
+    } catch (e) { res(null); } };
+    img.onerror = () => res(null);
+    img.src = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${cw}" height="${ch}" viewBox="0 ${y0} ${W} ${h}" preserveAspectRatio="none">${svg}</svg>`);
+  });
+  /* texturas del papel: las cuatro capas (manchas, fibras, grano, motitas) se mezclan una sola vez
+     en una baldosa opaca, una para el papel claro y otra en negativo para las franjas negras.
+     Así el navegador pinta una imagen en vez de cuatro capas con filtros y fusión. */
+  {
+    const T = 840, sc = Math.min(devicePixelRatio || 1, 2), N = Math.round(T * sc);
+    const layers = ["mottle", "fiber", "grain", "specks"].map(n => {
+      const el = document.querySelector(".paper>." + n), dk = document.querySelector(".dark .night>." + n);
+      const m = el && getComputedStyle(el).backgroundImage.match(/^url\("data:image\/svg\+xml,(.*)"\)$/);
+      return m && { n, svg: decodeURIComponent(m[1]).replace(/width='\d+' height='\d+'/, `width='${T}' height='${T}'`), a: +getComputedStyle(el).opacity, ad: dk ? +getComputedStyle(dk).opacity : 0 };
+    });
+    const load = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+    const idle = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 300));
+    if (layers.every(Boolean)) idle(() => Promise.all(layers.map(l => load("data:image/svg+xml," + encodeURIComponent(l.svg)))).then(imgs => {
+      const cv = () => { const c = document.createElement("canvas"); c.width = c.height = N; return c; };
+      const light = cv(), lx = light.getContext("2d"), dark = cv(), dx = dark.getContext("2d"), tmp = cv(), tx = tmp.getContext("2d");
+      dx.fillStyle = "#191614"; dx.fillRect(0, 0, N, N);
+      imgs.forEach((img, i) => {
+        lx.globalCompositeOperation = "multiply"; lx.globalAlpha = layers[i].a; lx.drawImage(img, 0, 0, N, N);
+        tx.clearRect(0, 0, N, N);
+        if ("filter" in tx) { tx.filter = "invert(1)"; tx.drawImage(img, 0, 0, N, N); tx.filter = "none"; }
+        else { tx.drawImage(img, 0, 0, N, N); const d = tx.getImageData(0, 0, N, N), px = d.data;
+          for (let k = 0; k < px.length; k += 4) { px[k] = 255 - px[k]; px[k + 1] = 255 - px[k + 1]; px[k + 2] = 255 - px[k + 2]; }
+          tx.putImageData(d, 0, 0); }
+        dx.globalCompositeOperation = "screen"; dx.globalAlpha = layers[i].ad; dx.drawImage(tmp, 0, 0);
+      });
+      lx.globalCompositeOperation = "destination-over"; lx.globalAlpha = 1; lx.fillStyle = getComputedStyle(document.body).backgroundColor; lx.fillRect(0, 0, N, N);
+      const blob = c => new Promise(r => c.toBlob(b => r(b && URL.createObjectURL(b)), "image/jpeg", .92));   /* baldosa opaca: JPEG pesa y tarda mucho menos que PNG */
+      return Promise.all([blob(light), blob(dark)]);
+    }).then(([L, D]) => {
+      if (!L || !D) return;
+      const st = document.createElement("style");
+      st.textContent = `.paper{background:url(${L}) 0 0/${T}px ${T}px}.dark .night{background:url(${D}) 0 0/${T}px ${T}px}
+        .paper>.mottle,.paper>.fiber,.paper>.grain,.paper>.specks,.dark .night>.mottle,.dark .night>.fiber,.dark .night>.grain,.dark .night>.specks{display:none}`;
+      document.head.append(st);
+    }).catch(() => {}));
+    /* las luces (degradados grandes sobre toda la página) también pasan a una imagen pequeña estirada:
+       son suaves, así que no se nota y el navegador se ahorra calcularlas en cada trozo que pinta */
+    const lights = () => {
+      const lin = (x, W, H, deg, stops) => { const a = deg * Math.PI / 180, dx = Math.sin(a), dy = -Math.cos(a), L = Math.abs(W * dx) + Math.abs(H * dy);
+        const g = x.createLinearGradient(W / 2 - dx * L / 2, H / 2 - dy * L / 2, W / 2 + dx * L / 2, H / 2 + dy * L / 2); stops.forEach(([o, c]) => g.addColorStop(o, c)); x.fillStyle = g; x.fillRect(0, 0, W, H); };
+      const rad = (x, W, H, rx, ry, cx, cy, stops) => { x.save(); x.translate(cx * W, cy * H); x.scale(rx * W, ry * H);
+        const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); stops.forEach(([o, c]) => g.addColorStop(o, c)); x.fillStyle = g; x.fillRect(-cx / rx, -cy / ry, 1 / rx, 1 / ry); x.restore(); };
+      const paint = (el, draw) => { const W = el.offsetWidth, H = el.offsetHeight; if (!W || !H) return;
+        const c = document.createElement("canvas"); c.width = 96; c.height = Math.max(8, Math.min(768, Math.round(96 * H / W)));
+        const x = c.getContext("2d"); x.scale(c.width / W, c.height / H); draw(x, W, H);
+        c.toBlob(b => { if (b) el.style.background = `url(${URL.createObjectURL(b)}) 0 0/100% 100% no-repeat`; }); };
+      const pl = document.querySelector(".paper>.light");
+      if (pl) paint(pl, (x, W, H) => { lin(x, W, H, 160, [[.4, "rgba(110,80,40,0)"], [1, "rgba(110,80,40,.10)"]]); rad(x, W, H, 1.2, .9, .18, .08, [[0, "rgba(255,252,242,.55)"], [.55, "rgba(255,252,242,0)"]]); });
+      document.querySelectorAll(".dark .night>.light").forEach(el => paint(el, (x, W, H) => { lin(x, W, H, 170, [[.4, "rgba(0,0,0,0)"], [1, "rgba(0,0,0,.35)"]]); rad(x, W, H, 1, .8, .2, 0, [[0, "rgba(255,240,210,.07)"], [.6, "rgba(255,240,210,0)"]]); }));
+    };
+    idle(lights);
+  }
   function edgeX(r, W, K, base = 70) {
     const tilt = (r() - .5) * 90, big = smooth(r, 2 + Math.floor(r() * 3)), mid = smooth(r, 10 + Math.floor(r() * 10)), fine = smooth(r, 80);
     const wide = smooth(r, 5 + Math.floor(r() * 6)), peel = smooth(r, 3 + Math.floor(r() * 4));
@@ -587,7 +652,10 @@ a.clip:hover,a.clip:focus-visible{transform:rotate(0deg) translateY(-3px)}
   function tearX() {
     document.querySelectorAll(".dark").forEach((sec, k) => {
       k = idx(sec); const head = sec.classList.contains("cabecera"), foot = sec.classList.contains("pie");
-      const W = Math.round(sec.offsetWidth), H = Math.round(sec.offsetHeight), K = Math.min(1, Math.max(.35, W / 1200)) * (head || foot ? .3 : 1);
+      const W = Math.round(sec.offsetWidth), H = Math.round(sec.offsetHeight);
+      if (sec._size === W + "x" + H) return;            /* mismo tamaño: el corte ya está hecho */
+      sec._size = W + "x" + H;
+      const K = Math.min(1, Math.max(.35, W / 1200)) * (head || foot ? .3 : 1);
       const r = rng(9001 + k * 337), top = flat(sec, edgeX(r, W, K, foot ? 24 : 70)), bot = flatB(sec, edgeX(r, W, K, head ? 24 : 70));
       const rt = () => 1, rb = () => 1;                   /* el filo exterior de la fibra siempre deshilachado */
       const path = inner => {
@@ -614,8 +682,9 @@ a.clip:hover,a.clip:focus-visible{transform:rotate(0deg) translateY(-3px)}
       const fib = `<path d="${path(false)}" fill="#f3eee2"/><path d="${path(false)}" fill="#fff" filter="url(#v)"/>`;
       const fiber = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${rough("a", ".55", 7)}${tex}
         <filter id="v" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".5 .03" numOctaves="3" seed="${seed + 1}"/><feColorMatrix values="0 0 0 0 .95 0 0 0 0 .93 0 0 0 0 .88 0 0 0 -1.4 1.25"/><feComposite in2="SourceGraphic" operator="in"/></filter></defs>
-        <g filter="url(#t)"><g filter="url(#a)">${fib}</g>
-        ${head ? "" : hairs(r, top, false, H, true, "#f3eee2", Math.round(W / 9), rt)}${foot ? "" : hairs(r, bot, true, H, true, "#f3eee2", Math.round(W / 9), rb)}</g></svg>`;
+        <filter id="sh" x="-2%" y="-10%" width="104%" height="120%" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="1" stdDeviation=".5" flood-color="rgb(40,25,5)" flood-opacity=".35"/><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="rgb(40,25,5)" flood-opacity=".18"/></filter>
+        <g filter="url(#sh)"><g filter="url(#t)"><g filter="url(#a)">${fib}</g>
+        ${head ? "" : hairs(r, top, false, H, true, "#f3eee2", Math.round(W / 9), rt)}${foot ? "" : hairs(r, bot, true, H, true, "#f3eee2", Math.round(W / 9), rb)}</g></g></svg>`;
       /* máscara del papel negro: corte interior definido, solo con un temblor leve y algún pelillo corto */
       const mask = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${rough("b", "1.1", 2.6)}</defs>
         <mask id="c" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#fff"/>${head ? "" : cracks(r, top, false, H, W)}${foot ? "" : cracks(r, bot, true, H, W)}</mask>
@@ -628,6 +697,29 @@ a.clip:hover,a.clip:focus-visible{transform:rotate(0deg) translateY(-3px)}
       night.style.webkitMaskImage = night.style.maskImage = svgURL(mask);
       night.style.webkitMaskSize = night.style.maskSize = "100% 100%";
       night.style.webkitMaskRepeat = night.style.maskRepeat = "no-repeat";
+      /* lo de arriba se ve al momento; después se pasa a imagen solo la franja de cada borde,
+         para que el navegador no recalcule los filtros cada vez que pinta (scroll, hover…) */
+      const ext = (pts, flatSide) => flatSide ? 60 : Math.ceil(Math.max(...pts.map(([, y, w]) => y + w))) + 70;
+      let Ht = Math.max(60, ext(top, head)), Hb = Math.max(60, ext(bot, foot));
+      if (Ht + Hb > H - 4) { Ht = H; Hb = 0; }
+      const gen = sec._gen = (sec._gen || 0) + 1, s = Math.min(devicePixelRatio || 1, 2);
+      setTimeout(() => { if (sec._gen !== gen) return;
+      const jobs = [bake(fiber, W, H, 0, Ht, s), bake(mask, W, H, 0, Ht, s)];
+      if (Hb) jobs.push(bake(fiber, W, H, H - Hb, Hb, s), bake(mask, W, H, H - Hb, Hb, s));
+      Promise.all(jobs).then(u => {
+        if (sec._gen !== gen || u.some(x => !x)) { u.forEach(x => x && URL.revokeObjectURL(x)); return; }
+        (sec._urls || []).forEach(x => URL.revokeObjectURL(x)); sec._urls = u;
+        const [fT, mT, fB, mB] = u;
+        sec.style.background = Hb ? `url(${fT}) 0 0/100% ${Ht}px no-repeat, url(${fB}) 0 100%/100% ${Hb}px no-repeat` : `url(${fT}) 0 0/100% 100% no-repeat`;
+        const set = (k, v) => { night.style["webkit" + k[0].toUpperCase() + k.slice(1)] = v; night.style[k] = v; };
+        if (Hb) {
+          set("maskImage", `url(${mT}), linear-gradient(#000,#000), url(${mB})`);
+          set("maskSize", `100% ${Ht}px, 100% calc(100% - ${Ht + Hb - 2}px), 100% ${Hb}px`);
+          set("maskPosition", `0 0, 0 ${Ht - 1}px, 0 100%`);
+        } else { set("maskImage", `url(${mT})`); set("maskSize", "100% 100%"); set("maskPosition", "0 0"); }
+        set("maskRepeat", "no-repeat");
+      });
+      }, 400);
     });
   }
   const reset = () => document.querySelectorAll(".dark").forEach(sec => { sec.style.background = ""; const n = sec.querySelector(".night"); n.style.maskImage = n.style.webkitMaskImage = "none"; });
@@ -744,13 +836,19 @@ $("spec").innerHTML = EPK.spec.filter(s => s[1]).map(([k,v,u],i) => u
 $("media").innerHTML = EPK.media.map(([n,t,u],i) => `<a class="card" href="${esc(u)}" ${ext} data-scribble="box" data-ink="${inks[i%3]}"><b>${esc(n)}</b><span class="tw">${esc(t)} ↗</span></a>`).join("");
 $("playlists").innerHTML = li(EPK.playlists);
 $("radio").innerHTML = li(EPK.radio);
-$("gallery").innerHTML = EPK.photos.map(([n,alt]) => `<a class="snap" href="fotos/${esc(n)}.JPG" ${ext} title="Abrir en color y alta resolución"><img src="fotos/web/bn/${esc(n)}.jpg" alt="Joaquín Fénix: ${esc(alt)}" loading="lazy" width="${n === "5" ? 1201 : 1600}" height="${n === "5" ? 1600 : 1201}"><img class="col" src="fotos/web/${esc(n)}.jpg" alt="" aria-hidden="true" loading="lazy" width="${n === "5" ? 1201 : 1600}" height="${n === "5" ? 1600 : 1201}"></a>`).join("");
+$("gallery").innerHTML = EPK.photos.map(([n,alt]) => `<a class="snap" href="fotos/${esc(n)}.JPG" ${ext} title="Abrir en color y alta resolución"><img src="fotos/web/bn/${esc(n)}.jpg" alt="Joaquín Fénix: ${esc(alt)}" loading="lazy" width="${n === "5" ? 1201 : 1600}" height="${n === "5" ? 1600 : 1201}"><img class="col" data-src="fotos/web/${esc(n)}.jpg" alt="" aria-hidden="true" width="${n === "5" ? 1201 : 1600}" height="${n === "5" ? 1600 : 1201}"></a>`).join("");
 $("downloads").innerHTML = EPK.downloads.filter(x => x[1]).map(([t,u],i) => `<a class="btn" href="${esc(u)}" ${ext} data-scribble="${i ? "box" : "hatch"}" data-ink="${i ? "black" : "red"}">${esc(t)}</a>`).join("");
 
 const mailto = "mailto:" + EPK.email + "?subject=" + encodeURIComponent("Booking Joaquín Fénix");
 /* [texto, enlace, icono, proporción] */
 $("redes").innerHTML = [["Spotify",EPK.spotifyArtist,"spotify","291/294"],["Instagram",EPK.instagram,"instagram","296/294"],["YouTube",EPK.youtube,"youtube","335/244"],["Email",mailto,"email","349/274"]]
   .filter(x => x[1]).map(([t,u,ic,ar]) => `<a href="${esc(u)}"${u.startsWith("mailto:") ? "" : " " + ext}><i class="dib" aria-hidden="true" style="--src:url(dibujos/red-${ic}.svg);aspect-ratio:${ar}"></i><span>${t}</span></a>`).join("");
+
+/* la versión en color de cada foto solo se descarga cuando alguien pasa el ratón (o el foco) por encima */
+document.querySelectorAll(".snap").forEach(a => {
+  const go = () => { const c = a.querySelector(".col[data-src]"); if (c) { c.src = c.dataset.src; c.removeAttribute("data-src"); } };
+  a.addEventListener("pointerenter", go); a.addEventListener("focus", go);
+});
 
 /* menú del móvil: despliega las secciones bajo el logo */
 {
