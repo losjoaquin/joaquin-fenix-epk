@@ -1505,8 +1505,8 @@ redrawAll();
   const camino = pts => "M" + pts.map(([x, y]) => P(x) + " " + P(y)).join("L") + "Z";
   const adentro = (pts, c, k = 1, e = 0) => pts.map(([x, y, w]) => { const q = typeof c === "function" ? c(x, y) : c, dx = q[0] - x, dy = q[1] - y, l = Math.hypot(dx, dy) || 1, m = w * k + e; return [x + dx / l * m, y + dy / l * m, w]; });
   const pelos = (r, pts, c, n, col) => { let d = ""; for (let i = 0; i < n; i++) { const [x, y, w] = pts[Math.floor(r() * pts.length)], q = typeof c === "function" ? c(x, y) : c, dx = q[0] - x, dy = q[1] - y, l = Math.hypot(dx, dy) || 1;
-      const len = 3 + Math.pow(r(), 1.6) * 14, a = (r() - .5) * 1.4, ux = dx / l, uy = dy / l, cs = Math.cos(a), sn = Math.sin(a), vx = ux * cs - uy * sn, vy = ux * sn + uy * cs;
-      const x0 = x + ux * w, y0 = y + uy * w; d += `M${P(x0)} ${P(y0)}Q${P(x0 + vx * len / 2 + (r() - .5) * 5)} ${P(y0 + vy * len / 2 + (r() - .5) * 5)} ${P(x0 + vx * len)} ${P(y0 + vy * len)}`; }
+      const len = 4 + Math.pow(r(), 1.8) * 12, a = (r() - .5) * 1.4, ux = dx / l, uy = dy / l, cs = Math.cos(a), sn = Math.sin(a), vx = ux * cs - uy * sn, vy = ux * sn + uy * cs;
+      const x0 = x - ux * 3, y0 = y - uy * 3; d += `M${P(x0)} ${P(y0)}Q${P(x0 + vx * len / 2 + (r() - .5) * 5)} ${P(y0 + vy * len / 2 + (r() - .5) * 5)} ${P(x0 + vx * len)} ${P(y0 + vy * len)}`; }
     return `<path d="${d}" fill="none" stroke="${col}" stroke-width=".6" stroke-linecap="round" opacity=".85"/>`; };
   /* filtros de la fibra (los mismos que el rasgado de las franjas negras) */
   const defs = seed => `<filter id="a" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="4" seed="${seed}" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter>
