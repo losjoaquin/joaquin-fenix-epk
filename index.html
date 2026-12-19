@@ -1031,7 +1031,7 @@ document.querySelectorAll(".snap").forEach(a => {
     let t = 0, on = false, off = 0, tipo = "mouse";
     const frame = () => {
       const a = R() < .2 ? .12 : .45 + R() * .55;                       /* cuánto abre la boca en este fotograma */
-      mand.style.translate = `0 ${f((1 - a) * -32)}px`; gar.style.scale = `1 ${a.toFixed(2)}`;
+      mand.style.translate = `0 ${f((1 - a) * -40)}px`; gar.style.scale = `1 ${a.toFixed(2)}`;
       root.style.translate = `${f((R() - .5) * 3)}px ${f((R() - .5) * 2)}px`; root.style.rotate = `${f((R() - .5) * 4)}deg`;
       gritos.forEach(p => { p.style.opacity = R() < .3 ? 0 : 1; p.style.translate = `${f(-R() * 6)}px ${f((R() - .5) * 3)}px`; });
     };
