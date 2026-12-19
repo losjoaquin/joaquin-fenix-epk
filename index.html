@@ -163,7 +163,9 @@ ul.plain li::before{content:"– ";color:var(--soft)}
 .members .inst .dib{position:relative;height:100%;max-width:150px;color:var(--ink)}
 /* batería y cuerdas como SVG en la página (por piezas) para poder tocarlas */
 .members .inst .dib-svg{display:block;height:100%;width:auto;max-width:150px;color:var(--ink);overflow:visible;transform:rotate(var(--r,0deg));touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.dib-svg g[data-p]{transform-box:fill-box}
+.dib-svg g[data-p]{transform-box:fill-box;transform-origin:50% 50%}
+.dib-svg{display:block;position:absolute;z-index:2;overflow:visible;transform:rotate(var(--r,0deg));pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.dib-svg.flow,.equipo .dib-svg,.members .inst .dib-svg{position:relative}
 @media (min-width:821px){.members .inst{height:118px}}
 .members b{display:block;font:400 28px/1 var(--f)}
 .members span{color:var(--soft);font-size:15px}
@@ -1015,6 +1017,87 @@ document.querySelectorAll(".snap").forEach(a => {
     svg.addEventListener("pointerenter", e => { if (e.pointerType !== "mouse") return; rasguea(); t = setInterval(rasguea, 900); });
     svg.addEventListener("pointerleave", () => clearInterval(t));
   }
+  /* ---- resto de dibujos por piezas ---- */
+  const hits = (svg, skip = ["fijo"]) => svg.querySelectorAll("g[data-p]").forEach(g => { if (skip.includes(g.dataset.p)) return;
+    const b = g.getBBox(), r = document.createElementNS(NS, "rect");
+    for (const [k, v] of Object.entries({ x: b.x - 3, y: b.y - 3, width: b.width + 6, height: b.height + 6, fill: "none", stroke: "none", "pointer-events": "all" })) r.setAttribute(k, v);
+    g.prepend(r); });
+  const G = (svg, p) => svg.querySelector(`g[data-p="${p}"]`);
+  const latido = (g, k = .12, ms = 220) => g && !calma.matches && g.animate([{ transform: "none" }, { transform: `scale(${1 + k})`, offset: .18 }, { transform: `scale(${1 - k / 3})`, offset: .5 }, { transform: "none" }], { duration: ms, easing: "ease-out" });
+  const tiembla = (el, ms = 300, px = 1.5) => !calma.matches && el.animate([{ translate: "0 0" }, { translate: `${-px}px ${px / 2}px` }, { translate: `${px}px ${-px / 2}px` }, { translate: `${-px / 2}px ${-px}px` }, { translate: "0 0" }], { duration: ms });
+  /* cada dibujo: start/stop para el bucle (ratón encima o un toque) y parte(p) al pulsar una pieza */
+  const motores = {
+    "pantalla-4x12": svg => { hits(svg); const conos = ["cono1", "cono2", "cono3", "cono4"]; let t = 0, n = 0;
+      return { start() { clearInterval(t); const paso = () => { conos.forEach((c, i) => latido(G(svg, c), (n + i) % 2 ? .08 : .14)); tiembla(svg, 200, 1); n++; }; paso(); t = setInterval(paso, 250); },
+        stop() { clearInterval(t); }, parte(p) { conos.includes(p) ? latido(G(svg, p), .16, 260) : conos.forEach(c => latido(G(svg, c), .12)); } }; },
+    "ampli-combo": svg => { hits(svg); const potes = [...Array(8)].map((_, i) => G(svg, "pote" + (i + 1))).filter(Boolean); let t = 0, n = 0;
+      const gira = (g, a, ms = 350) => g.animate([{ transform: g._a ? `rotate(${g._a}deg)` : "none" }, { transform: `rotate(${(g._a = a)}deg)` }], { duration: ms, easing: "cubic-bezier(.3,1.6,.5,1)", fill: "forwards" });
+      return { start() { clearInterval(t); n = 0; const paso = () => { latido(G(svg, "rejilla"), n % 2 ? .03 : .06, 230); tiembla(svg, 200, 1); if (n < potes.length) gira(potes[n], 140); n++; }; paso(); t = setInterval(paso, 250); },
+        stop() { clearInterval(t); potes.forEach(g => gira(g, 0, 500)); },
+        parte(p) { const g = G(svg, p); if (p.startsWith("pote")) gira(g, (g._a || 0) ? 0 : 140); else latido(G(svg, "rejilla"), .06, 260); } }; },
+    "potes-al-maximo-sueltos": svg => { hits(svg); const potes = ["gain", "volume", "master"]; let t = 0, n = 0;
+      const once = p => { const g = G(svg, p); if (!g || calma.matches) return;
+        g.animate([{ transform: "none" }, { transform: "rotate(58deg)", offset: .35 }, { transform: "rotate(46deg)", offset: .45 }, { transform: "rotate(54deg) translate(1px,-1px)", offset: .55 }, { transform: "rotate(50deg) translate(-1px,1px)", offset: .65 }, { transform: "rotate(52deg)", offset: .8 }, { transform: "none" }], { duration: 1300, easing: "ease-out" });
+        setTimeout(() => { chispa(g, getComputedStyle(svg).color); tiembla(svg, 250, 2); }, 420); };
+      return { start() { clearInterval(t); n = 0; const paso = () => once(potes[n++ % 3]); paso(); t = setInterval(paso, 450); }, stop() { clearInterval(t); }, parte(p) { potes.includes(p) ? once(p) : potes.forEach((q, i) => setTimeout(() => once(q), i * 150)); } }; },
+    "vinilo-single": svg => {
+      /* brazo del tocadiscos dibujado a mano: gira sobre su base, fuera del disco */
+      const j = (x, y) => `${(x + (Math.random() - .5) * 2).toFixed(1)} ${(y + (Math.random() - .5) * 2).toFixed(1)}`;
+      const brazo = document.createElementNS(NS, "g"); brazo.dataset.p = "brazo";
+      brazo.innerHTML = `<path d="M${j(392, 22)}L${j(386, 70)} ${j(352, 132)} ${j(322, 156)}" style="stroke-width:5"/><path d="M${j(394, 24)}L${j(388, 72)} ${j(354, 134)} ${j(324, 158)}" style="stroke-width:2"/>
+        <path d="M${j(314, 148)}L${j(336, 160)} ${j(326, 178)} ${j(304, 166)}Z" style="stroke-width:3"/><path d="M${j(310, 168)}L${j(304, 176)}" style="stroke-width:2.5"/>
+        <path d="M${j(380, 12)}L${j(404, 12)} ${j(406, 34)} ${j(380, 34)}Z" style="stroke-width:3.5"/><path d="M${j(384, 16)}L${j(402, 30)}M${j(386, 30)}L${j(400, 16)}" style="stroke-width:1.5"/>`;
+      svg.querySelector("g").append(brazo);
+      brazo.style.transformBox = "view-box"; brazo.style.transformOrigin = "392px 23px"; brazo.style.transform = "rotate(-28deg)";
+      const disco = G(svg, "disco"); let gira = null, on = false;
+      return { on: () => on,
+        start() { if (on || calma.matches) return; on = true;
+          brazo.animate([{ transform: "rotate(-28deg)" }, { transform: "rotate(0deg)" }], { duration: 450, easing: "ease-in-out", fill: "forwards" });
+          gira = disco.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }], { duration: 1800, iterations: Infinity, delay: 380 });
+          gira.updatePlaybackRate(1); },
+        stop() { if (!on) return; on = false; if (gira) { gira.updatePlaybackRate(.25); const g = gira; setTimeout(() => g.cancel(), 500); }
+          brazo.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(-28deg)" }], { duration: 450, easing: "ease-in-out", fill: "forwards" }); } }; },
+    "furgoneta-gira": svg => { let anims = [];
+      return { start() { if (anims.length || calma.matches) return; const o = { iterations: Infinity };
+        anims = [G(svg, "rueda1"), G(svg, "rueda2")].filter(Boolean).map(g => g.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }], { ...o, duration: 600 }));
+        const car = G(svg, "carroceria"); if (car) anims.push(car.animate([{ transform: "none" }, { transform: "translateY(-4px) rotate(-.6deg)", offset: .25 }, { transform: "translateY(0)", offset: .5 }, { transform: "translateY(-2px) rotate(.4deg)", offset: .75 }, { transform: "none" }], { ...o, duration: 500, easing: "steps(4)" }));
+        const vel = G(svg, "velocidad"); if (vel) anims.push(vel.animate([{ transform: "translateX(0)", opacity: 1 }, { transform: "translateX(-14px)", opacity: .3 }], { ...o, duration: 250, easing: "steps(2)" }));
+        const polvo = G(svg, "polvo"); if (polvo) anims.push(polvo.animate([{ transform: "translate(0,0) scale(1)", opacity: 1 }, { transform: "translate(-30px,-6px) scale(1.6)", opacity: 0 }], { ...o, duration: 700 }));
+        anims.push(svg.animate([{ translate: "0 0" }, { translate: "10px 0" }], { duration: 900, iterations: Infinity, direction: "alternate", easing: "ease-in-out" })); },
+        stop() { anims.forEach(a => a.cancel()); anims = []; } }; },
+    "megafono": svg => { let anims = [];
+      return { start() { if (anims.length || calma.matches) return;
+        ["onda1", "onda2", "onda3"].forEach((p, i) => { const g = G(svg, p); if (g) anims.push(g.animate([{ opacity: 0, transform: "translateX(-10px) scale(.8)" }, { opacity: 1, transform: "translateX(0) scale(1)", offset: .3 }, { opacity: 0, transform: "translateX(18px) scale(1.25)" }], { duration: 900, iterations: Infinity, delay: i * 220 })); });
+        anims.push(svg.animate([{ translate: "0 0" }, { translate: "-1px 1px" }, { translate: "1px -1px" }, { translate: "0 0" }], { duration: 250, iterations: Infinity, easing: "steps(3)" })); },
+        stop() { anims.forEach(a => a.cancel()); anims = []; } }; }
+  };
+  const animar = (svg, name) => {
+    const m = motores[name](svg); let off = 0, tipo = "mouse", fijo = false;
+    svg.addEventListener("pointerdown", e => { tipo = e.pointerType; });
+    svg.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") m.start(); });
+    svg.addEventListener("pointerleave", e => { if (e.pointerType === "mouse" && !fijo) m.stop(); });
+    svg.addEventListener("click", e => {
+      const g = e.target.closest("g[data-p]"), p = g && g.dataset.p;
+      if (name === "vinilo-single") { if (m.on() && (tipo !== "mouse" || fijo)) { fijo = false; m.stop(); } else { fijo = true; m.start(); } return; }
+      if (m.parte) { m.parte(p); if (tipo === "mouse") return; }
+      if (tipo !== "mouse" && !m.parte) { clearTimeout(off); m.start(); off = setTimeout(() => m.stop(), 2500); }
+    });
+  };
+  document.querySelectorAll(".d-pa,.d-ampli,.d-potes3,.d-vinilo,.d-furgo,.d-megafono").forEach(el => {
+    const m = el.style.getPropertyValue("--src").match(/dibujos\/([\w-]+)\.svg/), name = m && m[1];
+    if (!name || !motores[name]) return;
+    fetch(`dibujos/${name}.svg`).then(r => r.ok ? r.text() : Promise.reject()).then(txt => {
+      const svg = new DOMParser().parseFromString(txt, "image/svg+xml").documentElement;
+      if (svg.nodeName !== "svg") return;
+      svg.querySelectorAll("title,script,foreignObject").forEach(x => x.remove());
+      svg.setAttribute("aria-hidden", "true");
+      const node = document.importNode(svg, true);
+      node.setAttribute("class", el.className.replace(/\bdib\b/, "dib-svg").replace(/\bvivo\b|\bsuena\b/g, "").trim());
+      node.style.cssText = el.style.cssText;
+      el.replaceWith(node); animar(node, name);
+    }).catch(() => {});
+  });
+
   document.querySelectorAll(".members .inst .dib").forEach(el => {
     const m = el.style.getPropertyValue("--src").match(/dibujos\/([\w-]+)\.svg/), name = m && m[1];
     const tipo = name === "bateria" ? bateria : /^(guitarra|bajo)/.test(name || "") ? cuerdas : null;
