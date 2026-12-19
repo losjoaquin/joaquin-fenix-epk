@@ -146,10 +146,13 @@ ul.plain li::before{content:"– ";color:var(--soft)}
 .snap .col:not([src]){display:none}
 .snap .col{position:absolute;left:10px;top:10px;width:calc(100% - 20px);height:auto;filter:none;opacity:0;transition:opacity .25s}
 .snap:hover .col,.snap:focus-visible .col{opacity:1}
-.snap::before,.snap::after{content:"";position:absolute;width:92px;height:28px;background:var(--tape);box-shadow:0 1px 2px rgba(0,0,0,.08);
-  clip-path:polygon(0 8%,6% 0,12% 10%,20% 2%,30% 8%,40% 0,52% 6%,64% 0,76% 8%,88% 0,100% 6%,97% 50%,100% 94%,90% 100%,78% 92%,66% 100%,54% 94%,42% 100%,30% 92%,18% 100%,8% 94%,0 100%,3% 50%)}
-.snap::before{top:-12px;left:18px;transform:rotate(-7deg)}
-.snap::after{top:-10px;right:16px;transform:rotate(6deg)}
+/* celo de verdad: imágenes con arrugas, bordes rotos, brillo, textura y su sombra ya horneada (img/celo-1..4) */
+.snap::before,.snap::after{content:"";position:absolute;z-index:1;width:106px;height:34px;background:url(img/celo-1.webp) center/100% 100% no-repeat;pointer-events:none}
+.snap::before{top:-15px;left:12px;transform:rotate(-7deg)}
+.snap::after{top:-13px;right:10px;transform:rotate(6deg);background-image:url(img/celo-2.webp)}
+.snap:nth-child(even)::before{background-image:url(img/celo-3.webp)}
+.snap:nth-child(even)::after{background-image:url(img/celo-4.webp)}
+.snap:nth-child(3n)::before{background-image:url(img/celo-2.webp);transform:rotate(-4deg)}
 .snap .pie{position:absolute;right:14px;bottom:-34px;font-size:30px;color:var(--blue);transform:rotate(-4deg)}
 
 /* cifras */
@@ -192,7 +195,8 @@ ul.plain li::before{content:"– ";color:var(--soft)}
 
 /* directo */
 .clip{margin:0 0 30px;padding:22px 24px;background:#efe8d6;box-shadow:0 1px 2px rgba(0,0,0,.2),0 6px 16px rgba(60,40,10,.12);transform:rotate(var(--rot,-1deg));position:relative}
-.clip::before{content:"";position:absolute;top:-12px;left:50%;width:84px;height:24px;margin-left:-42px;background:var(--tape);transform:rotate(-3deg)}
+.clip::before{content:"";position:absolute;top:-15px;left:50%;width:100px;height:32px;margin-left:-50px;background:url(img/celo-3.webp) center/100% 100% no-repeat;transform:rotate(-3deg);pointer-events:none}
+.clip:nth-child(even)::before{background-image:url(img/celo-1.webp);transform:rotate(2deg)}
 .clip p{margin:0 0 10px}
 .clip cite{font-style:normal;font-size:14px;color:var(--soft)}
 .spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:30px;margin-top:46px}
