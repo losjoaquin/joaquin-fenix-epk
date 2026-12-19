@@ -166,7 +166,7 @@ ul.plain li::before{content:"– ";color:var(--soft)}
 .dib-svg g[data-p]{transform-box:fill-box;transform-origin:50% 50%}
 .dib-svg{display:block;position:absolute;z-index:2;overflow:visible;transform:rotate(var(--r,0deg));pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .dib-svg.flow,.equipo .dib-svg,.members .inst .dib-svg{position:relative}
-@media (min-width:821px){.members .inst{height:118px}.equipo{margin-top:56px}.equipo .d-potes3{margin-right:24px}}
+@media (min-width:821px){.members .inst{height:118px}.equipo{margin-top:84px}.equipo .d-potes3{margin-right:24px}}
 .members b{display:block;font:400 28px/1 var(--f)}
 .members span{color:var(--soft);font-size:15px}
 
@@ -1069,17 +1069,25 @@ document.querySelectorAll(".snap").forEach(a => {
         `<path d="${rayos}" style="stroke:currentColor;stroke-width:8"/><path d="${rayos}" style="stroke:${rojo()};stroke-width:4.5"/>` +
         `<path d="${vib}" style="stroke-width:1.6"/></g>`;
     };
+    let golpes = [];
+    const retumbar = () => {                                              /* los 4 conos bombean a destiempo, como un bombo a todo volumen */
+      if (!el.pa) return;
+      golpes = [1, 2, 3, 4].map(i => G(el.pa, "cono" + i)).filter(Boolean).map((g, i) => g.animate(
+        [{ transform: "scale(1)" }, { transform: "scale(1.16)", offset: .18 }, { transform: "scale(.9)", offset: .45 }, { transform: "scale(1.05)", offset: .7 }, { transform: "scale(1)" }],
+        { duration: 300 + i % 2 * 40, iterations: Infinity, delay: [0, 90, 150, 60][i], easing: "steps(5)" }));
+    };
     const start = () => {
       clearTimeout(quieto); if (on) return; on = true; timers.forEach(clearTimeout); timers = [];
       ["gain", "volume", "master"].forEach((p, i) => timers.push(setTimeout(() => crank(p), i * 160)));
       knobs(true);
       timers.push(setTimeout(() => { if (!on || !amps().length) return;
         fx = document.createElementNS(NS, "svg"); fx.setAttribute("class", "fx"); fx.setAttribute("aria-hidden", "true");
-        fx.style.color = getComputedStyle(amps()[0]).color; document.body.append(fx); frame(); t = setInterval(frame, 125); }, 480));
+        fx.style.color = getComputedStyle(amps()[0]).color; document.body.append(fx); frame(); t = setInterval(frame, 125);
+        retumbar(); }, 480));
     };
     const stop = () => { if (!on) return; on = false; clearInterval(t); timers.forEach(clearTimeout); timers = []; if (fx) fx.remove(); fx = null;
       [...amps(), el.potes].filter(Boolean).forEach(s => { s.style.translate = s.style.rotate = s.style.scale = ""; });
-      potesAbajo(); knobs(false); };
+      golpes.forEach(a => a.cancel()); golpes = []; potesAbajo(); knobs(false); };
     return { add(k, svg) { el[k] = svg; return { start, stop: () => { clearTimeout(quieto); quieto = setTimeout(stop, 180); } }; } };
   })();
   /* cada dibujo: start/stop para el bucle (ratón encima o un toque) y parte(p) al pulsar una pieza */
