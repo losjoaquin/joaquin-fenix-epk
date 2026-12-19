@@ -371,6 +371,8 @@ html.garabato .dark .steps .next .t{background-image:linear-gradient(100deg,tran
 /* RASGADO: con el scroll la hoja del cuaderno se rasga y deja ver, sobre papel negro, un trozo de papel arrancado
    con "Un set compacto…" y los amplis. Bordes con la misma fibra deshilachada que las franjas negras. */
 .agujero{display:none}
+html.rasgado .rasgable{--ink:#ece3cf;--soft:#a89b85;--red:#ff5d4f;color:var(--ink)}
+html.rasgado .rasgable .tw{filter:url(#bleed-dark)}
 html.rasgado .con-rasgon{position:relative}
 html.rasgado .rasgable{z-index:1}
 html.rasgado .agujero.rasgon{z-index:2}
@@ -1478,8 +1480,8 @@ redrawAll();
 }
 </script>
 <script>
-/* VERSIÓN RASGADO (sobre Garabato). La hoja se raja en una grieta que baja y se va abriendo en un agujero de bordes
-   rotos; dentro, sobre papel negro, aparece un trozo de papel arrancado con el texto y los amplis.
+/* VERSIÓN RASGADO (sobre Garabato). La hoja se raja en diagonal (de la esquina de arriba a la izquierda a la de abajo
+   a la derecha) y la raja se va abriendo en un agujero de bordes rotos; dentro, fondo negro con el texto y los amplis en blanco.
    Como las franjas negras: fibra blanca deshilachada con textura y pelillos, corte interior definido.
    Cada paso del rasgado se pasa a imagen una sola vez (16 pasos, ~8 fps de cuaderno) y el scroll solo elige cuál. */
 {
@@ -1501,8 +1503,8 @@ redrawAll();
       d += 2 + Math.pow(r(), 2) * 11; }
     return pts; };
   const camino = pts => "M" + pts.map(([x, y]) => P(x) + " " + P(y)).join("L") + "Z";
-  const adentro = (pts, c, k = 1, e = 0) => pts.map(([x, y, w]) => { const dx = c[0] - x, dy = c[1] - y, l = Math.hypot(dx, dy) || 1, m = w * k + e; return [x + dx / l * m, y + dy / l * m, w]; });
-  const pelos = (r, pts, c, n, col) => { let d = ""; for (let i = 0; i < n; i++) { const [x, y, w] = pts[Math.floor(r() * pts.length)], dx = c[0] - x, dy = c[1] - y, l = Math.hypot(dx, dy) || 1;
+  const adentro = (pts, c, k = 1, e = 0) => pts.map(([x, y, w]) => { const q = typeof c === "function" ? c(x, y) : c, dx = q[0] - x, dy = q[1] - y, l = Math.hypot(dx, dy) || 1, m = w * k + e; return [x + dx / l * m, y + dy / l * m, w]; });
+  const pelos = (r, pts, c, n, col) => { let d = ""; for (let i = 0; i < n; i++) { const [x, y, w] = pts[Math.floor(r() * pts.length)], q = typeof c === "function" ? c(x, y) : c, dx = q[0] - x, dy = q[1] - y, l = Math.hypot(dx, dy) || 1;
       const len = 3 + Math.pow(r(), 1.6) * 14, a = (r() - .5) * 1.4, ux = dx / l, uy = dy / l, cs = Math.cos(a), sn = Math.sin(a), vx = ux * cs - uy * sn, vy = ux * sn + uy * cs;
       const x0 = x + ux * w, y0 = y + uy * w; d += `M${P(x0)} ${P(y0)}Q${P(x0 + vx * len / 2 + (r() - .5) * 5)} ${P(y0 + vy * len / 2 + (r() - .5) * 5)} ${P(x0 + vx * len)} ${P(y0 + vy * len)}`; }
     return `<path d="${d}" fill="none" stroke="${col}" stroke-width=".6" stroke-linecap="round" opacity=".85"/>`; };
@@ -1538,18 +1540,25 @@ redrawAll();
     const papel = `<defs>${defs(11)}</defs><g filter="url(#t)"><g filter="url(#a)"><path d="${camino(trozo)}" fill="#f6f2ea"/><path d="${camino(trozo)}" fill="#fff" filter="url(#v)"/></g>
       <g filter="url(#b)"><path d="${camino(trozoIn)}" fill="#ece5d4"/></g></g>${pelos(rng(9), adentro(trozo, c, -1), [W - c[0], H - c[1]], Math.round((W + H) / 5), "#f6f2ea")}`;
     const gen = o.gen = (o.gen || 0) + 1, cx = c[0] + (r() - .5) * W * .1, cy = H * .38;
-    const paso = k => { const p = k / N, hv = 1 - Math.pow(1 - cl(p / .45), 2), e = cl((p - .2) / .8), wv = .025 + .975 * (e * e * (3 - 2 * e));
-      return lleno.map(([x, y, fw]) => [cx + (x - cx) * wv + Math.sin(y * .13) * 3 * (1 - wv), cy + (y - cy) * hv, fw * (.35 + .65 * Math.min(1, wv * 4))]); };
-    const tareas = [hornea(papel, W, H)];
-    for (let k = 1; k <= N; k++) { const pts = paso(k), inn = adentro(pts, [cx, cy + (H * .5 - cy) * 0]), rk = rng(77 + k);
-      const fuera = adentro(pts, [cx, cy], -1.15), medio = adentro(pts, [cx, cy], -.45), corte = adentro(pts, [cx, cy], 0, 2.5);
+    /* la raja va en diagonal: nace en la esquina de arriba a la izquierda, baja hasta la de abajo a la derecha y luego se abre */
+    const O = [PAD - 10, PAD - 10], DX = W - 2 * PAD + 20, DY = H - 2 * PAD + 20, L = Math.hypot(DX, DY), d = [DX / L, DY / L], n = [-d[1], d[0]];
+    const paso = k => { const p = k / N, hv = 1 - Math.pow(1 - cl(p / .5), 2), e = cl((p - .25) / .75), wv = .02 + .98 * (e * e * (3 - 2 * e));
+      const pts = lleno.map(([x, y, fw]) => { const u = (x - O[0]) * d[0] + (y - O[1]) * d[1], v = (x - O[0]) * n[0] + (y - O[1]) * n[1];
+        const uu = u * hv, vv = v * wv + Math.sin(u * .09) * 4 * (1 - wv);
+        return [O[0] + d[0] * uu + n[0] * vv, O[1] + d[1] * uu + n[1] * vv, fw * (.35 + .65 * Math.min(1, wv * 4))]; });
+      /* hacia dónde está "dentro": el eje de la raja mientras es estrecha, el centro cuando ya es un agujero */
+      const L2 = L * hv, ref = (x, y) => { const t = cl((x - O[0]) * d[0] + (y - O[1]) * d[1], 0, L2), a = [O[0] + d[0] * t, O[1] + d[1] * t]; return [a[0] + (c[0] - a[0]) * wv, a[1] + (c[1] - a[1]) * wv]; };
+      return { pts, ref }; };
+    const tareas = [Promise.resolve(null)];
+    for (let k = 1; k <= N; k++) { const { pts, ref } = paso(k), rk = rng(77 + k);
+      const fuera = adentro(pts, ref, -1.15), medio = adentro(pts, ref, -.45), corte = adentro(pts, ref, 0, 2.5);
       const borde = `<defs>${defs(23)}<mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#fff"/><g filter="url(#b)"><path d="${camino(corte)}" fill="#000"/></g></mask>
         <filter id="s" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="4"/></filter>
         <mask id="n" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><path d="${camino(corte)}" fill="#fff"/></mask></defs>
         <g mask="url(#n)"><path d="${camino(corte)}" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="16" filter="url(#s)"/></g>
         <g mask="url(#m)"><g filter="url(#t)"><g filter="url(#a)"><path d="${camino(fuera)}" fill="#f7f3ec"/><path d="${camino(fuera)}" fill="#fff" filter="url(#v)"/></g>
-        <g filter="url(#b)"><path d="${camino(medio)}" fill="#e4ddcf"/></g></g></g>${pelos(rk, corte, [cx, cy], Math.round((W + H) / 7), "#f6f2ea")}`;
-      const negro = `<defs>${defs(23)}</defs><path d="${camino(pts)}" fill="#171412"/>`;
+        <g filter="url(#b)"><path d="${camino(medio)}" fill="#e4ddcf"/></g></g></g>${pelos(rk, corte, ref, Math.round((W + H) / 7), "#f6f2ea")}`;
+      const negro = `<path d="${camino(pts)}" fill="#191614"/>`;
       tareas.push(hornea(borde, W, H), hornea(negro, W, H)); o["pts" + k] = pts; }
     Promise.all(tareas).then(u => { if (o.gen !== gen) { u.forEach(x => x && URL.revokeObjectURL(x)); return; }
       (o.urls || []).forEach(x => x && URL.revokeObjectURL(x)); o.urls = u; o.papel = u[0];
@@ -1563,7 +1572,7 @@ redrawAll();
     if (k === S.paso) return; S.paso = k;
     if (k === 0) { S.t.style.setProperty("--hueco", "polygon(0 0,0 0,0 0)"); S.ag.style.backgroundImage = S.bo.style.backgroundImage = "none"; return; }
     const f = S.frames[k - 1]; S.t.style.setProperty("--hueco", f.hueco);
-    S.ag.style.backgroundImage = `url(${S.papel}),url(${f.negro})`; S.bo.style.backgroundImage = `url(${f.borde})`; S.ag.style.backgroundSize = S.bo.style.backgroundSize = "100% 100%";
+    S.ag.style.backgroundImage = `url(${f.negro})`; S.bo.style.backgroundImage = `url(${f.borde})`; S.ag.style.backgroundSize = S.bo.style.backgroundSize = "100% 100%";
   };
   const pide = () => { if (!raf) raf = requestAnimationFrame(frame); };
   window.rasgado = v => { on = v; if (v) { if (!S) S = montar(); if (S) { S.paso = -1; pide(); [400, 1500, 3500].forEach(ms => setTimeout(pide, ms)); } } };
