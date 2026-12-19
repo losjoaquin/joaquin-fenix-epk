@@ -386,10 +386,20 @@ html.loca,html.loca *{cursor:url(img/pua.png) 8 6,auto}
 html.loca a,html.loca button,html.loca a *,html.loca button *,html.loca .dib-svg,html.loca .dib-svg *{cursor:url(img/pua.png) 8 6,pointer}
 @media (max-width:820px){html.loca .hero .sticker{top:34px!important}html.loca .sticker{width:86px;height:86px;font-size:16px;padding:10px}html.loca .sticker.etiqueta{font-size:17px}
   .versiones{left:8px;bottom:8px;font-size:15px}.versiones span{display:none}}
+
+/* ============================================================
+   VERSIÓN GARABATO (?v=garabato): muchos más dibujos que se dibujan
+   y desdibujan con el scroll, y el dibujo del LP tachado que se
+   destapa al pasar por él. Todo bajo html.garabato.
+   ============================================================ */
+.extra,.tachones{display:none}
+html.garabato .extra{display:block;position:absolute;z-index:3;pointer-events:none;overflow:visible}
+html.garabato .tachones{display:block;position:absolute;inset:0;z-index:2;pointer-events:none;overflow:visible}
+html.garabato .tachones path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
-<div class="versiones" role="group" aria-label="Versión del EPK"><span>Versión</span><button type="button" data-v="cuaderno" aria-pressed="true">Cuaderno</button><button type="button" data-v="loca" aria-pressed="false">Loca</button></div>
+<div class="versiones" role="group" aria-label="Versión del EPK"><span>Versión</span><button type="button" data-v="cuaderno" aria-pressed="true">Cuaderno</button><button type="button" data-v="loca" aria-pressed="false">Loca</button><button type="button" data-v="garabato" aria-pressed="false">Garabato</button></div>
 <div class="paper">
   <i class="mottle"></i><i class="fiber"></i><i class="grain"></i><i class="specks"></i><i class="light"></i><i class="edge"></i>
 <div class="page">
@@ -1372,6 +1382,102 @@ redrawAll();
 }
 </script>
 <script>
+/* VERSIÓN GARABATO */
+{
+  const NS = "http://www.w3.org/2000/svg";
+  const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  /* [sección, dibujo, lado, arriba (px), ancho, giro, color, ¿también en móvil?] */
+  const EXTRAS = [
+    ["header.hero", "estrella-mini", "L", 10, 70, -12, "red", 0], ["header.hero", "exclamaciones", "R", 70, 80, 10, "red", 0], ["header.hero", "destello", "L", 330, 70, 0, "blue", 0],
+    ["#bio", "auriculares", "L", 110, 95, -8, "", 1], ["#bio", "corazon-mini", "R", 230, 64, 12, "red", 0], ["#bio", "palabra-diy", "R", 520, 110, -6, "blue", 1], ["#bio", "lata-cerveza", "L", 520, 56, 8, "", 0],
+    ["#musica", "casete", "L", 230, 100, -10, "", 1], ["#musica", "palabra-nuevo-disco", "R", 150, 120, 6, "", 0], ["#musica", "llamas", "L", 720, 90, 0, "red", 0], ["#musica", "ondas-sonido", "R", 880, 64, 0, "", 1],
+    ["#directo", "palabra-en-directo", "L", 30, 112, -8, "red", 0], ["#directo", "foco-escenario", "R", 10, 84, 14, "", 1], ["#directo", "cable-jack", "L", 470, 100, 0, "", 0], ["#directo", "pedal-fuzz", "R", 560, 84, -8, "blue", 0], ["#directo", "setlist", "L", 860, 76, 6, "", 1], ["#directo", "baquetas", "R", 930, 76, -12, "red", 0],
+    ["#prensa", "lineas-grito", "L", 150, 100, -6, "red", 0], ["#prensa", "palabra-loud", "R", 430, 126, 8, "", 1], ["#prensa", "asterisco", "L", 500, 56, 0, "blue", 0],
+    ["#fotos", "imperdible", "L", 50, 90, -20, "", 1], ["#fotos", "corazon-roto", "L", 420, 88, 8, "red", 0], ["#fotos", "flecha-rayo", "R", 280, 78, 6, "red", 0], ["#fotos", "microfono-pie", "R", 600, 58, -6, "", 1],
+    ["#fotos", "estrella", "L", 720, 78, 10, "blue", 0], ["#fotos", "salpicadura", "R", 980, 100, 0, "", 0], ["#fotos", "palabra-ruido", "L", 1060, 112, -8, "red", 1], ["#fotos", "rayo", "R", 1250, 60, 12, "blue", 0],
+    ["#fotos", "mancha-rizos", "L", 1300, 100, 0, "", 0], ["#prensa", "palabra-tour", "L", 320, 100, -4, "", 0]
+  ];
+  let on = false, cargado = false, raf = 0, extras = [], tach = null;
+  const cache = new WeakMap();
+  /* cada dibujo en línea: sus trazos con su longitud, para pintarlos con stroke-dashoffset */
+  const trazos = svg => { let t = cache.get(svg); if (t) return t;
+    t = { last: -1, paths: [...svg.querySelectorAll("path")].map(path => { let L = 0; try { L = path.getTotalLength(); } catch (e) {} return { path, L: L + 2 }; }).filter(x => x.L > 2) };
+    t.paths.forEach(x => { x.path.style.strokeDasharray = `${x.L.toFixed(1)} ${x.L.toFixed(1)}`; });
+    cache.set(svg, t); return t; };
+  /* p de 0 a 1: cuánto está pintado. Los trazos salen uno detrás de otro, en orden de dibujo */
+  const pinta = (t, p) => { if (Math.abs(t.last - p) < .004) return; t.last = p; const n = t.paths.length, k = 5;
+    t.paths.forEach((x, i) => { const loc = cl((p * (n + k) - i) / k); x.path.style.strokeDashoffset = (x.L * (1 - loc)).toFixed(1); }); };
+  const limpia = svg => { const t = cache.get(svg); if (!t) return; t.paths.forEach(x => { x.path.style.strokeDasharray = x.path.style.strokeDashoffset = ""; }); cache.delete(svg); };
+  const progreso = r => cl((innerHeight * .98 - r.top) / (innerHeight * .5));
+  const coloca = () => {
+    const movil = innerWidth <= 820;
+    const usados = new Set();
+    extras.forEach(({ el, spec: [sel, , lado, top, w0, rot, , enMovil] }) => {
+      const sec = document.querySelector(sel); if (!sec) return; const sr = sec.getBoundingClientRect();
+      const h = sec.querySelector("h1,h2"), hr = h && h.getBoundingClientRect(), m = hr ? hr.left : 24;
+      /* en el móvil no hay márgenes: un dibujo por sección, en el hueco a la derecha del título */
+      if (movil && (!enMovil || usados.has(sel) || !hr)) { el.style.display = "none"; return; }
+      el.style.display = "";
+      if (movil) { usados.add(sel); const w = Math.min(76, innerWidth - hr.right - 16);
+        if (w < 40) { el.style.display = "none"; return; }
+        el.style.width = w + "px"; el.style.left = (innerWidth - w - 10 - sr.left) + "px"; el.style.top = (hr.top - sr.top - 6) + "px"; el.style.rotate = rot + "deg"; return; }
+      const w = Math.min(w0, Math.max(44, m * .85)), x = lado === "L" ? m / 2 - w / 2 : innerWidth - m / 2 - w / 2;
+      el.style.width = w + "px"; el.style.left = (x - sr.left) + "px"; el.style.top = top + "px"; el.style.rotate = rot + "deg"; });
+  };
+  /* tachones del dibujo del LP: garabatos gordos a rotulador generados una vez */
+  const tachar = () => {
+    const fig = document.querySelector(".portada-lp"); if (!fig) return null;
+    let sd = 31; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    const svg = document.createElementNS(NS, "svg"); svg.setAttribute("class", "tachones"); svg.setAttribute("aria-hidden", "true");
+    /* coordenadas en píxeles de la tarjeta (sin estirar), para que el trazo a trozos cuadre con su longitud */
+    const W = fig.offsetWidth || 276, H = fig.offsetHeight || 517, sx = W / 100, sy = H / 200;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const tinta = ["#141110", "#141110", "#141110", "var(--red)", "#141110", "var(--blue)"];
+    const P = (pts, w, c) => `<path d="M${pts.map(([x, y]) => (x * sx).toFixed(1) + " " + (y * sy).toFixed(1)).join("L")}" style="stroke:${c};stroke-width:${w}"/>`;
+    let o = "";
+    for (let k = 0; k < 9; k++) {                       /* zigzags apretados que barren el dibujo */
+      const y0 = 8 + R() * 170, h = 14 + R() * 30, pts = [], n = 18 + Math.floor(R() * 14), ang = (R() - .5) * .6;
+      for (let i = 0; i <= n; i++) { const x = 6 + 88 * i / n + (R() - .5) * 4, y = y0 + (i % 2 ? h : 0) + (R() - .5) * 6 + (x - 50) * ang; pts.push([x, y]); }
+      o += P(pts, 5 + R() * 5, tinta[k % tinta.length]);
+    }
+    for (let k = 0; k < 4; k++) {                       /* espirales encima de las caras */
+      const cx = 25 + R() * 50, cy = 18 + R() * 120, pts = [];
+      for (let a = 0; a < Math.PI * 10; a += .35) { const r = 6 + a * 1.1 + R() * 2; pts.push([cx + Math.cos(a) * r * .9, cy + Math.sin(a) * r * 1.4]); }
+      o += P(pts, 4 + R() * 3, k % 2 ? "var(--red)" : "#141110");
+    }
+    o += P([[4, 6], [50, 100], [96, 194]], 9, "#141110") + P([[96, 8], [50, 100], [4, 192]], 9, "#141110");     /* X enorme */
+    for (let k = 0; k < 5; k++) { const y = 20 + R() * 160; o += P([[2, y], [35, y + (R() - .5) * 10], [70, y + (R() - .5) * 10], [98, y + (R() - .5) * 8]], 7 + R() * 5, tinta[k]); }
+    svg.innerHTML = o; fig.append(svg); return { fig, svg, t: null };
+  };
+  const frame = () => { raf = 0; if (!on) return;
+    document.querySelectorAll(".dib-svg, .extra").forEach(svg => { const r = svg.getBoundingClientRect(); if (r.bottom < -200 || r.top > innerHeight + 200) return;
+      pinta(trazos(svg), progreso(r)); });
+    document.querySelectorAll(".dib:not([class*=red-])").forEach(el => { if (el.closest(".redes")) return; const r = el.getBoundingClientRect(); if (r.bottom < -200 || r.top > innerHeight + 200) return;
+      el.style.clipPath = `inset(0 ${((1 - progreso(r)) * 100).toFixed(1)}% 0 0)`; });
+    if (tach) { if (!tach.t) tach.t = trazos(tach.svg);
+      const r = tach.fig.getBoundingClientRect(), d = (r.top + r.height / 2 - innerHeight / 2) / (innerHeight / 2);
+      pinta(tach.t, cl((Math.abs(d) - .22) / .55)); }
+  };
+  const pide = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  const cargar = () => { cargado = true;
+    EXTRAS.forEach(spec => fetch(`dibujos/extra/${spec[1]}.svg`).then(r => r.ok ? r.text() : Promise.reject()).then(txt => {
+      const svg = new DOMParser().parseFromString(txt, "image/svg+xml").documentElement; if (svg.nodeName !== "svg") return;
+      svg.querySelectorAll("title,script,foreignObject").forEach(x => x.remove());
+      const el = document.importNode(svg, true); el.setAttribute("class", "extra"); el.setAttribute("aria-hidden", "true");
+      if (spec[6]) el.style.color = `var(--${spec[6]})`;
+      const sec = document.querySelector(spec[0]); if (!sec) return; sec.append(el); extras.push({ el, spec }); coloca(); pide();
+    }).catch(() => {}));
+    tach = tachar();
+  };
+  window.garabato = v => { on = v;
+    if (v) { if (!cargado) cargar(); coloca(); pide(); [600, 1500, 3000].forEach(ms => setTimeout(pide, ms)); return; }
+    document.querySelectorAll(".dib-svg, .extra").forEach(limpia); if (tach) { limpia(tach.svg); tach.t = null; }
+    document.querySelectorAll(".dib").forEach(el => el.style.clipPath = ""); };
+  addEventListener("scroll", pide, { passive: true });
+  addEventListener("resize", () => { if (on) { coloca(); pide(); } });
+}
+</script>
+<script>
 /* VERSIÓN LOCA: letras recortadas de revista en los títulos, pegatinas, fotocopias, fosforito y púa de cursor.
    El selector cambia en vivo y guarda la elección en la dirección (?v=loca) para poder compartirla. */
 {
@@ -1410,11 +1516,12 @@ redrawAll();
   /* selector */
   const btns = [...document.querySelectorAll(".versiones button")];
   const pon = v => { document.documentElement.classList.toggle("loca", v === "loca");
+    document.documentElement.classList.toggle("garabato", v === "garabato"); window.garabato && window.garabato(v === "garabato");
     btns.forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v));
-    try { const u = new URL(location.href); v === "loca" ? u.searchParams.set("v", "loca") : u.searchParams.delete("v"); history.replaceState(null, "", u); } catch (e) {}
+    try { const u = new URL(location.href); v !== "cuaderno" ? u.searchParams.set("v", v) : u.searchParams.delete("v"); history.replaceState(null, "", u); } catch (e) {}
     requestAnimationFrame(() => window.rasgar && window.rasgar()); };
   btns.forEach(b => b.addEventListener("click", () => pon(b.dataset.v)));
-  pon(new URLSearchParams(location.search).get("v") === "loca" ? "loca" : "cuaderno");
+  const v0 = new URLSearchParams(location.search).get("v"); pon(["loca", "garabato"].includes(v0) ? v0 : "cuaderno");
 }
 </script>
 </body>
