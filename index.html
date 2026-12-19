@@ -1026,22 +1026,25 @@ document.querySelectorAll(".snap").forEach(a => {
     const abre = ["boca", "mandibula", "garganta", "gritos", "cabeza-canta"].map(q).filter(Boolean), cierra = ["rejilla-boca", "cabeza"].map(q).filter(Boolean);
     const mand = q("mandibula"), gar = q("garganta"), gritos = q("gritos") ? [...q("gritos").children] : [];
     if (!mand || !gar) return;
-    gar.style.transformOrigin = "50% 0"; root.style.transformBox = "fill-box"; root.style.transformOrigin = "50% 90%";
-    const R = Math.random, f = n => n.toFixed(1);
-    let t = 0, on = false, off = 0, tipo = "mouse";
+    /* origen fijo (en coordenadas del dibujo) para que el balanceo no salte cuando la boca cambia de tamaño */
+    gar.style.transformOrigin = "50% 0"; root.style.transformBox = "view-box"; root.style.transformOrigin = "120px 430px";
+    const suave = "translate .11s ease-out, scale .11s ease-out, rotate .25s ease-in-out";
+    [mand, gar, root].forEach(g => g.style.transition = suave);
+    const silabas = [.9, .45, 1, .7, .95, .3, .85, 1, .55, .9, .75, .4];   /* aperturas de la boca, como sílabas cantadas */
+    let t = 0, n = 0, on = false, off = 0, tipo = "mouse", ondas = [];
     const frame = () => {
-      const a = R() < .2 ? .12 : .45 + R() * .55;                       /* cuánto abre la boca en este fotograma */
-      mand.style.translate = `0 ${f((1 - a) * -40)}px`; gar.style.scale = `1 ${a.toFixed(2)}`;
-      root.style.translate = `${f((R() - .5) * 3)}px ${f((R() - .5) * 2)}px`; root.style.rotate = `${f((R() - .5) * 4)}deg`;
-      gritos.forEach(p => { p.style.opacity = R() < .3 ? 0 : 1; p.style.translate = `${f(-R() * 6)}px ${f((R() - .5) * 3)}px`; });
+      const a = silabas[n % silabas.length];
+      mand.style.translate = `0 ${((1 - a) * -40).toFixed(1)}px`; gar.style.scale = `1 ${a}`;
+      if (n % 2 === 0) root.style.rotate = `${n % 4 ? -1.5 : 1.5}deg`;
+      n++;
     };
-    const start = () => { if (on || calma.matches) return; on = true;
+    const start = () => { if (on || calma.matches) return; on = true; n = 0;
       abre.forEach(g => g.style.opacity = 1); cierra.forEach(g => g.style.opacity = 0);
-      svg.animate([{ scale: "1" }, { scale: "1.08" }, { scale: "1" }], { duration: 220, easing: "ease-out" });
+      ondas = gritos.map((p, i) => p.animate([{ opacity: 0, translate: "4px 0" }, { opacity: 1, offset: .3 }, { opacity: 0, translate: "-8px 0" }],
+        { duration: 700, iterations: Infinity, delay: i * 90, easing: "ease-out", fill: "backwards" }));
       frame(); t = setInterval(frame, 125); };
-    const stop = () => { if (!on) return; on = false; clearInterval(t);
-      [...abre, ...cierra].forEach(g => g.style.opacity = ""); mand.style.translate = gar.style.scale = root.style.translate = root.style.rotate = "";
-      gritos.forEach(p => { p.style.opacity = p.style.translate = ""; }); };
+    const stop = () => { if (!on) return; on = false; clearInterval(t); ondas.forEach(a => a.cancel()); ondas = [];
+      [...abre, ...cierra].forEach(g => g.style.opacity = ""); mand.style.translate = gar.style.scale = root.style.rotate = ""; };
     svg.addEventListener("pointerdown", e => { tipo = e.pointerType; });
     svg.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") start(); });
     svg.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") stop(); });
