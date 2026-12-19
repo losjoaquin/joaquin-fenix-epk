@@ -305,7 +305,9 @@ a.clip:hover,a.clip:focus-visible{transform:rotate(0deg) translateY(-3px)}
 @keyframes grita{0%{transform:rotate(var(--r))}33%{transform:rotate(calc(var(--r) - 2deg)) translate(-1px,0)}66%{transform:rotate(calc(var(--r) + 1deg)) translate(1px,-1px)}}
 .fx{position:absolute;z-index:20;pointer-events:none;overflow:visible}
 .fx path{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
-@media (prefers-reduced-motion:reduce){.dib{animation:none!important}.fx{display:none}}
+/* con "reducir movimiento" (en Android lo activan también el ahorro de batería y "quitar animaciones") solo se paran
+   las animaciones automáticas; las que lanza la persona al tocar o pasar el ratón por un dibujo se mantienen */
+@media (prefers-reduced-motion:reduce){.dib:not(.vivo){animation:none!important}}
 @media (max-width:820px){
   .ancho{display:none!important}
   .d-pua{width:56px;left:-14px;bottom:-22px}
@@ -908,7 +910,7 @@ document.querySelectorAll(".snap").forEach(a => {
   const efecto = { cuerda: (w, h, t) => fx.vibra(w, h, t), micro: (w, h, t) => fx.ondasDer(w, h * .3, t, 1.2), bateria: (w, h, t) => fx.estallido(w, h, t, 7, .35),
     vinilo: () => "", potes: (w, h, t) => fx.estallido(w, h, t, 11, .4), ampli: (w, h, t) => fx.ondas(w, h, t) + (t % 3 ? "" : fx.estallido(w, h, t, 6, .4)),
     furgo: (w, h, t) => fx.velocidad(w, h, t), megafono: (w, h, t) => fx.ondasDer(w, h, t) };
-  const calma = matchMedia("(prefers-reduced-motion: reduce)");
+  const calma = { matches: false };   /* animación lanzada por la persona: se respeta aunque el sistema pida menos movimiento */
   document.querySelectorAll(".dib").forEach(el => {
     const k = kind(el); if (!k) return;
     el.classList.add("vivo"); el.dataset.vivo = k;
@@ -946,7 +948,7 @@ document.querySelectorAll(".snap").forEach(a => {
    y en guitarras y bajo vibran las cuerdas al rasguear. En el ordenador, al pasar el ratón
    la batería toca un ritmo y la guitarra rasguea sola; al pulsar (o tocar en el móvil) lo haces tú. */
 {
-  const NS = "http://www.w3.org/2000/svg", calma = matchMedia("(prefers-reduced-motion: reduce)");
+  const NS = "http://www.w3.org/2000/svg", calma = { matches: false };   /* ídem: solo se mueve cuando se toca o se pasa el ratón */
   const chispa = (g, color) => {
     if (calma.matches) return;
     const r = g.getBoundingClientRect(), pad = 30, fx = document.createElementNS(NS, "svg");
