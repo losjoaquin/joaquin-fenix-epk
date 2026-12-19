@@ -781,7 +781,7 @@ const EPK = {
   factsNote: "Spotify for Artists, diciembre de 2026.",
   /* cada miembro con sus dibujos de la carpeta dibujos/: [archivo, proporción ancho/alto] */
   members: [
-    ["Javi","Voz y guitarra",[["microfono","216/405"],["guitarra-sg","385/295"]]],
+    ["Javi","Voz y guitarra",[["microfono-canta","200/432"],["guitarra-sg","385/295"]]],
     ["Adri","Guitarra",[["guitarra-electrica","355/275"]]],
     ["Rover","Bajo",[["bajo-electrico","324/454"]]],
     ["Eder","Batería",[["bateria","529/383"]]]
@@ -1019,6 +1019,34 @@ document.querySelectorAll(".snap").forEach(a => {
     svg.addEventListener("pointerenter", e => { if (e.pointerType !== "mouse") return; rasguea(); t = setInterval(rasguea, 900); });
     svg.addEventListener("pointerleave", () => clearInterval(t));
   }
+  /* micro: al pasar el ratón (o tocarlo en el móvil) le sale una boca enorme y se pone a cantar,
+     con la mandíbula abriendo y cerrando a saltos y rayos rojos saliendo de la boca */
+  function canta(svg) {
+    const q = p => svg.querySelector(`g[data-p="${p}"]`), root = svg.querySelector("g");
+    const abre = ["boca", "mandibula", "garganta", "gritos", "cabeza-canta"].map(q).filter(Boolean), cierra = ["rejilla-boca", "cabeza"].map(q).filter(Boolean);
+    const mand = q("mandibula"), gar = q("garganta"), gritos = q("gritos") ? [...q("gritos").children] : [];
+    if (!mand || !gar) return;
+    gar.style.transformOrigin = "50% 0"; root.style.transformBox = "fill-box"; root.style.transformOrigin = "50% 90%";
+    const R = Math.random, f = n => n.toFixed(1);
+    let t = 0, on = false, off = 0, tipo = "mouse";
+    const frame = () => {
+      const a = R() < .2 ? .12 : .45 + R() * .55;                       /* cuánto abre la boca en este fotograma */
+      mand.style.translate = `0 ${f((1 - a) * -32)}px`; gar.style.scale = `1 ${a.toFixed(2)}`;
+      root.style.translate = `${f((R() - .5) * 3)}px ${f((R() - .5) * 2)}px`; root.style.rotate = `${f((R() - .5) * 4)}deg`;
+      gritos.forEach(p => { p.style.opacity = R() < .3 ? 0 : 1; p.style.translate = `${f(-R() * 6)}px ${f((R() - .5) * 3)}px`; });
+    };
+    const start = () => { if (on || calma.matches) return; on = true;
+      abre.forEach(g => g.style.opacity = 1); cierra.forEach(g => g.style.opacity = 0);
+      svg.animate([{ scale: "1" }, { scale: "1.08" }, { scale: "1" }], { duration: 220, easing: "ease-out" });
+      frame(); t = setInterval(frame, 125); };
+    const stop = () => { if (!on) return; on = false; clearInterval(t);
+      [...abre, ...cierra].forEach(g => g.style.opacity = ""); mand.style.translate = gar.style.scale = root.style.translate = root.style.rotate = "";
+      gritos.forEach(p => { p.style.opacity = p.style.translate = ""; }); };
+    svg.addEventListener("pointerdown", e => { tipo = e.pointerType; });
+    svg.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") start(); });
+    svg.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") stop(); });
+    svg.addEventListener("click", () => { if (tipo === "mouse") { start(); return; } clearTimeout(off); start(); off = setTimeout(stop, 2600); });
+  }
   /* ---- resto de dibujos por piezas ---- */
   const hits = (svg, skip = ["fijo"]) => svg.querySelectorAll("g[data-p]").forEach(g => { if (skip.includes(g.dataset.p)) return;
     const b = g.getBBox(), r = document.createElementNS(NS, "rect");
@@ -1156,7 +1184,7 @@ document.querySelectorAll(".snap").forEach(a => {
 
   document.querySelectorAll(".members .inst .dib").forEach(el => {
     const m = el.style.getPropertyValue("--src").match(/dibujos\/([\w-]+)\.svg/), name = m && m[1];
-    const tipo = name === "bateria" ? bateria : /^(guitarra|bajo)/.test(name || "") ? cuerdas : null;
+    const tipo = name === "bateria" ? bateria : /^(guitarra|bajo)/.test(name || "") ? cuerdas : name === "microfono-canta" ? canta : null;
     if (!tipo) return;
     fetch(`dibujos/${name}.svg`).then(r => r.ok ? r.text() : Promise.reject()).then(txt => {
       const svg = new DOMParser().parseFromString(txt, "image/svg+xml").documentElement;
