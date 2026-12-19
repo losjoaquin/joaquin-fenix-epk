@@ -378,7 +378,8 @@ html.rasgado .rasgable{z-index:1}
 html.rasgado .agujero.rasgon{z-index:2}
 html.rasgado .rasgable{position:relative;isolation:isolate}
 html.rasgado .rasgable.listo{clip-path:var(--hueco)}
-html.rasgado .agujero{display:block;position:absolute;z-index:-1;pointer-events:none;background-repeat:no-repeat}
+html.rasgado .agujero{display:block;position:absolute;z-index:-1;pointer-events:none;background:#191614}
+html.rasgado .agujero.rasgon{background:none}
 
 </style>
 </head>
@@ -1517,28 +1518,28 @@ redrawAll();
       <feColorMatrix in="m" values="0 0 0 0 .7 0 0 0 0 .58 0 0 0 0 .38 0 0 0 .5 -.2" result="m2"/><feMerge result="all"><feMergeNode in="m2"/><feMergeNode in="g2"/></feMerge>
       <feComposite in="all" in2="SourceGraphic" operator="in" result="tx0"/><feComponentTransfer in="tx0" result="tx"><feFuncA type="linear" slope=".55"/></feComponentTransfer>
       <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="tx"/></feMerge></filter>`;
-  const hornea = (svg, W, H) => new Promise(res => { const s = Math.min(devicePixelRatio || 1, 2), img = new Image();
+  /* cada paso se pinta una vez en un canvas que se guarda tal cual (sin pasar a imagen): cambiar de paso es copiar píxeles, sin parpadeo */
+  const ESC = Math.min(devicePixelRatio || 1, 1.5);
+  const hornea = (svg, W, H) => new Promise(res => { const s = ESC, img = new Image();
     img.onload = () => { try { const c = document.createElement("canvas"); c.width = Math.ceil(W * s); c.height = Math.ceil(H * s);
-      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); c.toBlob(b => res(b ? URL.createObjectURL(b) : null), "image/webp", .92); } catch (e) { res(null); } };
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); res(c); } catch (e) { res(null); } };
     img.onerror = () => res(null);
     img.src = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(W * s)}" height="${Math.ceil(H * s)}" viewBox="0 0 ${W} ${H}">${svg}</svg>`); });
   const montar = () => {
     const t = document.querySelector("#directo .two>div:last-child"); if (!t) return null;
     t.classList.add("rasgable"); const ag = document.createElement("div"); ag.className = "agujero"; ag.setAttribute("aria-hidden", "true"); t.prepend(ag);
-    const bo = document.createElement("div"); bo.className = "agujero rasgon"; bo.setAttribute("aria-hidden", "true"); t.after(bo); t.parentNode.classList.add("con-rasgon");
+    const bo = document.createElement("canvas"); bo.className = "agujero rasgon"; bo.setAttribute("aria-hidden", "true"); t.after(bo); t.parentNode.classList.add("con-rasgon");
     return { t, ag, bo, key: "", frames: [], paso: -1 };
   };
-  /* genera el trozo de papel, el agujero completo y los 16 pasos del rasgado para el tamaño actual */
+  /* genera los 16 pasos del rasgado para el tamaño actual, de uno en uno para no bloquear la página */
   const preparar = o => {
     const w = o.t.offsetWidth, h = o.t.offsetHeight, key = w + "x" + h; if (!w || !h || key === o.key) return; o.key = key;
     const W = w + PAD * 2, H = h + PAD * 2, r = rng(4242), c = [W / 2, H / 2];
     o.ag.style.cssText = `left:${-PAD}px;top:${-PAD}px;width:${W}px;height:${H}px`;
     o.bo.style.cssText = `left:${o.t.offsetLeft - PAD}px;top:${o.t.offsetTop - PAD}px;width:${W}px;height:${H}px`;
-    const trozo = contorno(r, PAD - 4, PAD - 4, W - PAD + 4, H - PAD + 4, 0, 5, .012), trozoIn = adentro(trozo, c);
+    o.bo.width = Math.ceil(W * ESC); o.bo.height = Math.ceil(H * ESC); o.ctx = o.bo.getContext("2d");
+    contorno(r, PAD - 4, PAD - 4, W - PAD + 4, H - PAD + 4, 0, 5, .012); /* (mantiene la misma forma del agujero) */
     const lleno = contorno(r, PAD - 6, PAD - 6, W - PAD + 6, H - PAD + 6, 24, 15, .035);
-    /* el trozo de papel: fibra blanca por fuera, papel crema con textura por dentro */
-    const papel = `<defs>${defs(11)}</defs><g filter="url(#t)"><g filter="url(#a)"><path d="${camino(trozo)}" fill="#f6f2ea"/><path d="${camino(trozo)}" fill="#fff" filter="url(#v)"/></g>
-      <g filter="url(#b)"><path d="${camino(trozoIn)}" fill="#ece5d4"/></g></g>${pelos(rng(9), adentro(trozo, c, -1), [W - c[0], H - c[1]], Math.round((W + H) / 5), "#f6f2ea")}`;
     const gen = o.gen = (o.gen || 0) + 1, cx = c[0] + (r() - .5) * W * .1, cy = H * .38;
     /* la raja va en diagonal: nace en la esquina de arriba a la izquierda, baja hasta la de abajo a la derecha y luego se abre */
     const O = [PAD - 10, PAD - 10], DX = W - 2 * PAD + 20, DY = H - 2 * PAD + 20, L = Math.hypot(DX, DY), d = [DX / L, DY / L], n = [-d[1], d[0]];
@@ -1549,29 +1550,27 @@ redrawAll();
       /* hacia dónde está "dentro": el eje de la raja mientras es estrecha, el centro cuando ya es un agujero */
       const L2 = L * hv, ref = (x, y) => { const t = cl((x - O[0]) * d[0] + (y - O[1]) * d[1], 0, L2), a = [O[0] + d[0] * t, O[1] + d[1] * t]; return [a[0] + (c[0] - a[0]) * wv, a[1] + (c[1] - a[1]) * wv]; };
       return { pts, ref }; };
-    const tareas = [Promise.resolve(null)];
-    for (let k = 1; k <= N; k++) { const { pts, ref } = paso(k), rk = rng(77 + k);
+    o.frames = []; o.paso = -1; o.t.classList.add("listo");
+    (async () => { for (let k = 1; k <= N; k++) { const { pts, ref } = paso(k), rk = rng(77 + k);
       const fuera = adentro(pts, ref, -1.15), corte = adentro(pts, ref, 0, 2.5);
       const borde = `<defs>${defs(23)}<mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#fff"/><g filter="url(#b)"><path d="${camino(corte)}" fill="#000"/></g></mask>
         <filter id="s" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="4"/></filter>
         <mask id="n" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><path d="${camino(corte)}" fill="#fff"/></mask></defs>
         <g mask="url(#n)"><path d="${camino(corte)}" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="16" filter="url(#s)"/></g>
         <g mask="url(#m)"><g filter="url(#t)"><g filter="url(#a)"><path d="${camino(fuera)}" fill="#f7f3ec"/><path d="${camino(fuera)}" fill="#fff" filter="url(#v)"/></g></g></g>${pelos(rk, corte, ref, Math.round((W + H) / 7), "#f6f2ea")}`;
-      const negro = `<path d="${camino(pts)}" fill="#191614"/>`;
-      tareas.push(hornea(borde, W, H), hornea(negro, W, H)); o["pts" + k] = pts; }
-    Promise.all(tareas).then(u => { if (o.gen !== gen) { u.forEach(x => x && URL.revokeObjectURL(x)); return; }
-      (o.urls || []).forEach(x => x && URL.revokeObjectURL(x)); o.urls = u; o.papel = u[0];
-      o.frames = [...Array(N)].map((_, i) => ({ borde: u[1 + i * 2], negro: u[2 + i * 2], hueco: "polygon(" + o["pts" + (i + 1)].map(([x, y]) => `${P(x - PAD)}px ${P(y - PAD)}px`).join(",") + ")" }));
-      o.paso = -1; o.t.classList.add("listo"); pide(); });
+      const lienzo = await hornea(borde, W, H); if (o.gen !== gen) return;
+      o.frames[k - 1] = { lienzo, hueco: "polygon(" + pts.map(([x, y]) => `${P(x - PAD)}px ${P(y - PAD)}px`).join(",") + ")" };
+      o.paso = -1; pide(); await new Promise(res => setTimeout(res, 16)); } })();
   };
-  const frame = () => { raf = 0; if (!on || !S) return; preparar(S); if (!S.frames.length) { S.t.classList.add("listo"); S.t.style.setProperty("--hueco", "polygon(0 0,0 0,0 0)"); return; }
-    const r = S.t.getBoundingClientRect(), c = r.top + r.height / 2;
+  const frame = () => { raf = 0; if (!on || !S) return; const r = S.t.getBoundingClientRect(), c = r.top + r.height / 2;
+    S.t.classList.add("listo"); if (!S.frames.length) S.t.style.setProperty("--hueco", "polygon(0 0,0 0,0 0)");
+    /* se prepara cuando el bloque está a menos de dos pantallas, no al cargar */
+    if (r.top < innerHeight * 3 && r.bottom > -innerHeight * 2) preparar(S); if (!S.frames.length) return;
     /* p: 0 con el bloque asomando por abajo, 1 con su centro algo por encima de la mitad de la pantalla */
-    const p = cl((innerHeight * 1.05 - c) / (innerHeight * .62)), k = Math.round(p * N);
-    if (k === S.paso) return; S.paso = k;
-    if (k === 0) { S.t.style.setProperty("--hueco", "polygon(0 0,0 0,0 0)"); S.ag.style.backgroundImage = S.bo.style.backgroundImage = "none"; return; }
-    const f = S.frames[k - 1]; S.t.style.setProperty("--hueco", f.hueco);
-    S.ag.style.backgroundImage = `url(${f.negro})`; S.bo.style.backgroundImage = `url(${f.borde})`; S.ag.style.backgroundSize = S.bo.style.backgroundSize = "100% 100%";
+    let k = Math.round(cl((innerHeight * 1.05 - c) / (innerHeight * .62)) * N); while (k > 0 && !S.frames[k - 1]) k--;
+    if (k === S.paso) return; S.paso = k; S.ctx.clearRect(0, 0, S.bo.width, S.bo.height);
+    if (k === 0) { S.t.style.setProperty("--hueco", "polygon(0 0,0 0,0 0)"); return; }
+    const f = S.frames[k - 1]; S.t.style.setProperty("--hueco", f.hueco); if (f.lienzo) S.ctx.drawImage(f.lienzo, 0, 0);
   };
   const pide = () => { if (!raf) raf = requestAnimationFrame(frame); };
   window.rasgado = v => { on = v; if (v) { if (!S) S = montar(); if (S) { S.paso = -1; pide(); [400, 1500, 3500].forEach(ms => setTimeout(pide, ms)); } } };
