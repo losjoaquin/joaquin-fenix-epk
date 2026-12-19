@@ -351,7 +351,7 @@ a.clip:hover,a.clip:focus-visible{transform:rotate(0deg) translateY(-3px)}
 .versiones span{font:400 12px var(--tw);margin-right:2px}
 .versiones button{font:inherit;color:inherit;background:none;border:2px solid transparent;padding:4px 8px;cursor:pointer}
 .versiones button[aria-pressed=true]{background:#141110;color:#f3eee2}
-.loco .versiones button[aria-pressed=true]{background:var(--red);color:#fff}
+.rasgado .versiones button[aria-pressed=true]{background:var(--red);color:#fff}
 @media (max-width:820px){.versiones{left:8px;bottom:8px;font-size:15px}.versiones span{display:none}}
 /* ============================================================
    VERSIÓN GARABATO (?v=garabato): muchos más dibujos que se dibujan
@@ -368,20 +368,25 @@ html.garabato .dib-copia{display:block;width:100%;height:100%;overflow:visible}
 html.garabato .lp .t,html.garabato .steps .next .t,html.garabato .bio-lead{-webkit-box-decoration-break:clone;box-decoration-break:clone;
   background:linear-gradient(100deg,transparent 1%,rgba(236,216,92,.85) 3%,rgba(236,216,92,.7) 96%,transparent 99%) 0 62%/calc(var(--fp,0) * 100%) 58% no-repeat}
 html.garabato .dark .steps .next .t{background-image:linear-gradient(100deg,transparent 1%,rgba(217,43,36,.75) 3%,rgba(217,43,36,.6) 96%,transparent 99%)}
-/* GARABATO LOCO: lo mismo pero hasta arriba de dibujos, rayitas de rotulador y bloques rojos */
-html.garabato:not(.loco) .loco-x{display:none}
-html.loco .extra.gb{display:none}
-html.loco .loco-sobre path{stroke-width:1.4px}
-html.loco .loco-sobre{opacity:.85}
-@media (max-width:820px){html.loco .loco-sobre{opacity:.5}}
-html.loco .loco-rayas path{stroke-width:2.8px}
-html.loco .snap{box-shadow:0 1px 2px rgba(0,0,0,.25),calc(var(--rb,0) * 26px) calc(var(--rb,0) * -20px) 0 calc(var(--rb,0) * 8px) #d92b24}
-html.loco .clip{box-shadow:0 1px 2px rgba(0,0,0,.2),calc(var(--rb,0) * -18px) calc(var(--rb,0) * 14px) 0 calc(var(--rb,0) * 4px) #d92b24}
-html.loco .portada-lp{box-shadow:0 1px 2px rgba(0,0,0,.35),calc(var(--rb,0) * 30px) calc(var(--rb,0) * 24px) 0 calc(var(--rb,0) * 10px) #d92b24}
+/* RASGADO: el cuaderno se raja con el scroll y deja ver la parte de "Un set compacto..." hasta los amplis */
+.raja{display:none}
+html.rasgado .rasgable{position:relative;isolation:isolate}
+html.rasgado .rasgable::before{content:"";position:absolute;inset:-2px;z-index:-1;background:#d9ccb0;
+  box-shadow:inset 0 0 22px rgba(60,40,10,.45),inset 0 0 3px rgba(0,0,0,.4);opacity:var(--abre,0)}
+html.rasgado .raja{display:block;position:absolute;inset:-14px;z-index:6;pointer-events:none;perspective:1100px;
+  /* bordes de fuera difuminados para que el papel que tapa se funda con la página */
+  -webkit-mask:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent),linear-gradient(transparent,#000 14px,#000 calc(100% - 14px),transparent);
+  -webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent),linear-gradient(transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-composite:intersect}
+.raja .hoja{position:absolute;inset:0;background-color:#e9e2d3;will-change:transform;backface-visibility:hidden}
+.raja .hoja.izq{transform-origin:0 50%}.raja .hoja.der{transform-origin:100% 50%}
+.raja .hoja::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(40,25,5,0),rgba(40,25,5,.45));opacity:var(--sombra,0)}
+.raja .hoja.der::after{background:linear-gradient(270deg,rgba(40,25,5,0),rgba(40,25,5,.45))}
+.raja svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+
 </style>
 </head>
 <body>
-<div class="versiones" role="group" aria-label="Versión del EPK"><span>Versión</span><button type="button" data-v="cuaderno" aria-pressed="true">Cuaderno</button><button type="button" data-v="garabato" aria-pressed="false">Garabato</button><button type="button" data-v="loco" aria-pressed="false">Garabato loco</button></div>
+<div class="versiones" role="group" aria-label="Versión del EPK"><span>Versión</span><button type="button" data-v="cuaderno" aria-pressed="true">Cuaderno</button><button type="button" data-v="garabato" aria-pressed="false">Garabato</button><button type="button" data-v="rasgado" aria-pressed="false">Rasgado</button></div>
 <div class="paper">
   <i class="mottle"></i><i class="fiber"></i><i class="grain"></i><i class="specks"></i><i class="light"></i><i class="edge"></i>
 <div class="page">
@@ -1379,12 +1384,7 @@ redrawAll();
     ["#fotos", "estrella", "L", 720, 78, 10, "blue", 0], ["#fotos", "salpicadura", "R", 980, 100, 0, "", 0], ["#fotos", "palabra-ruido", "L", 1060, 112, -8, "red", 1], ["#fotos", "rayo", "R", 1250, 60, 12, "blue", 0],
     ["#fotos", "mancha-rizos", "L", 1300, 100, 0, "", 0], ["#prensa", "palabra-tour", "L", 320, 100, -4, "", 0]
   ];
-  let on = false, cargado = false, raf = 0, extras = [], tach = null, loco = false, locoCargado = false, locos = [];
-  /* GARABATO LOCO: biblioteca entera para llenar márgenes, figuras grandes en azul por encima y bloques de rayitas */
-  const LOCO = "guitarra-acustica guitarra-en-v guitarra-tipo-tele teclado-sintetizador microfono-vintage caja-de-bateria plato-crash cabezal-de-amplificador pedalera pala-de-guitarra sobre-de-cuerdas pandereta cencerro armonica walkman radiocasete tocadiscos disco-compacto funda-de-vinilo cable-xlr mesa-de-mezclas torre-de-altavoces metronomo funda-de-guitarra-con-pegatinas baqueta-rota vumetro-en-rojo barras-de-ecualizador forma-de-onda volumen-a-tope boton-rec botones-play-pausa-y-stop candado chupa-de-cuero cabeza-con-cresta zapatilla-de-lona gafas-de-sol botellin-de-cerveza mechero-de-gasolina cerilla-encendida rata dados bola-8 as-de-picas mano-con-cuernos rosa-con-espinas serpiente ladrillo cono-de-trafico senal-prohibido-el-silencio simbolo-de-paz diana-con-dardo numero-13 fantasma murcielago telarana arana-colgando nube-con-rayo luna-y-estrellas corazon-con-alas escenario-con-focos crowd-surfing pulsera-de-festival cartel-de-concierto marcador-de-mapa calendario-de-gira despertador avion-de-papel maleta-con-pegatinas senal-de-carretera camiseta-de-merch chapas parche-cosido camara-de-fotos movil-grabando pila-cargada espiral flecha-circular pegatina-redonda banderin-de-cinta palabra-punk palabra-live palabra-encore palabra-gig palabra-riot palabra-oi-oi palabra-1-2-3-4 palabra-gracias nuevo-single ya-disponible flecha-zigzag rayado-cruzado mancha-rayada bola-de-garabato marca-x corazon-garabato estrella-garabato calavera-punk corona-punk cadena bote-de-spray ojo cara-con-ojos-en-x bota-punk".split(" ").map(n => "loco/" + n)
-    .concat("exclamaciones destello auriculares corazon-mini palabra-diy lata-cerveza casete palabra-nuevo-disco llamas monitor-escenario palabra-en-directo foco-escenario cable-jack pedal-fuzz setlist baquetas lineas-grito palabra-loud asterisco imperdible corazon-roto flecha-rayo microfono-pie estrella salpicadura palabra-ruido rayo mancha-rizos palabra-tour".split(" ").map(n => "extra/" + n));
-  const FIGURAS = "guitarra-acustica crowd-surfing serpiente escenario-con-focos cabeza-con-cresta chupa-de-cuero rata murcielago tocadiscos mano-con-cuernos rosa-con-espinas luna-y-estrellas corazon-con-alas avion-de-papel guitarra-en-v teclado-sintetizador torre-de-altavoces maleta-con-pegatinas".split(" ").map(n => "loco/" + n);
-  const SECS = ["header.hero", "#bio", "#musica", "#directo", "#prensa", "#fotos"];
+  let on = false, cargado = false, raf = 0, extras = [], tach = null;
   const cache = new WeakMap();
   /* cada dibujo en línea: sus trazos con su longitud, para pintarlos con stroke-dashoffset */
   const trazos = svg => { let t = cache.get(svg); if (t && (!t.paths.length || t.paths[0].path.isConnected)) return t;
@@ -1442,49 +1442,10 @@ redrawAll();
     for (let k = 0; k < 5; k++) { const y = 20 + R() * 160; o += P([[2, y], [35, y + (R() - .5) * 10], [70, y + (R() - .5) * 10], [98, y + (R() - .5) * 8]], 7 + R() * 5, tinta[k]); }
     svg.innerHTML = o; fig.append(svg); return { fig, svg, t: null };
   };
-  /* bloque de rayitas de rotulador en filas (cada fila es un trazo, para pintarlas en orden) */
-  const rayitas = (w, h, R) => { let o = "";
-    for (let y = 6; y < h - 6; y += 9 + R() * 2) { let d = ""; for (let x = 4 + R() * 4; x < w - 6; x += 6 + R() * 2.5) { const l = 7 + R() * 5, a = (R() - .5) * 2.5;
-      d += `M${x.toFixed(1)} ${y.toFixed(1)}L${(x + a).toFixed(1)} ${(y + l).toFixed(1)}`; } o += `<path d="${d}"/>`; }
-    const svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
-    svg.innerHTML = `<g stroke="currentColor" stroke-linecap="round" fill="none">${o}</g>`; return svg; };
-  const cargarLoco = () => { locoCargado = true;
-    let sd = 1234; const R = () => (sd = (sd * 16807) % 2147483647) / 2147483647, pick = a => a[Math.floor(R() * a.length)];
-    const pool = LOCO.slice().sort(() => R() - .5); let ip = 0; const sig = () => pool[ip++ % pool.length];
-    const color = () => { const r = R(); return r < .5 ? "" : r < .8 ? "blue" : "red"; };
-    const nuevo = (sec, cfg, svg) => { svg.setAttribute("class", `extra loco-x ${cfg.cls || ""}`); svg.setAttribute("aria-hidden", "true");
-      if (cfg.color) svg.style.color = `var(--${cfg.color})`; sec.append(svg); locos.push({ el: svg, sec, ...cfg }); };
-    const traer = (sec, cfg, file) => fetch(`dibujos/${file}.svg`).then(r => r.ok ? r.text() : Promise.reject()).then(txt => {
-      const svg = new DOMParser().parseFromString(txt, "image/svg+xml").documentElement; if (svg.nodeName !== "svg") return;
-      svg.querySelectorAll("title,script,foreignObject").forEach(x => x.remove()); nuevo(sec, cfg, document.importNode(svg, true)); colocaLoco(); pide(); }).catch(() => {});
-    SECS.forEach(sel => { const sec = document.querySelector(sel); if (!sec) return; const H = sec.offsetHeight || 800;
-      ["L", "R"].forEach(lado => { let y = 10 + R() * 50, n = 0;              /* columnas de dibujos en los dos márgenes, sin huecos */
-        while (y < H - 50) { const w = 62 + R() * 52; traer(sec, { tipo: "margen", lado, topF: y / H, w, rot: (R() - .5) * 32, color: color(), n: n++ }, sig()); y += w * .85 + 24 + R() * 46; } });
-      for (let k = 0; k < Math.max(1, Math.round(H / 550)); k++)               /* figuras grandes de línea azul por encima de todo */
-        traer(sec, { tipo: "sobre", cls: "loco-sobre", fx: R(), topF: .08 + R() * .8, w: 200 + R() * 130, rot: (R() - .5) * 24, color: "blue" }, pick(FIGURAS));
-      for (let k = 0; k < Math.round(H / 450) + 1; k++) {                       /* rayitas de rotulador asomando desde los márgenes */
-        const w = 110 + R() * 100, h = 60 + R() * 90, svg = rayitas(Math.round(w), Math.round(h), R);
-        nuevo(sec, { tipo: "rayas", cls: "loco-rayas", lado: R() < .5 ? "L" : "R", topF: R() * .9, w, rot: (R() - .5) * 6, color: R() < .6 ? "blue" : "" }, svg); }
-    });
-    colocaLoco();
-  };
-  const colocaLoco = () => { const movil = innerWidth <= 820;
-    locos.forEach(o => { const sec = o.sec, sr = sec.getBoundingClientRect(), H = sec.offsetHeight, h = sec.querySelector("h1,h2"), m = h ? h.getBoundingClientRect().left : 24;
-      let w = o.w, x; const st = o.el.style; st.display = "";
-      if (o.tipo === "margen") {
-        if (movil) { if (o.n % 3) { st.display = "none"; return; } w = 42; x = o.lado === "L" ? 2 : innerWidth - w - 2; }
-        else { w = Math.min(o.w, Math.max(40, m * .9)); x = o.lado === "L" ? m / 2 - w / 2 : innerWidth - m / 2 - w / 2; }
-      } else if (o.tipo === "sobre") { w = Math.min(o.w, innerWidth * .6); x = m + o.fx * Math.max(0, innerWidth - 2 * m - w); }
-      else { if (movil) { st.display = "none"; return; } w = Math.min(o.w, m + 90); x = o.lado === "L" ? Math.max(4, m - w * .65) : Math.min(innerWidth - w - 4, innerWidth - m - w * .35); }
-      st.width = w + "px"; st.left = (x - sr.left) + "px"; st.top = (o.topF * H) + "px"; st.rotate = o.rot + "deg"; });
-  };
   const frame = () => { raf = 0; if (!on) return;
     document.querySelectorAll(".dib-svg, .extra, .dib-copia, [data-scribble]>.sc").forEach(svg => { if (!svg.getClientRects().length) return;
       const r = svg.getBoundingClientRect(); if (r.bottom < -200 || r.top > innerHeight + 200) return;
       pinta(trazos(svg), progreso(r)); });
-    /* bloques rojos planos detrás de fotos, citas y del dibujo del LP */
-    if (loco) document.querySelectorAll(".snap, .clip, .portada-lp").forEach(el => { const r = el.getBoundingClientRect(); if (r.bottom < -200 || r.top > innerHeight + 200) return;
-      el.style.setProperty("--rb", progreso(r).toFixed(3)); });
     /* fosforito que se va pasando según bajas */
     document.querySelectorAll(".lp .t, .steps .next .t, .bio-lead").forEach(el => { const r = el.getBoundingClientRect(); if (r.bottom < -200 || r.top > innerHeight + 200) return;
       el.style.setProperty("--fp", progreso(r).toFixed(3)); });
@@ -1508,32 +1469,94 @@ redrawAll();
     EXTRAS.forEach(spec => fetch(`dibujos/extra/${spec[1]}.svg`).then(r => r.ok ? r.text() : Promise.reject()).then(txt => {
       const svg = new DOMParser().parseFromString(txt, "image/svg+xml").documentElement; if (svg.nodeName !== "svg") return;
       svg.querySelectorAll("title,script,foreignObject").forEach(x => x.remove());
-      const el = document.importNode(svg, true); el.setAttribute("class", "extra gb"); el.setAttribute("aria-hidden", "true");
+      const el = document.importNode(svg, true); el.setAttribute("class", "extra"); el.setAttribute("aria-hidden", "true");
       if (spec[6]) el.style.color = `var(--${spec[6]})`;
       const sec = document.querySelector(spec[0]); if (!sec) return; sec.append(el); extras.push({ el, spec }); coloca(); pide();
     }).catch(() => {}));
     tach = tachar();
   };
-  window.garabato = (v, lo) => { on = v; loco = !!lo;
-    if (v) { if (!cargado) cargar(); if (loco && !locoCargado) cargarLoco(); coloca(); colocaLoco(); pide(); [600, 1500, 3000].forEach(ms => setTimeout(pide, ms)); return; }
+  window.garabato = v => { on = v;
+    if (v) { if (!cargado) cargar(); coloca(); pide(); [600, 1500, 3000].forEach(ms => setTimeout(pide, ms)); return; }
     document.querySelectorAll(".dib-svg, .extra, .dib-copia, [data-scribble]>.sc").forEach(limpia); if (tach) { limpia(tach.svg); tach.t = null; } };
   addEventListener("scroll", pide, { passive: true });
-  addEventListener("resize", () => { if (on) { coloca(); colocaLoco(); pide(); } });
+  addEventListener("resize", () => { if (on) { coloca(); pide(); } });
 }
 </script>
 <script>
-/* SELECTOR DE VERSIONES: cuaderno, garabato y garabato loco. Cambia en vivo y queda en la dirección (?v=...) */
+/* VERSIÓN RASGADO: sobre Garabato. Al bajar, el papel que tapa "Un set compacto…" y los amplis se raja de arriba abajo
+   (grieta que avanza) y luego las dos mitades se abren como solapas, con el borde roto en blanco y fibras.
+   Al subir se vuelve a cerrar. */
+{
+  const NS = "http://www.w3.org/2000/svg", cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  let on = false, raf = 0, R = null;
+  const blanco = "rgba(250,247,238,.95)";
+  const montar = () => {
+    const t = document.querySelector("#directo .two>div:last-child"); if (!t) return null;
+    t.classList.add("rasgable");
+    const box = document.createElement("div"); box.className = "raja"; box.setAttribute("aria-hidden", "true"); t.append(box);
+    const izq = document.createElement("div"), der = document.createElement("div"); izq.className = "hoja izq"; der.className = "hoja der";
+    const grieta = document.createElementNS(NS, "svg"); box.append(izq, der, grieta);
+    return { t, box, izq, der, grieta, W: 0, H: 0, L: 0 };
+  };
+  /* borde roto: línea quebrada de arriba abajo por el centro, con su fibra blanca en cada mitad */
+  const cortar = o => {
+    const W = o.box.offsetWidth, H = o.box.offsetHeight; if (!W || !H || (W === o.W && H === o.H)) return; o.W = W; o.H = H;
+    let sd = 77; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    const pts = []; let x = W * (.46 + r() * .08);
+    for (let y = -4; y <= H + 4; y += 6 + r() * 9) { x = cl(x + (r() - .5) * 18, W * .3, W * .7); pts.push([x + (r() - .5) * 5, y]); }
+    pts[pts.length - 1][1] = H + 4;
+    const P = a => a.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(",");
+    o.izq.style.clipPath = `polygon(-2px -4px,${P(pts)},-2px ${H + 4}px)`;
+    o.der.style.clipPath = `polygon(${P(pts)},${W + 2}px ${H + 4}px,${W + 2}px -4px)`;
+    const d = "M" + pts.map(([x, y]) => x.toFixed(1) + " " + y.toFixed(1)).join("L");
+    /* fibra: trazo blanco irregular pegado al corte, con pelillos que salen */
+    const fibra = lado => { let f = ""; pts.forEach(([x, y], i) => { if (i % 2) return; const l = 2 + r() * 5, a = (r() - .5) * .8;
+      f += `M${(x + lado * 1.5).toFixed(1)} ${y.toFixed(1)}l${(lado * l * Math.cos(a)).toFixed(1)} ${(l * Math.sin(a)).toFixed(1)}`; });
+      const off = "M" + pts.map(([x, y]) => (x + lado * 2.2).toFixed(1) + " " + y.toFixed(1)).join("L");
+      return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${off}" style="fill:none;stroke:${blanco};stroke-width:4.5;stroke-linejoin:round"/>
+        <path d="${f}" style="fill:none;stroke:${blanco};stroke-width:1.2;stroke-linecap:round"/>
+        <path d="${"M" + pts.map(([x, y]) => (x + lado * 4.6).toFixed(1) + " " + y.toFixed(1)).join("L")}" style="fill:none;stroke:rgba(70,50,20,.18);stroke-width:2"/></svg>`; };
+    o.izq.innerHTML = fibra(-1); o.der.innerHTML = fibra(1);
+    o.grieta.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    o.grieta.innerHTML = `<path d="${d}" style="fill:none;stroke:#2a2420;stroke-width:1.6;stroke-linejoin:round"/>`;
+    o.cr = o.grieta.firstChild; o.L = o.cr.getTotalLength(); o.cr.style.strokeDasharray = `${o.L} ${o.L}`;
+  };
+  /* el papel de las solapas es el mismo del cuaderno, alineado con la página */
+  const papel = o => { const pp = document.querySelector(".paper"); if (!pp) return; const cs = getComputedStyle(pp);
+    if (!cs.backgroundImage || cs.backgroundImage === "none") return;
+    const pr = pp.getBoundingClientRect(), br = o.box.getBoundingClientRect();
+    [o.izq, o.der].forEach(h => { h.style.backgroundImage = cs.backgroundImage; h.style.backgroundSize = cs.backgroundSize;
+      h.style.backgroundPosition = `${(pr.left - br.left).toFixed(1)}px ${(pr.top - br.top).toFixed(1)}px`; }); };
+  const frame = () => { raf = 0; if (!on || !R) return; cortar(R); papel(R);
+    const r = R.box.getBoundingClientRect(), c = r.top + r.height / 2;
+    /* p: 0 con el bloque asomando por abajo, 1 con su centro un poco por encima de la mitad de la pantalla */
+    const p = cl((innerHeight * 1.02 - c) / (innerHeight * .62)), raja = cl(p / .35), abre = cl((p - .3) / .7), e = abre * abre * (3 - 2 * abre);
+    R.cr.style.strokeDashoffset = (R.L * (1 - raja)).toFixed(1); R.cr.style.opacity = abre > .05 ? 0 : 1;
+    R.izq.style.transform = `rotateY(${(-78 * e).toFixed(2)}deg) translateX(${(-6 * e).toFixed(1)}px)`;
+    R.der.style.transform = `rotateY(${(78 * e).toFixed(2)}deg) translateX(${(6 * e).toFixed(1)}px)`;
+    R.izq.style.setProperty("--sombra", e.toFixed(3)); R.der.style.setProperty("--sombra", e.toFixed(3));
+    R.t.style.setProperty("--abre", cl(abre * 3).toFixed(3));
+    const fuera = e > .995; R.izq.style.visibility = R.der.style.visibility = fuera ? "hidden" : "";
+  };
+  const pide = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  window.rasgado = v => { on = v; if (v) { if (!R) R = montar(); pide(); [300, 1200, 3000].forEach(ms => setTimeout(pide, ms)); } };
+  addEventListener("scroll", () => on && pide(), { passive: true });
+  addEventListener("resize", () => on && pide());
+}
+</script>
+<script>
+/* SELECTOR DE VERSIONES: cuaderno, garabato y rasgado. Cambia en vivo y queda en la dirección (?v=...) */
 {
   /* primera frase de la bio, para el fosforito */
   const bio = document.querySelector("#bio p"); if (bio) bio.innerHTML = bio.innerHTML.replace(/^([^.]+\.)/, '<span class="bio-lead">$1</span>');
   const btns = [...document.querySelectorAll(".versiones button")], H = document.documentElement;
-  const pon = v => { H.classList.toggle("garabato", v !== "cuaderno"); H.classList.toggle("loco", v === "loco");
+  const pon = v => { H.classList.toggle("garabato", v !== "cuaderno"); H.classList.toggle("rasgado", v === "rasgado");
     btns.forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v));
-    window.garabato && window.garabato(v !== "cuaderno", v === "loco");
+    window.garabato && window.garabato(v !== "cuaderno"); window.rasgado && window.rasgado(v === "rasgado");
     try { const u = new URL(location.href); v !== "cuaderno" ? u.searchParams.set("v", v) : u.searchParams.delete("v"); history.replaceState(null, "", u); } catch (e) {}
     requestAnimationFrame(() => window.rasgar && window.rasgar()); };
   btns.forEach(b => b.addEventListener("click", () => pon(b.dataset.v)));
-  const v0 = new URLSearchParams(location.search).get("v"); pon(["garabato", "loco"].includes(v0) ? v0 : "cuaderno");
+  const v0 = new URLSearchParams(location.search).get("v"); pon(["garabato", "rasgado"].includes(v0) ? v0 : "cuaderno");
 }
 </script>
 </body>
