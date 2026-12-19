@@ -161,6 +161,10 @@ ul.plain li::before{content:"– ";color:var(--soft)}
 .members{list-style:none;padding:0;margin:0 0 34px;display:grid;grid-template-columns:1fr 1fr;gap:26px 20px}
 .members .inst{display:flex;align-items:flex-end;gap:4px;height:96px;margin-bottom:8px}
 .members .inst .dib{position:relative;height:100%;max-width:150px;color:var(--ink)}
+/* batería y cuerdas como SVG en la página (por piezas) para poder tocarlas */
+.members .inst .dib-svg{display:block;height:100%;width:auto;max-width:150px;color:var(--ink);overflow:visible;transform:rotate(var(--r,0deg));touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.dib-svg g[data-p]{transform-box:fill-box}
+@media (min-width:821px){.members .inst{height:118px}}
 .members b{display:block;font:400 28px/1 var(--f)}
 .members span{color:var(--soft);font-size:15px}
 
@@ -933,6 +937,96 @@ document.querySelectorAll(".snap").forEach(a => {
       }
       start(); off = setTimeout(stop, 2200);
     });
+  });
+}
+
+/* instrumentos por piezas: la batería se toca pieza a pieza (caja, bombo, toms, hi-hat, platos)
+   y en guitarras y bajo vibran las cuerdas al rasguear. En el ordenador, al pasar el ratón
+   la batería toca un ritmo y la guitarra rasguea sola; al pulsar (o tocar en el móvil) lo haces tú. */
+{
+  const NS = "http://www.w3.org/2000/svg", calma = matchMedia("(prefers-reduced-motion: reduce)");
+  const chispa = (g, color) => {
+    if (calma.matches) return;
+    const r = g.getBoundingClientRect(), pad = 30, fx = document.createElementNS(NS, "svg");
+    fx.setAttribute("class", "fx"); fx.setAttribute("aria-hidden", "true"); fx.style.color = color;
+    fx.style.left = (r.left + scrollX - pad) + "px"; fx.style.top = (r.top + scrollY - pad) + "px";
+    fx.setAttribute("width", r.width + pad * 2); fx.setAttribute("height", r.height + pad * 2);
+    const cx = r.width / 2 + pad, cy = r.height * .35 + pad, rx = r.width * .55, ry = r.height * .55; let d = "";
+    for (let i = 0; i < 7; i++) { const a = -Math.PI * (.08 + .84 * i / 6) + (Math.random() - .5) * .25, k = 1.05 + Math.random() * .15, l = 1.35 + Math.random() * .35;
+      d += `M${(cx + Math.cos(a) * rx * k).toFixed(1)} ${(cy + Math.sin(a) * ry * k).toFixed(1)}L${(cx + Math.cos(a) * rx * l).toFixed(1)} ${(cy + Math.sin(a) * ry * l).toFixed(1)}`; }
+    fx.innerHTML = `<path d="${d}" filter="url(#pen)" style="stroke-width:1.4"/>`;
+    document.body.append(fx); setTimeout(() => fx.remove(), 260);
+  };
+  /* batería */
+  const TAMBOR = { bombo: .05, tom3: .06, caja: .08, tom1: .08, tom2: .08 };
+  function bateria(svg) {
+    const piezas = {};
+    svg.querySelectorAll("g[data-p]").forEach(g => {
+      const p = g.dataset.p; if (p === "fijo") return; piezas[p] = g;
+      const b = g.getBBox(), hit = document.createElementNS(NS, "rect");
+      for (const [k, v] of Object.entries({ x: b.x - 4, y: b.y - 4, width: b.width + 8, height: b.height + 8, fill: "none", stroke: "none", "pointer-events": "all" })) hit.setAttribute(k, v);
+      g.prepend(hit);
+      g.style.transformOrigin = p in TAMBOR ? "50% 100%" : p === "hihat" ? "50% 100%" : "50% 55%";
+    });
+    const golpe = p => { const g = piezas[p]; if (!g || calma.matches) return;
+      if (p in TAMBOR) { const a = TAMBOR[p]; g.animate([{ transform: "none" }, { transform: `scale(${1 + a},${1 - a})`, offset: .12 }, { transform: `scale(${1 - a / 3},${1 + a / 3})`, offset: .45 }, { transform: "none" }], { duration: 260, easing: "ease-out" }); }
+      else if (p === "hihat") g.animate([{ transform: "none" }, { transform: "translateY(2px) scaleY(.85)", offset: .2 }, { transform: "none" }], { duration: 160 });
+      else g.animate([{ transform: "none" }, { transform: "rotate(7deg)", offset: .1 }, { transform: "rotate(-5deg)", offset: .3 }, { transform: "rotate(3deg)", offset: .5 }, { transform: "rotate(-1.5deg)", offset: .7 }, { transform: "none" }], { duration: 800, easing: "ease-out" });
+      if (p !== "hihat") chispa(g, getComputedStyle(svg).color);
+    };
+    Object.entries(piezas).forEach(([p, g]) => g.addEventListener("pointerdown", e => { e.preventDefault(); manual = true; golpe(p); }));
+    /* ritmo al pasar el ratón: bombo-caja con hi-hat en corcheas y un plato al final del compás */
+    const ritmo = [["bombo", "hihat"], ["hihat"], ["caja", "hihat"], ["hihat"], ["bombo", "hihat"], ["bombo", "hihat"], ["caja", "hihat"], ["tom1"], ["bombo", "crash"], ["hihat"], ["caja", "hihat"], ["hihat"], ["bombo", "hihat"], ["tom2"], ["caja", "tom3"], ["ride"]];
+    let t = 0, n = 0, manual = false;
+    svg.addEventListener("pointerenter", e => { if (e.pointerType !== "mouse" || calma.matches) return; manual = false; n = 0;
+      const paso = () => { if (!manual) ritmo[n++ % ritmo.length].forEach(golpe); }; paso(); t = setInterval(paso, 200); });
+    svg.addEventListener("pointerleave", () => clearInterval(t));
+  }
+  /* cuerdas: cada cuerda se curva y oscila, amortiguándose, con un poco de retraso entre cuerdas (rasgueo hacia abajo) */
+  function cuerdas(svg) {
+    const strs = [...svg.querySelectorAll('g[data-p="cuerdas"] path')].map(path => {
+      const d0 = path.getAttribute("d"), n = (d0.match(/-?\d+\.?\d*/g) || []).map(Number), pts = [];
+      for (let i = 0; i + 1 < n.length; i += 2) pts.push([n[i], n[i + 1]]);
+      const [a, b] = [pts[0], pts[pts.length - 1]], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+      return { path, d0, pts, a, ux: dx / L, uy: dy / L, L };
+    });
+    if (!strs.length) return;
+    strs.sort((p, q) => (p.a[0] + p.a[1]) - (q.a[0] + q.a[1]));
+    let raf = 0;
+    const rasguea = () => {
+      if (calma.matches) return; cancelAnimationFrame(raf); const t0 = performance.now(), A = 10;
+      const r0 = parseFloat(svg.style.getPropertyValue("--r")) || 0;
+      svg.animate([{ transform: `rotate(${r0}deg)` }, { transform: `rotate(${r0 - 2}deg)`, offset: .3 }, { transform: `rotate(${r0}deg)` }], { duration: 220 });
+      const frame = now => {
+        let vivo = false;
+        strs.forEach((s, i) => {
+          const t = now - t0 - i * 22; if (t < 0) { vivo = true; return; }
+          const amp = A * Math.exp(-t / 300); if (amp < .15) { s.path.setAttribute("d", s.d0); return; } vivo = true;
+          const w = Math.sin(t / 1000 * 2 * Math.PI * (14 + i * 2)) * amp;
+          s.path.setAttribute("d", "M" + s.pts.map(([x, y]) => { const u = Math.max(0, Math.min(1, ((x - s.a[0]) * s.ux + (y - s.a[1]) * s.uy) / s.L)), o = w * Math.sin(Math.PI * u);
+            return (x - s.uy * o).toFixed(1) + " " + (y + s.ux * o).toFixed(1); }).join("L"));
+        });
+        if (vivo) raf = requestAnimationFrame(frame);
+      };
+      raf = requestAnimationFrame(frame);
+    };
+    let t = 0;
+    svg.addEventListener("pointerdown", e => { e.preventDefault(); rasguea(); });
+    svg.addEventListener("pointerenter", e => { if (e.pointerType !== "mouse") return; rasguea(); t = setInterval(rasguea, 900); });
+    svg.addEventListener("pointerleave", () => clearInterval(t));
+  }
+  document.querySelectorAll(".members .inst .dib").forEach(el => {
+    const m = el.style.getPropertyValue("--src").match(/dibujos\/([\w-]+)\.svg/), name = m && m[1];
+    const tipo = name === "bateria" ? bateria : /^(guitarra|bajo)/.test(name || "") ? cuerdas : null;
+    if (!tipo) return;
+    fetch(`dibujos/${name}.svg`).then(r => r.ok ? r.text() : Promise.reject()).then(txt => {
+      const svg = new DOMParser().parseFromString(txt, "image/svg+xml").documentElement;
+      if (svg.nodeName !== "svg") return;
+      svg.querySelectorAll("title,script,foreignObject").forEach(x => x.remove());
+      svg.setAttribute("class", "dib-svg"); svg.setAttribute("aria-hidden", "true");
+      svg.style.aspectRatio = el.style.aspectRatio; svg.style.setProperty("--r", el.style.getPropertyValue("--r"));
+      const node = document.importNode(svg, true); el.replaceWith(node); tipo(node);
+    }).catch(() => {});
   });
 }
 
