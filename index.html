@@ -135,6 +135,8 @@ ul.plain li::before{content:"– ";color:var(--soft)}
 /* portada */
 .hero{display:grid;grid-template-columns:1.15fr 1fr;gap:50px;align-items:center;padding:34px 0 20px}
 .hero h1{font-size:min(15cqi,140px);line-height:.88;margin:0 0 8px;display:inline-block}
+/* subrayado partido en dos ("Joa" y "quín Fénix") para que no pise el rabito de la q */
+.hero h1 .h1-trozo{display:inline-block}
 .hero .txt{container-type:inline-size}
 .lema{font-size:clamp(30px,3.6vw,46px);line-height:1.1;color:var(--blue);margin:26px 0 26px;max-width:16ch}
 .lp{margin:0 0 30px}
@@ -418,7 +420,7 @@ html.rasgado .agujero.rasgon{background:none}
 <header class="hero">
   <div class="txt">
     <p class="small soft tw">Madrid · desde 2024 · indie punk melódico</p>
-    <h1 data-scribble="underline" data-ink="blue">Joaquín Fénix</h1>
+    <h1><span class="h1-trozo" data-scribble="underline" data-ink="blue">Joa</span><span class="h1-trozo">q</span><span class="h1-trozo" data-scribble="underline" data-ink="blue">uín Fénix</span></h1>
     <p class="lema acento">canciones tristes para gente normal<i class="dib d-rizo ancho" aria-hidden="true" style="--src:url(dibujos/flecha-rizo.svg);aspect-ratio:353/218"></i></p>
     <div class="lp">
       <span class="when">Nuevo LP el <span data-scribble="circle" data-ink="red">16 de abril de 2027</span></span>
