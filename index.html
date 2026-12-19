@@ -396,6 +396,12 @@ html.loca a,html.loca button,html.loca a *,html.loca button *,html.loca .dib-svg
 html.garabato .extra{display:block;position:absolute;z-index:3;pointer-events:none;overflow:visible}
 html.garabato .tachones{display:block;position:absolute;inset:0;z-index:2;pointer-events:none;overflow:visible}
 html.garabato .tachones path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.dib-copia{display:none}
+html.garabato .dib.con-copia:has(.dib-copia){-webkit-mask:none;mask:none;background:none}
+html.garabato .dib-copia{display:block;width:100%;height:100%;overflow:visible}
+html.garabato .lp .t,html.garabato .steps .next .t,html.garabato .bio-lead{-webkit-box-decoration-break:clone;box-decoration-break:clone;
+  background:linear-gradient(100deg,transparent 1%,rgba(236,216,92,.85) 3%,rgba(236,216,92,.7) 96%,transparent 99%) 0 62%/calc(var(--fp,0) * 100%) 58% no-repeat}
+html.garabato .dark .steps .next .t{background-image:linear-gradient(100deg,transparent 1%,rgba(217,43,36,.75) 3%,rgba(217,43,36,.6) 96%,transparent 99%)}
 </style>
 </head>
 <body>
@@ -1388,9 +1394,9 @@ redrawAll();
   const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
   /* [sección, dibujo, lado, arriba (px), ancho, giro, color, ¿también en móvil?] */
   const EXTRAS = [
-    ["header.hero", "exclamaciones", "R", 70, 80, 10, "red", 0], ["header.hero", "destello", "L", 330, 70, 0, "blue", 0],
+    ["header.hero", "exclamaciones", "R", 170, 80, 10, "red", 0], ["header.hero", "destello", "L", 330, 70, 0, "blue", 0],
     ["#bio", "auriculares", "L", 110, 95, -8, "", 1], ["#bio", "corazon-mini", "R", 230, 64, 12, "red", 0], ["#bio", "palabra-diy", "R", 520, 110, -6, "blue", 1], ["#bio", "lata-cerveza", "L", 520, 56, 8, "", 0],
-    ["#musica", "casete", "L", 230, 100, -10, "", 1], ["#musica", "palabra-nuevo-disco", "R", 150, 120, 6, "", 0], ["#musica", "llamas", "L", 720, 90, 0, "red", 0], ["#musica", "ondas-sonido", "R", 880, 64, 0, "", 1],
+    ["#musica", "casete", "L", 230, 100, -10, "", 1], ["#musica", "palabra-nuevo-disco", "R", 150, 120, 6, "", 0], ["#musica", "llamas", "L", 720, 90, 0, "red", 0], ["#musica", "monitor-escenario", "R", 860, 84, -4, "", 1],
     ["#directo", "palabra-en-directo", "L", 30, 112, -8, "red", 0], ["#directo", "foco-escenario", "R", 10, 84, 14, "", 1], ["#directo", "cable-jack", "L", 470, 100, 0, "", 0], ["#directo", "pedal-fuzz", "R", 560, 84, -8, "blue", 0], ["#directo", "setlist", "L", 860, 76, 6, "", 1], ["#directo", "baquetas", "R", 930, 76, -12, "red", 0],
     ["#prensa", "lineas-grito", "L", 150, 100, -6, "red", 0], ["#prensa", "palabra-loud", "R", 430, 126, 8, "", 1], ["#prensa", "asterisco", "L", 500, 56, 0, "blue", 0],
     ["#fotos", "imperdible", "L", 50, 90, -20, "", 1], ["#fotos", "corazon-roto", "L", 420, 88, 8, "red", 0], ["#fotos", "flecha-rayo", "R", 280, 78, 6, "red", 0], ["#fotos", "microfono-pie", "R", 600, 58, -6, "", 1],
@@ -1400,7 +1406,7 @@ redrawAll();
   let on = false, cargado = false, raf = 0, extras = [], tach = null;
   const cache = new WeakMap();
   /* cada dibujo en línea: sus trazos con su longitud, para pintarlos con stroke-dashoffset */
-  const trazos = svg => { let t = cache.get(svg); if (t) return t;
+  const trazos = svg => { let t = cache.get(svg); if (t && (!t.paths.length || t.paths[0].path.isConnected)) return t;
     t = { last: -1, paths: [...svg.querySelectorAll("path")].map(path => { let L = 0; try { L = path.getTotalLength(); } catch (e) {} return { path, L: L + 2 }; }).filter(x => x.L > 2) };
     t.paths.forEach(x => { x.path.style.strokeDasharray = `${x.L.toFixed(1)} ${x.L.toFixed(1)}`; });
     cache.set(svg, t); return t; };
@@ -1410,9 +1416,11 @@ redrawAll();
   const limpia = svg => { const t = cache.get(svg); if (!t) return; t.paths.forEach(x => { x.path.style.strokeDasharray = x.path.style.strokeDashoffset = ""; }); cache.delete(svg); };
   /* empieza a pintarse al asomar por abajo y termina cuando llega a media pantalla;
      si está tan abajo que el scroll no lo deja llegar, termina justo al final de la página */
-  const progreso = r => { const ini = innerHeight * .98, maxS = document.documentElement.scrollHeight - innerHeight,
-      minTop = r.top + scrollY - maxS, fin = Math.min(ini - 60, Math.max(innerHeight * .48, minTop));
-    return cl((ini - r.top) / (ini - fin)); };
+  /* empieza a pintarse al asomar por abajo y queda completo cuando su centro llega al 55 % de la altura
+     (contando desde abajo); si está tan abajo que el scroll no lo deja llegar, termina justo al final de la página */
+  const progreso = r => { const c = r.top + r.height / 2, ini = innerHeight + r.height * .3, maxS = document.documentElement.scrollHeight - innerHeight,
+      minC = c + scrollY - maxS, fin = Math.min(ini - 60, Math.max(innerHeight * .45, minC));
+    return cl((ini - c) / (ini - fin)); };
   const coloca = () => {
     const movil = innerWidth <= 820;
     const usados = new Set();
@@ -1454,16 +1462,28 @@ redrawAll();
     svg.innerHTML = o; fig.append(svg); return { fig, svg, t: null };
   };
   const frame = () => { raf = 0; if (!on) return;
-    document.querySelectorAll(".dib-svg, .extra").forEach(svg => { const r = svg.getBoundingClientRect(); if (r.bottom < -200 || r.top > innerHeight + 200) return;
+    document.querySelectorAll(".dib-svg, .extra, .dib-copia, [data-scribble]>.sc").forEach(svg => { const r = svg.getBoundingClientRect(); if (r.bottom < -200 || r.top > innerHeight + 200) return;
       pinta(trazos(svg), progreso(r)); });
-    document.querySelectorAll(".dib:not([class*=red-])").forEach(el => { if (el.closest(".redes")) return; const r = el.getBoundingClientRect(); if (r.bottom < -200 || r.top > innerHeight + 200) return;
-      el.style.clipPath = `inset(0 ${((1 - progreso(r)) * 100).toFixed(1)}% 0 0)`; });
+    /* fosforito que se va pasando según bajas */
+    document.querySelectorAll(".lp .t, .steps .next .t, .bio-lead").forEach(el => { const r = el.getBoundingClientRect(); if (r.bottom < -200 || r.top > innerHeight + 200) return;
+      el.style.setProperty("--fp", progreso(r).toFixed(3)); });
     if (tach) { if (!tach.t) tach.t = trazos(tach.svg);
       const r = tach.fig.getBoundingClientRect(), d = (r.top + r.height / 2 - innerHeight / 2) / (innerHeight / 2);
       pinta(tach.t, cl((Math.abs(d) - .025) / 1.05)); }   /* limpio solo con el dibujo justo en el centro; se tacha poco a poco al alejarse */
   };
   const pide = () => { if (!raf) raf = requestAnimationFrame(frame); };
-  const cargar = () => { cargado = true;
+  /* los dibujos que eran máscara (púa, flechas, notas) se copian en línea para poder trazarlos de verdad */
+  const copias = () => document.querySelectorAll(".dib").forEach(el => {
+    if (el.closest(".redes,.members") || el.classList.contains("con-copia")) return;
+    const m = el.style.getPropertyValue("--src").match(/url\((dibujos\/[\w-]+\.svg)\)/); if (!m) return;
+    el.classList.add("con-copia");
+    fetch(m[1]).then(r => r.ok ? r.text() : Promise.reject()).then(txt => {
+      const svg = new DOMParser().parseFromString(txt, "image/svg+xml").documentElement; if (svg.nodeName !== "svg") return;
+      svg.querySelectorAll("title,script,foreignObject").forEach(x => x.remove());
+      const c = document.importNode(svg, true); c.setAttribute("class", "dib-copia"); c.setAttribute("aria-hidden", "true"); el.append(c); pide();
+    }).catch(() => el.classList.remove("con-copia"));
+  });
+  const cargar = () => { cargado = true; copias();
     EXTRAS.forEach(spec => fetch(`dibujos/extra/${spec[1]}.svg`).then(r => r.ok ? r.text() : Promise.reject()).then(txt => {
       const svg = new DOMParser().parseFromString(txt, "image/svg+xml").documentElement; if (svg.nodeName !== "svg") return;
       svg.querySelectorAll("title,script,foreignObject").forEach(x => x.remove());
@@ -1475,8 +1495,7 @@ redrawAll();
   };
   window.garabato = v => { on = v;
     if (v) { if (!cargado) cargar(); coloca(); pide(); [600, 1500, 3000].forEach(ms => setTimeout(pide, ms)); return; }
-    document.querySelectorAll(".dib-svg, .extra").forEach(limpia); if (tach) { limpia(tach.svg); tach.t = null; }
-    document.querySelectorAll(".dib").forEach(el => el.style.clipPath = ""); };
+    document.querySelectorAll(".dib-svg, .extra, .dib-copia, [data-scribble]>.sc").forEach(limpia); if (tach) { limpia(tach.svg); tach.t = null; } };
   addEventListener("scroll", pide, { passive: true });
   addEventListener("resize", () => { if (on) { coloca(); pide(); } });
 }
