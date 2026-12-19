@@ -368,20 +368,15 @@ html.garabato .dib-copia{display:block;width:100%;height:100%;overflow:visible}
 html.garabato .lp .t,html.garabato .steps .next .t,html.garabato .bio-lead{-webkit-box-decoration-break:clone;box-decoration-break:clone;
   background:linear-gradient(100deg,transparent 1%,rgba(236,216,92,.85) 3%,rgba(236,216,92,.7) 96%,transparent 99%) 0 62%/calc(var(--fp,0) * 100%) 58% no-repeat}
 html.garabato .dark .steps .next .t{background-image:linear-gradient(100deg,transparent 1%,rgba(217,43,36,.75) 3%,rgba(217,43,36,.6) 96%,transparent 99%)}
-/* RASGADO: el cuaderno se raja con el scroll y deja ver la parte de "Un set compacto..." hasta los amplis */
-.raja{display:none}
+/* RASGADO: con el scroll la hoja del cuaderno se rasga y deja ver, sobre papel negro, un trozo de papel arrancado
+   con "Un set compacto…" y los amplis. Bordes con la misma fibra deshilachada que las franjas negras. */
+.agujero{display:none}
+html.rasgado .con-rasgon{position:relative}
+html.rasgado .rasgable{z-index:1}
+html.rasgado .agujero.rasgon{z-index:2}
 html.rasgado .rasgable{position:relative;isolation:isolate}
-html.rasgado .rasgable::before{content:"";position:absolute;inset:-2px;z-index:-1;background:#d9ccb0;
-  box-shadow:inset 0 0 22px rgba(60,40,10,.45),inset 0 0 3px rgba(0,0,0,.4);opacity:var(--abre,0)}
-html.rasgado .raja{display:block;position:absolute;inset:-14px;z-index:6;pointer-events:none;perspective:1100px;
-  /* bordes de fuera difuminados para que el papel que tapa se funda con la página */
-  -webkit-mask:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent),linear-gradient(transparent,#000 14px,#000 calc(100% - 14px),transparent);
-  -webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent),linear-gradient(transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-composite:intersect}
-.raja .hoja{position:absolute;inset:0;background-color:#e9e2d3;will-change:transform;backface-visibility:hidden}
-.raja .hoja.izq{transform-origin:0 50%}.raja .hoja.der{transform-origin:100% 50%}
-.raja .hoja::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(40,25,5,0),rgba(40,25,5,.45));opacity:var(--sombra,0)}
-.raja .hoja.der::after{background:linear-gradient(270deg,rgba(40,25,5,0),rgba(40,25,5,.45))}
-.raja svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+html.rasgado .rasgable.listo{clip-path:var(--hueco)}
+html.rasgado .agujero{display:block;position:absolute;z-index:-1;pointer-events:none;background-repeat:no-repeat}
 
 </style>
 </head>
@@ -1483,63 +1478,95 @@ redrawAll();
 }
 </script>
 <script>
-/* VERSIÓN RASGADO: sobre Garabato. Al bajar, el papel que tapa "Un set compacto…" y los amplis se raja de arriba abajo
-   (grieta que avanza) y luego las dos mitades se abren como solapas, con el borde roto en blanco y fibras.
-   Al subir se vuelve a cerrar. */
+/* VERSIÓN RASGADO (sobre Garabato). La hoja se raja en una grieta que baja y se va abriendo en un agujero de bordes
+   rotos; dentro, sobre papel negro, aparece un trozo de papel arrancado con el texto y los amplis.
+   Como las franjas negras: fibra blanca deshilachada con textura y pelillos, corte interior definido.
+   Cada paso del rasgado se pasa a imagen una sola vez (16 pasos, ~8 fps de cuaderno) y el scroll solo elige cuál. */
 {
-  const NS = "http://www.w3.org/2000/svg", cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
-  let on = false, raf = 0, R = null;
-  const blanco = "rgba(250,247,238,.95)";
+  const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), P = n => n.toFixed(1), N = 16, PAD = 80;
+  let on = false, raf = 0, S = null;
+  const rng = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const suave = (r, k) => { const v = [...Array(k + 1)].map(r); v[k] = v[0]; return t => { t = ((t % 1) + 1) % 1; const x = t * k, i = Math.floor(x), f = x - i, u = (1 - Math.cos(f * Math.PI)) / 2; return v[i] * (1 - u) + v[i + 1] * u; }; };
+  /* contorno irregular alrededor de un rectángulo: [x, y, ancho de fibra] */
+  const contorno = (r, x0, y0, x1, y1, base, amp, picos) => {
+    const w = x1 - x0, h = y1 - y0, L = 2 * (w + h), g = suave(r, 3 + Math.floor(r() * 3)), m = suave(r, 14 + Math.floor(r() * 8)), f = suave(r, 70), fw = suave(r, 9);
+    const pts = []; let d = 0, pico = null;
+    while (d < L) { const t = d / L; let q = d, x, y, nx, ny;
+      if (q < w) { x = x0 + q; y = y0; nx = 0; ny = -1; } else if ((q -= w) < h) { x = x1; y = y0 + q; nx = 1; ny = 0; }
+      else if ((q -= h) < w) { x = x1 - q; y = y1; nx = 0; ny = 1; } else { q -= w; x = x0; y = y1 - q; nx = -1; ny = 0; }
+      let o = base + amp * ((g(t) - .5) * 1.6 + (m(t) - .5) * .7) + (f(t) - .5) * 7 + (r() - .5) * 3;
+      if (!pico && r() < picos) pico = { d0: d, w: 10 + r() * 42, s: .2 + r() * .6, a: (r() < .6 ? 1 : -.5) * (10 + r() * 30) };
+      if (pico) { const u = (d - pico.d0) / pico.w; if (u > 1) pico = null; else o += pico.a * Math.pow(u < pico.s ? u / pico.s : (1 - u) / (1 - pico.s), 1.3); }
+      pts.push([x + nx * o, y + ny * o, 3 + Math.pow(fw(t), 2) * 13 + r() * 3]);
+      d += 2 + Math.pow(r(), 2) * 11; }
+    return pts; };
+  const camino = pts => "M" + pts.map(([x, y]) => P(x) + " " + P(y)).join("L") + "Z";
+  const adentro = (pts, c, k = 1, e = 0) => pts.map(([x, y, w]) => { const dx = c[0] - x, dy = c[1] - y, l = Math.hypot(dx, dy) || 1, m = w * k + e; return [x + dx / l * m, y + dy / l * m, w]; });
+  const pelos = (r, pts, c, n, col) => { let d = ""; for (let i = 0; i < n; i++) { const [x, y, w] = pts[Math.floor(r() * pts.length)], dx = c[0] - x, dy = c[1] - y, l = Math.hypot(dx, dy) || 1;
+      const len = 3 + Math.pow(r(), 1.6) * 14, a = (r() - .5) * 1.4, ux = dx / l, uy = dy / l, cs = Math.cos(a), sn = Math.sin(a), vx = ux * cs - uy * sn, vy = ux * sn + uy * cs;
+      const x0 = x + ux * w, y0 = y + uy * w; d += `M${P(x0)} ${P(y0)}Q${P(x0 + vx * len / 2 + (r() - .5) * 5)} ${P(y0 + vy * len / 2 + (r() - .5) * 5)} ${P(x0 + vx * len)} ${P(y0 + vy * len)}`; }
+    return `<path d="${d}" fill="none" stroke="${col}" stroke-width=".6" stroke-linecap="round" opacity=".85"/>`; };
+  /* filtros de la fibra (los mismos que el rasgado de las franjas negras) */
+  const defs = seed => `<filter id="a" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="4" seed="${seed}" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/></filter>
+    <filter id="b" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="3" seed="${seed + 5}" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/></filter>
+    <filter id="v" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".5 .03" numOctaves="3" seed="${seed + 1}"/><feColorMatrix values="0 0 0 0 .95 0 0 0 0 .93 0 0 0 0 .88 0 0 0 -1.4 1.25"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+    <filter id="t" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="3" seed="${seed + 2}" result="g"/>
+      <feColorMatrix in="g" values="0 0 0 0 .45 0 0 0 0 .36 0 0 0 0 .24 0 0 0 1 -.44" result="g2"/><feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="2" seed="${seed + 4}" result="m"/>
+      <feColorMatrix in="m" values="0 0 0 0 .7 0 0 0 0 .58 0 0 0 0 .38 0 0 0 .5 -.2" result="m2"/><feMerge result="all"><feMergeNode in="m2"/><feMergeNode in="g2"/></feMerge>
+      <feComposite in="all" in2="SourceGraphic" operator="in" result="tx0"/><feComponentTransfer in="tx0" result="tx"><feFuncA type="linear" slope=".55"/></feComponentTransfer>
+      <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="tx"/></feMerge></filter>`;
+  const hornea = (svg, W, H) => new Promise(res => { const s = Math.min(devicePixelRatio || 1, 2), img = new Image();
+    img.onload = () => { try { const c = document.createElement("canvas"); c.width = Math.ceil(W * s); c.height = Math.ceil(H * s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); c.toBlob(b => res(b ? URL.createObjectURL(b) : null), "image/webp", .92); } catch (e) { res(null); } };
+    img.onerror = () => res(null);
+    img.src = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(W * s)}" height="${Math.ceil(H * s)}" viewBox="0 0 ${W} ${H}">${svg}</svg>`); });
   const montar = () => {
     const t = document.querySelector("#directo .two>div:last-child"); if (!t) return null;
-    t.classList.add("rasgable");
-    const box = document.createElement("div"); box.className = "raja"; box.setAttribute("aria-hidden", "true"); t.append(box);
-    const izq = document.createElement("div"), der = document.createElement("div"); izq.className = "hoja izq"; der.className = "hoja der";
-    const grieta = document.createElementNS(NS, "svg"); box.append(izq, der, grieta);
-    return { t, box, izq, der, grieta, W: 0, H: 0, L: 0 };
+    t.classList.add("rasgable"); const ag = document.createElement("div"); ag.className = "agujero"; ag.setAttribute("aria-hidden", "true"); t.prepend(ag);
+    const bo = document.createElement("div"); bo.className = "agujero rasgon"; bo.setAttribute("aria-hidden", "true"); t.after(bo); t.parentNode.classList.add("con-rasgon");
+    return { t, ag, bo, key: "", frames: [], paso: -1 };
   };
-  /* borde roto: línea quebrada de arriba abajo por el centro, con su fibra blanca en cada mitad */
-  const cortar = o => {
-    const W = o.box.offsetWidth, H = o.box.offsetHeight; if (!W || !H || (W === o.W && H === o.H)) return; o.W = W; o.H = H;
-    let sd = 77; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-    const pts = []; let x = W * (.46 + r() * .08);
-    for (let y = -4; y <= H + 4; y += 6 + r() * 9) { x = cl(x + (r() - .5) * 18, W * .3, W * .7); pts.push([x + (r() - .5) * 5, y]); }
-    pts[pts.length - 1][1] = H + 4;
-    const P = a => a.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(",");
-    o.izq.style.clipPath = `polygon(-2px -4px,${P(pts)},-2px ${H + 4}px)`;
-    o.der.style.clipPath = `polygon(${P(pts)},${W + 2}px ${H + 4}px,${W + 2}px -4px)`;
-    const d = "M" + pts.map(([x, y]) => x.toFixed(1) + " " + y.toFixed(1)).join("L");
-    /* fibra: trazo blanco irregular pegado al corte, con pelillos que salen */
-    const fibra = lado => { let f = ""; pts.forEach(([x, y], i) => { if (i % 2) return; const l = 2 + r() * 5, a = (r() - .5) * .8;
-      f += `M${(x + lado * 1.5).toFixed(1)} ${y.toFixed(1)}l${(lado * l * Math.cos(a)).toFixed(1)} ${(l * Math.sin(a)).toFixed(1)}`; });
-      const off = "M" + pts.map(([x, y]) => (x + lado * 2.2).toFixed(1) + " " + y.toFixed(1)).join("L");
-      return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${off}" style="fill:none;stroke:${blanco};stroke-width:4.5;stroke-linejoin:round"/>
-        <path d="${f}" style="fill:none;stroke:${blanco};stroke-width:1.2;stroke-linecap:round"/>
-        <path d="${"M" + pts.map(([x, y]) => (x + lado * 4.6).toFixed(1) + " " + y.toFixed(1)).join("L")}" style="fill:none;stroke:rgba(70,50,20,.18);stroke-width:2"/></svg>`; };
-    o.izq.innerHTML = fibra(-1); o.der.innerHTML = fibra(1);
-    o.grieta.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    o.grieta.innerHTML = `<path d="${d}" style="fill:none;stroke:#2a2420;stroke-width:1.6;stroke-linejoin:round"/>`;
-    o.cr = o.grieta.firstChild; o.L = o.cr.getTotalLength(); o.cr.style.strokeDasharray = `${o.L} ${o.L}`;
+  /* genera el trozo de papel, el agujero completo y los 16 pasos del rasgado para el tamaño actual */
+  const preparar = o => {
+    const w = o.t.offsetWidth, h = o.t.offsetHeight, key = w + "x" + h; if (!w || !h || key === o.key) return; o.key = key;
+    const W = w + PAD * 2, H = h + PAD * 2, r = rng(4242), c = [W / 2, H / 2];
+    o.ag.style.cssText = `left:${-PAD}px;top:${-PAD}px;width:${W}px;height:${H}px`;
+    o.bo.style.cssText = `left:${o.t.offsetLeft - PAD}px;top:${o.t.offsetTop - PAD}px;width:${W}px;height:${H}px`;
+    const trozo = contorno(r, PAD - 4, PAD - 4, W - PAD + 4, H - PAD + 4, 0, 5, .012), trozoIn = adentro(trozo, c);
+    const lleno = contorno(r, PAD - 6, PAD - 6, W - PAD + 6, H - PAD + 6, 24, 15, .035);
+    /* el trozo de papel: fibra blanca por fuera, papel crema con textura por dentro */
+    const papel = `<defs>${defs(11)}</defs><g filter="url(#t)"><g filter="url(#a)"><path d="${camino(trozo)}" fill="#f6f2ea"/><path d="${camino(trozo)}" fill="#fff" filter="url(#v)"/></g>
+      <g filter="url(#b)"><path d="${camino(trozoIn)}" fill="#ece5d4"/></g></g>${pelos(rng(9), adentro(trozo, c, -1), [W - c[0], H - c[1]], Math.round((W + H) / 5), "#f6f2ea")}`;
+    const gen = o.gen = (o.gen || 0) + 1, cx = c[0] + (r() - .5) * W * .1, cy = H * .38;
+    const paso = k => { const p = k / N, hv = 1 - Math.pow(1 - cl(p / .45), 2), e = cl((p - .2) / .8), wv = .025 + .975 * (e * e * (3 - 2 * e));
+      return lleno.map(([x, y, fw]) => [cx + (x - cx) * wv + Math.sin(y * .13) * 3 * (1 - wv), cy + (y - cy) * hv, fw * (.35 + .65 * Math.min(1, wv * 4))]); };
+    const tareas = [hornea(papel, W, H)];
+    for (let k = 1; k <= N; k++) { const pts = paso(k), inn = adentro(pts, [cx, cy + (H * .5 - cy) * 0]), rk = rng(77 + k);
+      const fuera = adentro(pts, [cx, cy], -1.15), medio = adentro(pts, [cx, cy], -.45), corte = adentro(pts, [cx, cy], 0, 2.5);
+      const borde = `<defs>${defs(23)}<mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#fff"/><g filter="url(#b)"><path d="${camino(corte)}" fill="#000"/></g></mask>
+        <filter id="s" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="4"/></filter>
+        <mask id="n" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><path d="${camino(corte)}" fill="#fff"/></mask></defs>
+        <g mask="url(#n)"><path d="${camino(corte)}" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="16" filter="url(#s)"/></g>
+        <g mask="url(#m)"><g filter="url(#t)"><g filter="url(#a)"><path d="${camino(fuera)}" fill="#f7f3ec"/><path d="${camino(fuera)}" fill="#fff" filter="url(#v)"/></g>
+        <g filter="url(#b)"><path d="${camino(medio)}" fill="#e4ddcf"/></g></g></g>${pelos(rk, corte, [cx, cy], Math.round((W + H) / 7), "#f6f2ea")}`;
+      const negro = `<defs>${defs(23)}</defs><path d="${camino(pts)}" fill="#171412"/>`;
+      tareas.push(hornea(borde, W, H), hornea(negro, W, H)); o["pts" + k] = pts; }
+    Promise.all(tareas).then(u => { if (o.gen !== gen) { u.forEach(x => x && URL.revokeObjectURL(x)); return; }
+      (o.urls || []).forEach(x => x && URL.revokeObjectURL(x)); o.urls = u; o.papel = u[0];
+      o.frames = [...Array(N)].map((_, i) => ({ borde: u[1 + i * 2], negro: u[2 + i * 2], hueco: "polygon(" + o["pts" + (i + 1)].map(([x, y]) => `${P(x - PAD)}px ${P(y - PAD)}px`).join(",") + ")" }));
+      o.paso = -1; o.t.classList.add("listo"); pide(); });
   };
-  /* el papel de las solapas es el mismo del cuaderno, alineado con la página */
-  const papel = o => { const pp = document.querySelector(".paper"); if (!pp) return; const cs = getComputedStyle(pp);
-    if (!cs.backgroundImage || cs.backgroundImage === "none") return;
-    const pr = pp.getBoundingClientRect(), br = o.box.getBoundingClientRect();
-    [o.izq, o.der].forEach(h => { h.style.backgroundImage = cs.backgroundImage; h.style.backgroundSize = cs.backgroundSize;
-      h.style.backgroundPosition = `${(pr.left - br.left).toFixed(1)}px ${(pr.top - br.top).toFixed(1)}px`; }); };
-  const frame = () => { raf = 0; if (!on || !R) return; cortar(R); papel(R);
-    const r = R.box.getBoundingClientRect(), c = r.top + r.height / 2;
-    /* p: 0 con el bloque asomando por abajo, 1 con su centro un poco por encima de la mitad de la pantalla */
-    const p = cl((innerHeight * 1.02 - c) / (innerHeight * .62)), raja = cl(p / .35), abre = cl((p - .3) / .7), e = abre * abre * (3 - 2 * abre);
-    R.cr.style.strokeDashoffset = (R.L * (1 - raja)).toFixed(1); R.cr.style.opacity = abre > .05 ? 0 : 1;
-    R.izq.style.transform = `rotateY(${(-78 * e).toFixed(2)}deg) translateX(${(-6 * e).toFixed(1)}px)`;
-    R.der.style.transform = `rotateY(${(78 * e).toFixed(2)}deg) translateX(${(6 * e).toFixed(1)}px)`;
-    R.izq.style.setProperty("--sombra", e.toFixed(3)); R.der.style.setProperty("--sombra", e.toFixed(3));
-    R.t.style.setProperty("--abre", cl(abre * 3).toFixed(3));
-    const fuera = e > .995; R.izq.style.visibility = R.der.style.visibility = fuera ? "hidden" : "";
+  const frame = () => { raf = 0; if (!on || !S) return; preparar(S); if (!S.frames.length) { S.t.classList.add("listo"); S.t.style.setProperty("--hueco", "polygon(0 0,0 0,0 0)"); return; }
+    const r = S.t.getBoundingClientRect(), c = r.top + r.height / 2;
+    /* p: 0 con el bloque asomando por abajo, 1 con su centro algo por encima de la mitad de la pantalla */
+    const p = cl((innerHeight * 1.05 - c) / (innerHeight * .62)), k = Math.round(p * N);
+    if (k === S.paso) return; S.paso = k;
+    if (k === 0) { S.t.style.setProperty("--hueco", "polygon(0 0,0 0,0 0)"); S.ag.style.backgroundImage = S.bo.style.backgroundImage = "none"; return; }
+    const f = S.frames[k - 1]; S.t.style.setProperty("--hueco", f.hueco);
+    S.ag.style.backgroundImage = `url(${S.papel}),url(${f.negro})`; S.bo.style.backgroundImage = `url(${f.borde})`; S.ag.style.backgroundSize = S.bo.style.backgroundSize = "100% 100%";
   };
   const pide = () => { if (!raf) raf = requestAnimationFrame(frame); };
-  window.rasgado = v => { on = v; if (v) { if (!R) R = montar(); pide(); [300, 1200, 3000].forEach(ms => setTimeout(pide, ms)); } };
+  window.rasgado = v => { on = v; if (v) { if (!S) S = montar(); if (S) { S.paso = -1; pide(); [400, 1500, 3500].forEach(ms => setTimeout(pide, ms)); } } };
   addEventListener("scroll", () => on && pide(), { passive: true });
   addEventListener("resize", () => on && pide());
 }
