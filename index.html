@@ -1388,7 +1388,7 @@ redrawAll();
   const cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
   /* [sección, dibujo, lado, arriba (px), ancho, giro, color, ¿también en móvil?] */
   const EXTRAS = [
-    ["header.hero", "estrella-mini", "L", 10, 70, -12, "red", 0], ["header.hero", "exclamaciones", "R", 70, 80, 10, "red", 0], ["header.hero", "destello", "L", 330, 70, 0, "blue", 0],
+    ["header.hero", "exclamaciones", "R", 70, 80, 10, "red", 0], ["header.hero", "destello", "L", 330, 70, 0, "blue", 0],
     ["#bio", "auriculares", "L", 110, 95, -8, "", 1], ["#bio", "corazon-mini", "R", 230, 64, 12, "red", 0], ["#bio", "palabra-diy", "R", 520, 110, -6, "blue", 1], ["#bio", "lata-cerveza", "L", 520, 56, 8, "", 0],
     ["#musica", "casete", "L", 230, 100, -10, "", 1], ["#musica", "palabra-nuevo-disco", "R", 150, 120, 6, "", 0], ["#musica", "llamas", "L", 720, 90, 0, "red", 0], ["#musica", "ondas-sonido", "R", 880, 64, 0, "", 1],
     ["#directo", "palabra-en-directo", "L", 30, 112, -8, "red", 0], ["#directo", "foco-escenario", "R", 10, 84, 14, "", 1], ["#directo", "cable-jack", "L", 470, 100, 0, "", 0], ["#directo", "pedal-fuzz", "R", 560, 84, -8, "blue", 0], ["#directo", "setlist", "L", 860, 76, 6, "", 1], ["#directo", "baquetas", "R", 930, 76, -12, "red", 0],
@@ -1408,7 +1408,11 @@ redrawAll();
   const pinta = (t, p) => { if (Math.abs(t.last - p) < .004) return; t.last = p; const n = t.paths.length, k = 5;
     t.paths.forEach((x, i) => { const loc = cl((p * (n + k) - i) / k); x.path.style.strokeDashoffset = (x.L * (1 - loc)).toFixed(1); }); };
   const limpia = svg => { const t = cache.get(svg); if (!t) return; t.paths.forEach(x => { x.path.style.strokeDasharray = x.path.style.strokeDashoffset = ""; }); cache.delete(svg); };
-  const progreso = r => cl((innerHeight * .98 - r.top) / (innerHeight * .5));
+  /* empieza a pintarse al asomar por abajo y termina cuando llega a media pantalla;
+     si está tan abajo que el scroll no lo deja llegar, termina justo al final de la página */
+  const progreso = r => { const ini = innerHeight * .98, maxS = document.documentElement.scrollHeight - innerHeight,
+      minTop = r.top + scrollY - maxS, fin = Math.min(ini - 60, Math.max(innerHeight * .48, minTop));
+    return cl((ini - r.top) / (ini - fin)); };
   const coloca = () => {
     const movil = innerWidth <= 820;
     const usados = new Set();
@@ -1456,7 +1460,7 @@ redrawAll();
       el.style.clipPath = `inset(0 ${((1 - progreso(r)) * 100).toFixed(1)}% 0 0)`; });
     if (tach) { if (!tach.t) tach.t = trazos(tach.svg);
       const r = tach.fig.getBoundingClientRect(), d = (r.top + r.height / 2 - innerHeight / 2) / (innerHeight / 2);
-      pinta(tach.t, cl((Math.abs(d) - .22) / .55)); }
+      pinta(tach.t, cl((Math.abs(d) - .025) / 1.05)); }   /* limpio solo con el dibujo justo en el centro; se tacha poco a poco al alejarse */
   };
   const pide = () => { if (!raf) raf = requestAnimationFrame(frame); };
   const cargar = () => { cargado = true;
