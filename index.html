@@ -283,6 +283,8 @@ a.clip:hover,a.clip:focus-visible{transform:rotate(0deg) translateY(-3px)}
 .vivo.suena[data-vivo=micro]{transform-origin:50% 90%;animation:canta .5s steps(1) infinite}
 .vivo.suena[data-vivo=bateria]{transform-origin:50% 100%;animation:golpe .5s steps(1) infinite}
 .vivo.suena[data-vivo=vinilo]{animation:gira 1.4s linear infinite}
+.vivo.golpea[data-vivo=bateria]{transform-origin:50% 100%;animation:golpe1 .3s steps(1)}
+@keyframes golpe1{0%{transform:rotate(var(--r)) scale(1.08,.9)}35%{transform:rotate(var(--r)) scale(.97,1.05)}70%{transform:rotate(var(--r)) scale(1.02,.98)}}
 .vivo.suena[data-vivo=potes]{animation:pica .5s steps(1) infinite}
 .vivo.suena[data-vivo=ampli]{transform-origin:50% 100%;animation:bombea .5s steps(1) infinite}
 .vivo.suena[data-vivo=furgo]{animation:conduce 1s steps(8) infinite alternate}
@@ -915,7 +917,22 @@ document.querySelectorAll(".snap").forEach(a => {
     const stop = () => { el.classList.remove("suena"); clearInterval(timer); if (svg) svg.remove(); svg = null; };
     el.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") start(); });
     el.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") stop(); });
-    el.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") { start(); off = setTimeout(stop, 1800); } });
+    /* en el móvil (sin ratón) se toca: el vinilo arranca y para con cada toque, la batería da un golpe por toque
+       y el resto suena un par de segundos (otro toque alarga) */
+    let tipo = "mouse";
+    el.addEventListener("pointerdown", e => { tipo = e.pointerType; });
+    el.addEventListener("click", () => {
+      if (tipo === "mouse") return;
+      if (k === "vinilo") { el.classList.contains("suena") ? stop() : start(); return; }
+      if (k === "bateria") {
+        el.classList.remove("golpea"); void el.offsetWidth; el.classList.add("golpea");
+        clearTimeout(off); if (!svg && !calma.matches) { svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("class", "fx"); svg.setAttribute("aria-hidden", "true"); svg.style.color = getComputedStyle(el).color; document.body.append(svg); }
+        if (svg) draw();
+        off = setTimeout(() => { el.classList.remove("golpea"); if (svg) svg.remove(); svg = null; }, 320);
+        return;
+      }
+      start(); off = setTimeout(stop, 2200);
+    });
   });
 }
 
