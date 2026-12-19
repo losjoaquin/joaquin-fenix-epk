@@ -166,7 +166,7 @@ ul.plain li::before{content:"– ";color:var(--soft)}
 .dib-svg g[data-p]{transform-box:fill-box;transform-origin:50% 50%}
 .dib-svg{display:block;position:absolute;z-index:2;overflow:visible;transform:rotate(var(--r,0deg));pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .dib-svg.flow,.equipo .dib-svg,.members .inst .dib-svg{position:relative}
-@media (min-width:821px){.members .inst{height:118px}}
+@media (min-width:821px){.members .inst{height:118px}.equipo{margin-top:56px}.equipo .d-potes3{margin-right:24px}}
 .members b{display:block;font:400 28px/1 var(--f)}
 .members span{color:var(--soft);font-size:15px}
 
@@ -1027,21 +1027,67 @@ document.querySelectorAll(".snap").forEach(a => {
   const G = (svg, p) => svg.querySelector(`g[data-p="${p}"]`);
   const latido = (g, k = .12, ms = 220) => g && !calma.matches && g.animate([{ transform: "none" }, { transform: `scale(${1 + k})`, offset: .18 }, { transform: `scale(${1 - k / 3})`, offset: .5 }, { transform: "none" }], { duration: ms, easing: "ease-out" });
   const tiembla = (el, ms = 300, px = 1.5) => !calma.matches && el.animate([{ translate: "0 0" }, { translate: `${-px}px ${px / 2}px` }, { translate: `${px}px ${-px / 2}px` }, { translate: `${-px / 2}px ${-px}px` }, { translate: "0 0" }], { duration: ms });
+  /* EQUIPO: al tocar (o pasar el ratón por) el ampli, la pantalla o los potes, los potes suben a 11 uno tras otro
+     y el ampli y la pantalla "gritan": tiemblan a saltos, con un halo de rayas a su alrededor, rayos y marcas de vibración,
+     todo redibujado a ~8 fps como los garabatos */
+  const equipo = (() => {
+    const el = {}; let on = false, t = 0, timers = [], fx = null, quieto = 0;
+    const rojo = () => getComputedStyle(document.documentElement).getPropertyValue("--red").trim() || "#d92b24";
+    const R = Math.random, f = n => n.toFixed(1);
+    const crank = p => { const g = el.potes && G(el.potes, p); if (!g) return;
+      g.animate([{ transform: "none" }, { transform: "rotate(58deg)", offset: .5 }, { transform: "rotate(48deg)", offset: .65 }, { transform: "rotate(54deg)" }], { duration: 420, easing: "ease-out", fill: "forwards" });
+      timers.push(setTimeout(() => chispa(g, getComputedStyle(el.potes).color), 300)); };
+    const potesAbajo = () => el.potes && ["gain", "volume", "master"].forEach(p => { const g = G(el.potes, p); if (g) g.animate([{ transform: "rotate(54deg)" }, { transform: "none" }], { duration: 600, easing: "ease-in-out", fill: "forwards" }); });
+    const amps = () => [el.ampli, el.pa].filter(Boolean);
+    const knobs = (a) => el.ampli && [...Array(8)].forEach((_, i) => { const g = G(el.ampli, "pote" + (i + 1)); if (g) timers.push(setTimeout(() => g.animate([{ transform: a ? "none" : "rotate(140deg)" }, { transform: a ? "rotate(140deg)" : "none" }], { duration: 300, fill: "forwards", easing: "cubic-bezier(.3,1.6,.5,1)" }), a ? i * 45 : 0)); });
+    const frame = () => {
+      const rs = amps().map(s => s.getBoundingClientRect()); if (!rs.length) return;
+      amps().forEach((s, i) => { s.style.transformOrigin = "50% 100%"; s.style.translate = `${f((R() - .5) * 4)}px ${f(-R() * 3)}px`; s.style.rotate = `${f((R() - .5) * 4 + (i ? -1 : 1))}deg`; s.style.scale = `${f(1 + R() * .04)} ${f(.96 + R() * .08)}`; });
+      if (el.potes) { el.potes.style.translate = `${f((R() - .5) * 2)}px ${f((R() - .5) * 2)}px`; }
+      const L = Math.min(...rs.map(r => r.left)), T = Math.min(...rs.map(r => r.top)), Rr = Math.max(...rs.map(r => r.right)), B = Math.max(...rs.map(r => r.bottom));
+      const w = Rr - L, h = B - T, pad = Math.max(70, w * .45), cx = w / 2 + pad, cy = h * .55 + pad, rx = w / 2 + 14, ry = h * .55 + 12;
+      fx.style.left = (L + scrollX - pad) + "px"; fx.style.top = (T + scrollY - pad) + "px"; fx.setAttribute("width", w + pad * 2); fx.setAttribute("height", h + pad * 2);
+      const pt = (a, k) => [cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k];
+      let halo = "", rayos = "", vib = "";
+      const N = 46;
+      for (let i = 0; i < N; i++) {                                    /* halo: cuñas negras que se afinan hacia fuera, abierto por abajo */
+        const a = (-215 + 250 * i / (N - 1) + (R() - .5) * 2.5) * Math.PI / 180, k0 = 1.04 + R() * .05, len = .14 + R() * .16 + (i % 3 ? 0 : .06);
+        const [x0, y0] = pt(a, k0), [x1, y1] = pt(a, k0 + len), nx = -Math.sin(a), ny = Math.cos(a), w0 = 2.4 + R() * 1.4;
+        halo += `M${f(x0 + nx * w0)} ${f(y0 + ny * w0)}L${f(x1)} ${f(y1)}L${f(x0 - nx * w0)} ${f(y0 - ny * w0)}Z`;
+      }
+      for (let i = 0; i < 7; i++) {                                     /* rayos en zigzag que salen del halo */
+        if (R() < .25) continue;
+        const a = (-205 + 230 * i / 6 + (R() - .5) * 14) * Math.PI / 180, [x0, y0] = pt(a, 1.12 + R() * .08), L2 = 30 + R() * 22, nx = -Math.sin(a), ny = Math.cos(a), ux = Math.cos(a), uy = Math.sin(a);
+        const z = [[0, 0], [.35, 7], [.42, -4], [.75, 6], [.8, -3], [1, 1]].map(([u, o]) => `${f(x0 + ux * L2 * u + nx * o)} ${f(y0 + uy * L2 * u + ny * o)}`);
+        rayos += "M" + z.join("L");
+      }
+      rs.forEach(r => {                                                 /* marcas de vibración en las esquinas de arriba */
+        const x0 = r.left - L + pad, x1 = r.right - L + pad, y = r.top - T + pad + 6, s = 3 + R() * 2;
+        vib += `M${f(x0 - 6)} ${f(y - 8)}q${f(-s)} 6 0 12M${f(x0 - 11)} ${f(y - 5)}q${f(-s)} 4 0 8M${f(x1 + 6)} ${f(y - 8)}q${f(s)} 6 0 12M${f(x1 + 11)} ${f(y - 5)}q${f(s)} 4 0 8`;
+      });
+      fx.innerHTML = `<g filter="url(#pen)"><path d="${halo}" style="fill:currentColor;stroke:none"/>` +
+        `<path d="${rayos}" style="stroke:currentColor;stroke-width:8"/><path d="${rayos}" style="stroke:${rojo()};stroke-width:4.5"/>` +
+        `<path d="${vib}" style="stroke-width:1.6"/></g>`;
+    };
+    const start = () => {
+      clearTimeout(quieto); if (on) return; on = true; timers.forEach(clearTimeout); timers = [];
+      ["gain", "volume", "master"].forEach((p, i) => timers.push(setTimeout(() => crank(p), i * 160)));
+      knobs(true);
+      timers.push(setTimeout(() => { if (!on || !amps().length) return;
+        fx = document.createElementNS(NS, "svg"); fx.setAttribute("class", "fx"); fx.setAttribute("aria-hidden", "true");
+        fx.style.color = getComputedStyle(amps()[0]).color; document.body.append(fx); frame(); t = setInterval(frame, 125); }, 480));
+    };
+    const stop = () => { if (!on) return; on = false; clearInterval(t); timers.forEach(clearTimeout); timers = []; if (fx) fx.remove(); fx = null;
+      [...amps(), el.potes].filter(Boolean).forEach(s => { s.style.translate = s.style.rotate = s.style.scale = ""; });
+      potesAbajo(); knobs(false); };
+    return { add(k, svg) { el[k] = svg; return { start, stop: () => { clearTimeout(quieto); quieto = setTimeout(stop, 180); } }; } };
+  })();
   /* cada dibujo: start/stop para el bucle (ratón encima o un toque) y parte(p) al pulsar una pieza */
   const motores = {
-    "pantalla-4x12": svg => { hits(svg); const conos = ["cono1", "cono2", "cono3", "cono4"]; let t = 0, n = 0;
-      return { start() { clearInterval(t); const paso = () => { conos.forEach((c, i) => latido(G(svg, c), (n + i) % 2 ? .08 : .14)); tiembla(svg, 200, 1); n++; }; paso(); t = setInterval(paso, 250); },
-        stop() { clearInterval(t); }, parte(p) { conos.includes(p) ? latido(G(svg, p), .16, 260) : conos.forEach(c => latido(G(svg, c), .12)); } }; },
-    "ampli-combo": svg => { hits(svg); const potes = [...Array(8)].map((_, i) => G(svg, "pote" + (i + 1))).filter(Boolean); let t = 0, n = 0;
-      const gira = (g, a, ms = 350) => g.animate([{ transform: g._a ? `rotate(${g._a}deg)` : "none" }, { transform: `rotate(${(g._a = a)}deg)` }], { duration: ms, easing: "cubic-bezier(.3,1.6,.5,1)", fill: "forwards" });
-      return { start() { clearInterval(t); n = 0; const paso = () => { latido(G(svg, "rejilla"), n % 2 ? .03 : .06, 230); tiembla(svg, 200, 1); if (n < potes.length) gira(potes[n], 140); n++; }; paso(); t = setInterval(paso, 250); },
-        stop() { clearInterval(t); potes.forEach(g => gira(g, 0, 500)); },
-        parte(p) { const g = G(svg, p); if (p.startsWith("pote")) gira(g, (g._a || 0) ? 0 : 140); else latido(G(svg, "rejilla"), .06, 260); } }; },
-    "potes-al-maximo-sueltos": svg => { hits(svg); const potes = ["gain", "volume", "master"]; let t = 0, n = 0;
-      const once = p => { const g = G(svg, p); if (!g || calma.matches) return;
-        g.animate([{ transform: "none" }, { transform: "rotate(58deg)", offset: .35 }, { transform: "rotate(46deg)", offset: .45 }, { transform: "rotate(54deg) translate(1px,-1px)", offset: .55 }, { transform: "rotate(50deg) translate(-1px,1px)", offset: .65 }, { transform: "rotate(52deg)", offset: .8 }, { transform: "none" }], { duration: 1300, easing: "ease-out" });
-        setTimeout(() => { chispa(g, getComputedStyle(svg).color); tiembla(svg, 250, 2); }, 420); };
-      return { start() { clearInterval(t); n = 0; const paso = () => once(potes[n++ % 3]); paso(); t = setInterval(paso, 450); }, stop() { clearInterval(t); }, parte(p) { potes.includes(p) ? once(p) : potes.forEach((q, i) => setTimeout(() => once(q), i * 150)); } }; },
+    /* ampli, pantalla y potes funcionan como un solo equipo (ver "equipo" más abajo) */
+    "pantalla-4x12": svg => equipo.add("pa", svg),
+    "ampli-combo": svg => equipo.add("ampli", svg),
+    "potes-al-maximo-sueltos": svg => equipo.add("potes", svg),
     "vinilo-single": svg => {
       /* brazo del tocadiscos dibujado a mano: gira sobre su base, fuera del disco */
       const j = (x, y) => `${(x + (Math.random() - .5) * 2).toFixed(1)} ${(y + (Math.random() - .5) * 2).toFixed(1)}`;
@@ -1082,7 +1128,7 @@ document.querySelectorAll(".snap").forEach(a => {
       const g = e.target.closest("g[data-p]"), p = g && g.dataset.p;
       if (name === "vinilo-single") { if (m.on() && (tipo !== "mouse" || fijo)) { fijo = false; m.stop(); } else { fijo = true; m.start(); } return; }
       if (m.parte) { m.parte(p); if (tipo === "mouse") return; }
-      if (tipo !== "mouse" && !m.parte) { clearTimeout(off); m.start(); off = setTimeout(() => m.stop(), 2500); }
+      if (tipo !== "mouse" && !m.parte) { clearTimeout(off); m.start(); off = setTimeout(() => m.stop(), 2600); }
     });
   };
   document.querySelectorAll(".d-pa,.d-ampli,.d-potes3,.d-vinilo,.d-furgo,.d-megafono").forEach(el => {
