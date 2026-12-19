@@ -92,6 +92,7 @@ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
 :root{--f:"Beer Money",cursive;--fa:"Tequila","Beer Money",cursive;--tw:"Special Elite","Courier New",monospace;--soft:#6b5d4c;--tape:rgba(236,226,190,.78)}
 body{font:17px/1.6 var(--tw)}
 .tw{filter:url(#bleed)}
+#quotes.tw{filter:url(#bleed-fino)}   /* citas: tarjetas giradas, con el filtro normal se ven borrosas */
 a{color:inherit}
 .page{position:relative;z-index:1;max-width:1160px;margin:0 auto;padding:0 max(5vw,18px)}
 section{position:relative;padding:70px 0 10px;scroll-margin-top:10px}
@@ -540,6 +541,14 @@ html.rasgado .agujero.rasgon{background:none}
     <feGaussianBlur in="d" stdDeviation="1.3" result="h"/>
     <feComponentTransfer in="h" result="halo"><feFuncA type="linear" slope=".35"/></feComponentTransfer>
     <feMerge><feMergeNode in="halo"/><feMergeNode in="ink"/></feMerge>
+  </filter>
+  <!-- tinta corrida más fina para las citas: en tarjetas giradas el filtro normal se ve borroso en el móvil -->
+  <filter id="bleed-fino" x="-2%" y="-10%" width="104%" height="120%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="9" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale=".9" result="d"/>
+    <feGaussianBlur in="d" stdDeviation=".9" result="h"/>
+    <feComponentTransfer in="h" result="halo"><feFuncA type="linear" slope=".22"/></feComponentTransfer>
+    <feMerge><feMergeNode in="halo"/><feMergeNode in="d"/></feMerge>
   </filter>
   <filter id="bleed-dark" x="-2%" y="-10%" width="104%" height="120%" color-interpolation-filters="sRGB">
     <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="9" result="n"/>
