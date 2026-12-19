@@ -1551,13 +1551,12 @@ redrawAll();
       return { pts, ref }; };
     const tareas = [Promise.resolve(null)];
     for (let k = 1; k <= N; k++) { const { pts, ref } = paso(k), rk = rng(77 + k);
-      const fuera = adentro(pts, ref, -1.15), medio = adentro(pts, ref, -.45), corte = adentro(pts, ref, 0, 2.5);
+      const fuera = adentro(pts, ref, -1.15), corte = adentro(pts, ref, 0, 2.5);
       const borde = `<defs>${defs(23)}<mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#fff"/><g filter="url(#b)"><path d="${camino(corte)}" fill="#000"/></g></mask>
         <filter id="s" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="4"/></filter>
         <mask id="n" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><path d="${camino(corte)}" fill="#fff"/></mask></defs>
         <g mask="url(#n)"><path d="${camino(corte)}" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="16" filter="url(#s)"/></g>
-        <g mask="url(#m)"><g filter="url(#t)"><g filter="url(#a)"><path d="${camino(fuera)}" fill="#f7f3ec"/><path d="${camino(fuera)}" fill="#fff" filter="url(#v)"/></g>
-        <g filter="url(#b)"><path d="${camino(medio)}" fill="#e4ddcf"/></g></g></g>${pelos(rk, corte, ref, Math.round((W + H) / 7), "#f6f2ea")}`;
+        <g mask="url(#m)"><g filter="url(#t)"><g filter="url(#a)"><path d="${camino(fuera)}" fill="#f7f3ec"/><path d="${camino(fuera)}" fill="#fff" filter="url(#v)"/></g></g></g>${pelos(rk, corte, ref, Math.round((W + H) / 7), "#f6f2ea")}`;
       const negro = `<path d="${camino(pts)}" fill="#191614"/>`;
       tareas.push(hornea(borde, W, H), hornea(negro, W, H)); o["pts" + k] = pts; }
     Promise.all(tareas).then(u => { if (o.gen !== gen) { u.forEach(x => x && URL.revokeObjectURL(x)); return; }
