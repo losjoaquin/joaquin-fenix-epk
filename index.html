@@ -626,7 +626,7 @@ html.rasgado .agujero.rasgon{background:none}
       const c = document.createElement("canvas"); c.width = cw; c.height = ch;
       const x = c.getContext("2d"); x.drawImage(img, 0, 0, cw, ch);
       if (inv) { const d = x.getImageData(0, 0, cw, ch), a = d.data; for (let i = 0; i < a.length; i += 4) { a[i] = 255 - a[i]; a[i + 1] = 255 - a[i + 1]; a[i + 2] = 255 - a[i + 2]; } x.putImageData(d, 0, 0); }
-      c.toBlob(b => res(b ? URL.createObjectURL(b) : null), "image/webp", .9);
+      c.toBlob(b => { c.width = c.height = 0; res(b ? URL.createObjectURL(b) : null); }, "image/webp", .9);   /* el lienzo se vacía al momento: iPhone tiene poca memoria para canvas */
     } catch (e) { res(null); } };
     img.onerror = () => res(null);
     img.src = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${cw}" height="${ch}" viewBox="0 ${y0} ${W} ${h}" preserveAspectRatio="none">${svg}</svg>`);
@@ -645,7 +645,7 @@ html.rasgado .agujero.rasgon{background:none}
       const paint = (el, draw) => { const W = el.offsetWidth, H = el.offsetHeight; if (!W || !H) return;
         const c = document.createElement("canvas"); c.width = 96; c.height = Math.max(8, Math.min(768, Math.round(96 * H / W)));
         const x = c.getContext("2d"); x.scale(c.width / W, c.height / H); draw(x, W, H);
-        c.toBlob(b => { if (b) el.style.background = `url(${URL.createObjectURL(b)}) 0 0/100% 100% no-repeat`; }); };
+        c.toBlob(b => { c.width = c.height = 0; if (b) el.style.background = `url(${URL.createObjectURL(b)}) 0 0/100% 100% no-repeat`; }); };
       const pl = document.querySelector(".paper>.light");
       if (pl) paint(pl, (x, W, H) => { lin(x, W, H, 160, [[.4, "rgba(110,80,40,0)"], [1, "rgba(110,80,40,.10)"]]); rad(x, W, H, 1.2, .9, .18, .08, [[0, "rgba(255,252,242,.55)"], [.55, "rgba(255,252,242,0)"]]); });
       document.querySelectorAll(".dark .night>.light").forEach(el => paint(el, (x, W, H) => { lin(x, W, H, 170, [[.4, "rgba(0,0,0,0)"], [1, "rgba(0,0,0,.35)"]]); rad(x, W, H, 1, .8, .2, 0, [[0, "rgba(255,240,210,.07)"], [.6, "rgba(255,240,210,0)"]]); }));
@@ -1528,7 +1528,10 @@ redrawAll();
   const ESC = Math.min(devicePixelRatio || 1, 1.5);
   const hornea = (svg, W, H) => new Promise(res => { const s = ESC, img = new Image();
     img.onload = () => { try { const c = document.createElement("canvas"); c.width = Math.ceil(W * s); c.height = Math.ceil(H * s);
-      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); res(c); } catch (e) { res(null); } };
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      /* se guarda como imagen ya decodificada y el lienzo se libera: en iPhone la memoria de canvas es limitada */
+      c.toBlob(b => { c.width = c.height = 0; if (!b) return res(null); const im = new Image(); im.src = URL.createObjectURL(b);
+        (im.decode ? im.decode() : Promise.resolve()).then(() => res(im), () => res(null)); }, "image/png"); } catch (e) { res(null); } };
     img.onerror = () => res(null);
     img.src = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(W * s)}" height="${Math.ceil(H * s)}" viewBox="0 0 ${W} ${H}">${svg}</svg>`); });
   const montar = () => {
