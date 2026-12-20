@@ -95,6 +95,7 @@ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
 body{font:17px/1.6 var(--tw)}
 .tw{filter:url(#bleed)}
 #quotes.tw{filter:url(#bleed-fino)}   /* citas: tarjetas giradas, con el filtro normal se ven borrosas */
+html.safari [filter="url(#pen)"]{filter:none}   /* el temblor del trazo con filtro se recalcula en cada paso del scroll */
 html.safari .tw,html.safari #quotes.tw,html.safari .dark .tw,html.safari.rasgado .rasgable .tw{filter:none;text-shadow:0 0 .5px currentColor,0 0 1.4px color-mix(in srgb,currentColor 30%,transparent)}
 a{color:inherit}
 .page{position:relative;z-index:1;max-width:1160px;margin:0 auto;padding:0 max(5vw,18px)}
@@ -741,6 +742,22 @@ html.rasgado .agujero.rasgon{background:none}
     for (const [k, v] of [["maskImage", `linear-gradient(#000,#000), url(img/rasgado/cabecera-${w}-mascara.webp)`], ["maskSize", `100% calc(100% - ${h - 2}px), 100% ${h}px`],
         ["maskPosition", "0 0, 0 100%"], ["maskRepeat", "no-repeat"]]) { n.style["webkit" + k[0].toUpperCase() + k.slice(1)] = v; n.style[k] = v; }
     return true; };
+  /* Música, Prensa y pie también tienen sus tiras fijas (arriba y abajo, mismos anchos). Se usan en móvil y tablet
+     (hasta 820 px) y siempre en Safari/iPhone, donde generarlas en vivo es lo más lento; en ordenador se generan. */
+  const TIRAS = { musica: { 420: [164, 176], 820: [163, 196], 1280: [194, 181], 1920: [176, 212] },
+    prensa: { 420: [175, 181], 820: [196, 215], 1280: [216, 191], 1920: [216, 244] }, pie: { 420: [151, 0], 820: [116, 0], 1280: [126, 0], 1920: [126, 0] } };
+  const tiraFija = (sec, W, H) => {
+    const name = sec.classList.contains("pie") ? "pie" : sec.id, t = TIRAS[name]; if (!t) return false;
+    if (!document.documentElement.classList.contains("safari") && innerWidth > 820) return false;
+    const w = +Object.keys(t).reduce((a, b) => Math.abs(b - W) < Math.abs(a - W) ? b : a), [ht, hb] = t[w];
+    if (W / w > 1.6 || w / W > 1.6 || H < ht + hb + 20) return false;
+    const u = p => `url(img/rasgado/${name}-${w}-${p}.webp)`, n = sec.querySelector(".night");
+    sec.style.clipPath = n.style.clipPath = "none";
+    sec.style.background = hb ? `${u("fibra-arriba")} 0 0/100% ${ht}px no-repeat, ${u("fibra-abajo")} 0 100%/100% ${hb}px no-repeat` : `${u("fibra")} 0 0/100% ${ht}px no-repeat`;
+    const m = hb ? [`${u("mascara-arriba")}, linear-gradient(#000,#000), ${u("mascara-abajo")}`, `100% ${ht}px, 100% calc(100% - ${ht + hb - 2}px), 100% ${hb}px`, `0 0, 0 ${ht - 1}px, 0 100%`]
+                 : [`${u("mascara")}, linear-gradient(#000,#000)`, `100% ${ht}px, 100% calc(100% - ${ht - 2}px)`, `0 0, 0 100%`];
+    for (const [k, v] of [["maskImage", m[0]], ["maskSize", m[1]], ["maskPosition", m[2]], ["maskRepeat", "no-repeat"]]) { n.style["webkit" + k[0].toUpperCase() + k.slice(1)] = v; n.style[k] = v; }
+    return true; };
   /* el resto de franjas negras se cortan solo cuando están a menos de unas dos pantallas */
   let todas = false;   /* sin IntersectionObserver se cortan todas al cargar, como antes */
   const cerca = sec => { if (todas) return true; const r = sec.getBoundingClientRect(); return r.top < innerHeight * 2.5 && r.bottom > -innerHeight * 1.5; };
@@ -749,7 +766,7 @@ html.rasgado .agujero.rasgon{background:none}
       k = idx(sec); const head = sec.classList.contains("cabecera"), foot = sec.classList.contains("pie");
       const W = Math.round(sec.offsetWidth), H = Math.round(sec.offsetHeight);
       if (sec._size === W + "x" + H) return;            /* mismo tamaño: el corte ya está hecho */
-      if (head && cabFija(sec, W, H)) { sec._size = W + "x" + H; sec._gen = (sec._gen || 0) + 1; return; }
+      if (head ? cabFija(sec, W, H) : tiraFija(sec, W, H)) { sec._size = W + "x" + H; sec._gen = (sec._gen || 0) + 1; return; }
       if (!cerca(sec)) return;
       sec._size = W + "x" + H;
       const K = Math.min(1, Math.max(.35, W / 1200)) * (head || foot ? .3 : 1);
@@ -1408,7 +1425,8 @@ redrawAll();
      si está tan abajo que el scroll no lo deja llegar, termina justo al final de la página */
   /* empieza a pintarse al asomar por abajo y queda completo cuando su centro llega al 55 % de la altura
      (contando desde abajo); si está tan abajo que el scroll no lo deja llegar, termina justo al final de la página */
-  const progreso = r => { const c = r.top + r.height / 2, ini = innerHeight + r.height * .3, maxS = document.documentElement.scrollHeight - innerHeight,
+  let MAXS = 0, lista = null;   /* lista de dibujos: se vuelve a buscar cada 1,5 s (van llegando los que se cargan aparte) */   /* scroll máximo, leído una vez por fotograma junto con las demás posiciones */
+  const progreso = r => { const c = r.top + r.height / 2, ini = innerHeight + r.height * .3, maxS = MAXS,
       minC = c + scrollY - maxS, fin = Math.min(ini - 60, Math.max(innerHeight * .45, minC));
     return cl((ini - c) / (ini - fin)); };
   const coloca = () => {
@@ -1452,14 +1470,18 @@ redrawAll();
     svg.innerHTML = o; fig.append(svg); return { fig, svg, t: null };
   };
   const frame = () => { raf = 0; if (!on) return;
-    document.querySelectorAll(".dib-svg, .extra, .dib-copia, [data-scribble]>.sc").forEach(svg => { if (!svg.getClientRects().length) return;
-      const r = svg.getBoundingClientRect(); if (r.bottom < -200 || r.top > innerHeight + 200) return;
-      pinta(trazos(svg), progreso(r)); });
+    /* primero se leen todas las posiciones y luego se escribe: mezclar lecturas y escrituras obliga al navegador
+       a recalcular en cada dibujo (en iPhone se notaba mucho al hacer scroll) */
+    const vis = r => r.width + r.height > 0 && r.bottom > -200 && r.top < innerHeight + 200;
+    if (!lista || performance.now() - lista.t > 1500) lista = { t: performance.now(), dib: [...document.querySelectorAll(".dib-svg, .extra, .dib-copia, [data-scribble]>.sc")], fos: [...document.querySelectorAll(".lp .t, .steps .next .t, .bio-lead")] };
+    const dib = lista.dib.map(svg => [svg, svg.getBoundingClientRect()]).filter(([, r]) => vis(r));
+    const fos = lista.fos.map(el => [el, el.getBoundingClientRect()]).filter(([, r]) => vis(r));
+    const rt = tach && tach.fig.getBoundingClientRect(); MAXS = document.documentElement.scrollHeight - innerHeight;
+    dib.forEach(([svg, r]) => pinta(trazos(svg), progreso(r)));
     /* fosforito que se va pasando según bajas */
-    document.querySelectorAll(".lp .t, .steps .next .t, .bio-lead").forEach(el => { const r = el.getBoundingClientRect(); if (r.bottom < -200 || r.top > innerHeight + 200) return;
-      el.style.setProperty("--fp", progreso(r).toFixed(3)); });
+    fos.forEach(([el, r]) => el.style.setProperty("--fp", progreso(r).toFixed(3)));
     if (tach) { if (!tach.t) tach.t = trazos(tach.svg);
-      const r = tach.fig.getBoundingClientRect(), d = (r.top + r.height / 2 - innerHeight / 2) / (innerHeight / 2);
+      const d = (rt.top + rt.height / 2 - innerHeight / 2) / (innerHeight / 2);
       pinta(tach.t, cl((Math.abs(d) - .025) / 1.05)); }   /* limpio solo con el dibujo justo en el centro; se tacha poco a poco al alejarse */
   };
   const pide = () => { if (!raf) raf = requestAnimationFrame(frame); };
@@ -1530,13 +1552,10 @@ redrawAll();
       <feComposite in="all" in2="SourceGraphic" operator="in" result="tx0"/><feComponentTransfer in="tx0" result="tx"><feFuncA type="linear" slope=".55"/></feComponentTransfer>
       <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="tx"/></feMerge></filter>`;
   /* cada paso se pinta una vez en un canvas que se guarda tal cual (sin pasar a imagen): cambiar de paso es copiar píxeles, sin parpadeo */
-  const ESC = Math.min(devicePixelRatio || 1, 1.5);
+  const ESC = document.documentElement.classList.contains("safari") ? 1 : Math.min(devicePixelRatio || 1, 1.5);
   const hornea = (svg, W, H) => new Promise(res => { const s = ESC, img = new Image();
     img.onload = () => { try { const c = document.createElement("canvas"); c.width = Math.ceil(W * s); c.height = Math.ceil(H * s);
-      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      /* se guarda como imagen ya decodificada y el lienzo se libera: en iPhone la memoria de canvas es limitada */
-      c.toBlob(b => { c.width = c.height = 0; if (!b) return res(null); const im = new Image(); im.src = URL.createObjectURL(b);
-        (im.decode ? im.decode() : Promise.resolve()).then(() => res(im), () => res(null)); }, "image/png"); } catch (e) { res(null); } };
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); res(c); } catch (e) { res(null); } };   /* (en Safari a 1x: 16 lienzos pequeños caben de sobra) */
     img.onerror = () => res(null);
     img.src = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${Math.ceil(W * s)}" height="${Math.ceil(H * s)}" viewBox="0 0 ${W} ${H}">${svg}</svg>`); });
   const montar = () => {
