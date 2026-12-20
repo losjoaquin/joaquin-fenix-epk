@@ -916,6 +916,17 @@ const li = a => a.map(x => `<li>${esc(x)}</li>`).join("");
 const ext = 'target="_blank" rel="noopener"';
 
 $("facts").textContent = EPK.facts.filter(f => f[0]).map(([n,t]) => `${n} ${t}`).join(" · ");
+/* oyentes mensuales: la cifra al día vive en una hoja de Google (celda B2), así cambiarla no es un commit.
+   Se lee al cargar; si la hoja no responde se queda la cifra de arriba. */
+{
+  const HOJA = "1K5Oy0lpMB8v3DlJNdv1XuoWm0po-l1tQcwt1IiBtr5Q", cb = "__oyentes" + Date.now(), s = document.createElement("script");
+  const corta = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace(".", ",").replace(",0", "") + "M" : n >= 1e3 ? (n / 1e3).toFixed(1).replace(".", ",").replace(",0", "") + "k" : String(Math.round(n));
+  const fin = () => { delete window[cb]; s.remove(); };
+  window[cb] = r => { try { const n = +r.table.rows[0].c[0].v, f = EPK.facts.find(f => /oyentes/.test(f[1]));
+      if (n > 0 && f) { f[0] = corta(n); $("facts").textContent = EPK.facts.filter(f => f[0]).map(([n,t]) => `${n} ${t}`).join(" · "); } } catch (e) {} fin(); };
+  s.onerror = fin; s.src = `https://docs.google.com/spreadsheets/d/${HOJA}/gviz/tq?tqx=out:json;responseHandler:${cb}&range=B2&headers=0`;
+  document.head.append(s);
+}
 $("factsNote").textContent = EPK.factsNote;
 const rot = ["-6deg","5deg","-3deg","4deg","-8deg"];
 $("members").innerHTML = EPK.members.map(([n,r,pics = []],i) => `<li><span class="inst" aria-hidden="true">${pics.map(([f,ar],j) => `<i class="dib" style="--src:url(dibujos/${esc(f)}.svg);aspect-ratio:${esc(ar)};--r:${rot[(i+j)%5]}"></i>`).join("")}</span><b>${esc(n)}</b><span class="tw">${esc(r)}</span></li>`).join("");
